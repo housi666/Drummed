@@ -1,9 +1,17 @@
-Drummed v0.0.3.2 · Build 26 · 2026-11-28
+Drummed v0.0.3.4 · Build 28 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.3.4 · Build 28 · 28.11.2026 15:57
+- Neu: Snare-Lanes Edge (Note 33) und Rim Only (Note 71) aus Mapping_EZD3.csv (Wunsch Housi); nur EZD3, MT Power kennt sie nicht
+- Lane-Höhe 19 statt 21, Gruppenzeile 15 statt 17, damit 16 Lanes ins Grid passen
+- RoadMap: Snare Hall unter Zukunft (Housi löst das heute über Umwege)
+
+v0.0.3.3 · Build 27 · 28.11.2026 15:53
+- Grid: Linien kräftiger (Wunsch Housi): Takt 32 % und 1,5 px, Schlag 15 %, Raster 7 %, Lane-Trennlinien 11 % (vorher 20 / 8 / 3 / 5 %); Velocity-Lane ebenso
 
 v0.0.3.2 · Build 26 · 28.11.2026 15:31
 - Raster erweitert auf 12 Werte (Wunsch Housi): 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/4T, 1/8T, 1/16T, 1/32T, 1/64T; Standard bleibt 1/16
