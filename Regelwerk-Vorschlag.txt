@@ -1,0 +1,41 @@
+Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Vorschlag für die Regelwerk-Tabelle „Rules“ (v1.2)
+
+Regelwerk-Vorschlag aus Drummed
+===============================
+Zweck: Einträge vorbereiten, die Housi in die Master-Tabelle (https://claude.ai/artifact/Qj9Az8fVp74RY2Hwut79sz) übernehmen kann.
+Status: Vorschlag von Claude, nichts davon ist in der Tabelle eingetragen. Housi entscheidet je Zeile.
+Spalten: Nr · Bereich · Regel · Grund · Herkunft · Status
+
+R1 · Bedienung · Infos beim Darüberfahren (Tooltips) überall: jeder Knopf, jedes Display, jede Anzeige und jede gezeichnete Fläche
+     erklärt kurz, was sie tut. Knöpfe ohne Funktion zeigen zusätzlich „Noch ohne Funktion (Pre-Alpha)“.
+     · Selbsterklärend ohne Handbuch, weniger Support-Fragen · Wunsch Housi in Drummed, 28.11.2026 · entschieden für Drummed, Vorschlag für alle
+
+R2 · Design · Menüs und Auswahlen als Knopf-Tafel im Carbon-Stil (Karte mit Akzent-Streifen, Abschnitte, Glas-Knöpfe mit gemeinsamem Glanz),
+     keine Windows-Menüs. Schliessen mit Klick daneben, Esc oder nach der Wahl.
+     · Einheitliches Aussehen wie der Rest der App · Wunsch Housi in Drummed, 28.11.2026 (Menü, Raster, Hauptnote) · Vorschlag
+
+R3 · Design · Status-Anzeigen (z. B. Play, Pause, Rec, MIDI Out) als einzelne runde Glas-Symbole, die je nach Zustand leuchten, mit Info.
+     · Auf einen Blick lesbar, passt zu den Glas-Knöpfen · Wunsch Housi in Drummed, 28.11.2026 · Vorschlag
+
+R4 · Ablauf · Update-Funktion kommt immer schon in Pre-Alpha, nicht erst in Beta.
+     · Tester bekommen Updates von Anfang an · Housi, 28.11.2026 (steht bereits in der gemeinsamen CLAUDE.md) · entschieden, in der Tabelle nachtragen
+
+R5 · Bedienung · Ausnahme zum Zoom-Standard in Editor-Flächen (Grid, Piano Roll): Mausrad scrollt, Strg + Mausrad zoomt die Fläche.
+     Ausserhalb solcher Flächen gilt der Fenster-Zoom per Mausrad wie bisher.
+     · Im Editor braucht man das Mausrad zum Scrollen · Drummed F15, Housi 28.11.2026 · entschieden für Drummed, Vorschlag als Ausnahme-Regel
+
+R6 · Bedienung · Tastatur in Editoren: Strg+Z/Strg+Y rückgängig/wiederholen, Strg+X/C/V ausschneiden/kopieren/einfügen, Strg+A alles,
+     Entf oder Rücktaste löschen, Pfeiltasten bewegen den Cursor, Enter setzt, Umschalt+Enter setzt und geht weiter, Esc hebt die Auswahl auf.
+     Werkzeug-Umschalter Bearbeiten / Wählen (Rahmen ziehen, Einzelwahl, Strg = dazu/weg).
+     · Gewohnte Bedienung wie in DAWs · Wunsch Housi in Drummed, 28.11.2026 · Vorschlag
+     Hinweis: In Reaper gehen Tasten zuerst an Reaper. Damit das Plugin sie bekommt, im FX-Fenster „Send all keyboard input to plugin“ einschalten.
+
+R7 · Build · build.bat entfernt im Ordner „fertig“ alle alten Build-Ergebnisse (*.vst3, *.exe), auch unter altem Namen oder alter Version.
+     Andere Dateien (z. B. .rpp, Media) bleiben.
+     · Keine veralteten Setups neben dem aktuellen · Wunsch Housi in Drummed, 28.11.2026 · Vorschlag (RoutedMidi löscht heute nur eigene Namen)
+
+R8 · Dateien · Texte der Fenster (Tipps, Changelog im Programm, Rechtstexte) als UTF-8-Textdateien im Projektordner, beim Build eingebettet.
+     · Housi kann Texte ohne Code ändern, keine Umlaut-Escapes · Drummed, 28.11.2026 · Vorschlag
+
+R9 · Bedienung · Vorhören: Klick auf den Namen eines Instruments bzw. einer Spur sendet die zugehörige Note.
+     · Schnelles Prüfen des Mappings · Wunsch Housi in Drummed, 28.11.2026 · Vorschlag für Plugins mit MIDI-Ausgabe

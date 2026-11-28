@@ -1,10 +1,20 @@
-// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
 DrummedProcessor::DrummedProcessor()
     : AudioProcessor (BusesProperties())
 {
+    for (int i = 0; i < Drummed::numLanes(); ++i)
+        laneNotes[(size_t) i].store (Drummed::laneDefs()[(size_t) i].note);
+    previewQueue.reserve (64);
+}
+
+void DrummedProcessor::previewNote (int note, int velocity)
+{
+    const juce::SpinLock::ScopedLockType l (previewLock);
+    if (previewQueue.size() < 64)
+        previewQueue.push_back ({ juce::jlimit (0, 127, note), juce::jlimit (1, 127, velocity) });
 }
 
 void DrummedProcessor::flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset)
@@ -75,7 +85,7 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         {
             if (n.lane < 0 || n.lane >= Drummed::numLanes())
                 return;
-            const int note = Drummed::laneDefs()[(size_t) n.lane].note;
+            const int note = noteForLane (n.lane);
             const int offset = juce::jlimit (0, numSamples - 1, (int) ((n.ppq - ppq) / ppqPerSample));
             midi.addEvent (juce::MidiMessage::noteOn (Drummed::outputChannel, note, (juce::uint8) juce::jlimit (1, 127, n.velocity)), offset);
             transport.notesOut.fetch_add (1);
@@ -86,6 +96,23 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     else
     {
         expectedPpq = -1.0;
+    }
+
+    // Vorhoeren (Klick auf eine Lane): sofort ausgeben, Note-Off nach 60 ms
+    {
+        const juce::SpinLock::ScopedTryLockType l (previewLock);
+        if (l.isLocked() && ! previewQueue.empty())
+        {
+            const int noteLength = juce::jmax (1, (int) (0.06 * sampleRate));
+            for (const auto& pn : previewQueue)
+            {
+                midi.addEvent (juce::MidiMessage::noteOn (Drummed::outputChannel, pn.first, (juce::uint8) pn.second), 0);
+                transport.notesOut.fetch_add (1);
+                if (numPending < (int) pending.size())
+                    pending[(size_t) numPending++] = { pn.first, noteLength };
+            }
+            previewQueue.clear();
+        }
     }
 
     // Faellige Note-Offs ausgeben
@@ -110,11 +137,21 @@ juce::AudioProcessorEditor* DrummedProcessor::createEditor()
     return new DrummedEditor (*this);
 }
 
-// Im Reaper-Projekt gespeicherter Zustand: alle Noten mit Lane-Schluessel, Position (Viertel) und Velocity
+// Im Reaper-Projekt gespeicherter Zustand: alle Noten mit Lane-Schluessel, Position (Viertel) und Velocity,
+// dazu Hauptnote je Lane, Reihenfolge der Gruppen und zugeklappte Gruppen
 void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     juce::XmlElement xml ("DrummedState");
-    xml.setAttribute ("format", 2);
+    xml.setAttribute ("format", 3);
+    xml.setAttribute ("groupOrder", layout.orderToString());
+    xml.setAttribute ("collapsed", layout.collapsedToString());
+    auto* lanesXml = xml.createNewChildElement ("Lanes");
+    for (int i = 0; i < Drummed::numLanes(); ++i)
+    {
+        auto* e = lanesXml->createNewChildElement ("L");
+        e->setAttribute ("id", Drummed::laneDefs()[(size_t) i].id);
+        e->setAttribute ("note", noteForLane (i));
+    }
     auto* notesXml = xml.createNewChildElement ("Notes");
     for (const auto& n : pattern.get())
     {
@@ -142,6 +179,20 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
             notes.push_back ({ lane, juce::jmax (0.0, e->getDoubleAttribute ("p")), juce::jlimit (1, 127, e->getIntAttribute ("v", 100)) });
         }
     pattern.set (std::move (notes));
+
+    // Hauptnoten je Lane (aeltere Projekte ohne Eintrag: Standardnote)
+    for (int i = 0; i < Drummed::numLanes(); ++i)
+        laneNotes[(size_t) i].store (Drummed::laneDefs()[(size_t) i].note);
+    if (auto* lanesXml = xml->getChildByName ("Lanes"))
+        for (auto* e : lanesXml->getChildIterator())
+        {
+            const int lane = Drummed::laneIndexForId (e->getStringAttribute ("id"));
+            if (lane >= 0)
+                setNoteForLane (lane, e->getIntAttribute ("note", Drummed::laneDefs()[(size_t) lane].note));
+        }
+
+    layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
+    layoutVersion.fetch_add (1);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

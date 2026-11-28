@@ -1,4 +1,4 @@
-// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -53,8 +53,23 @@ public:
     // Noten des Grid-Editors (im Reaper-Projekt gespeichert)
     Drummed::Pattern pattern;
 
+    // Ausgabenote je Lane (Hauptnote, waehlbar aus dem EZD3-Mapping; im Projekt gespeichert)
+    int noteForLane (int lane) const { return laneNotes[(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)].load(); }
+    void setNoteForLane (int lane, int note) { laneNotes[(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)].store (juce::jlimit (0, 127, note)); }
+
+    // Vorhoeren: Note sofort ausgeben (Klick auf eine Lane links), auch ohne laufenden Transport
+    void previewNote (int note, int velocity = 100);
+
+    // Ansicht (Reihenfolge, zugeklappte Gruppen); nur Message-Thread, im Projekt gespeichert
+    Drummed::LaneLayout layout;
+    std::atomic<int> layoutVersion { 0 };       // erhoeht, wenn der Host einen Zustand geladen hat
+
 private:
     void flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset);
+
+    std::array<std::atomic<int>, 64> laneNotes {};
+    juce::SpinLock previewLock;
+    std::vector<std::pair<int, int>> previewQueue;   // Note, Velocity (unter previewLock)
 
     double sampleRate = 44100.0;
     bool wasPlaying = false;

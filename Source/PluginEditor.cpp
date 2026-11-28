@@ -1,4 +1,4 @@
-// Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -35,14 +35,14 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     setLookAndFeel (&carbonLnf);
     weaveTile = makeWeaveTile();
 
-    // Kopfzeile: Ansicht, Profil, Ziel-Mapping, Info
-    bLanes    = &makeButton ("Lanes", colAnsicht);
-    bKompakt  = &makeButton ("Kompakt", colAnsicht);
-    bBelegte  = &makeButton ("Belegte zeigen", colAnsicht);
-    bProfil   = &makeButton ("Blast", colAnsicht);
-    bZiel     = &makeButton ("EZD3", colZiel);
-    bTipps    = &makeButton ("?", colInfo);
-    bMenu     = &makeButton ("", colInfo);
+    // Kopfzeile: Ansicht, Profil, Ziel-Mapping, Info. Jeder Knopf hat eine Info beim Darueberfahren.
+    bLanes    = &makeButton ("Lanes", colAnsicht, de ("Ansicht Lanes: eine Zeile pro Artikulation"));
+    bKompakt  = &makeButton ("Kompakt", colAnsicht, de ("Ansicht Kompakt: eine Zeile pro Instrument"));
+    bBelegte  = &makeButton ("Belegte zeigen", colAnsicht, de ("Nur Lanes mit Noten zeigen"));
+    bProfil   = &makeButton ("Blast", colAnsicht, de ("Ansichts-Profil w\xc3\xa4hlen (Blast, Breakdown, Alles ...)"));
+    bZiel     = &makeButton ("EZD3", colZiel, de ("Ziel-Mapping: EZdrummer 3 oder MT Power Drum Kit 2"));
+    bTipps    = &makeButton ("?", colInfo, "Tipps zur Bedienung", true);
+    bMenu     = &makeButton ("", colInfo, de ("Men\xc3\xbc: Update, Changelog, Tipps, Support, Rechtstexte"), true);
     bMenu->setIcon ([] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
     {
         g.setColour (c);
@@ -62,10 +62,10 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bBelegte->setClickingTogglesState (true);
 
     // Song-Track
-    bPlus = &makeButton ("+", accent);
+    bPlus = &makeButton ("+", accent, de ("Song-Teil anlegen"));
 
     // Humanizer
-    bLock = &makeButton ("", colHuman);
+    bLock = &makeButton ("", colHuman, de ("Velocity Style sperren, damit er nicht versehentlich wechselt"));
     bLock->setClickingTogglesState (true);
     bLock->setToggleState (true, juce::dontSendNotification);
     bLock->setIcon ([this] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
@@ -86,32 +86,28 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         g.strokePath (shackle, juce::PathStrokeType (s * 0.12f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         g.fillRoundedRectangle (body, s * 0.1f);
     });
-    bAlle       = &makeButton ("Alle", colHuman);
-    bAuswahl    = &makeButton ("Auswahl", colHuman);
-    bSongTeil   = &makeButton ("Song-Teil", colHuman);
-    bAngleichen = &makeButton ("Angleichen", colHuman);
-    bAB         = &makeButton ("A / B", colHuman);
+    bAlle       = &makeButton ("Alle", colHuman, de ("Velocity Style auf alle Noten anwenden"));
+    bAuswahl    = &makeButton ("Auswahl", colHuman, de ("Velocity Style auf die gew\xc3\xa4hlten Noten anwenden"));
+    bSongTeil   = &makeButton ("Song-Teil", colHuman, de ("Velocity Style auf den Song-Teil anwenden"));
+    bAngleichen = &makeButton ("Angleichen", colHuman, de ("Ausreisser an den Velocity Style angleichen"));
+    bAB         = &makeButton ("A / B", colHuman, de ("Original und Humanize vergleichen"));
 
     // Metal-Pinsel
     for (auto* name : { "Blast", "Hammer", "Gravity", "16tel", "32tel", "Galopp", "Triolen", "Breakdown", "Akzente" })
-        pinsel.add (&makeButton (name, colPinsel));
+        pinsel.add (&makeButton (name, colPinsel, de ("Metal-Pinsel ") + name + de (": Bereich im Grid aufziehen, Muster wird eingesetzt")));
 
     // Ausgabe
-    bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe);
-    bSchreiben = &makeButton ("Ins Projekt schreiben", colAusgabe);
-    bChangelog = &makeButton ("Changelog", colInfo);
+    bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe, de ("Noten per Drag & Drop als MIDI in Reaper ziehen"));
+    bSchreiben = &makeButton ("Ins Projekt schreiben", colAusgabe, de ("Noten als MIDI-Item ins Reaper-Projekt schreiben"));
+    bChangelog = &makeButton ("Changelog", colInfo, de ("\xc3\x84nderungen der Versionen anzeigen"), true);
 
     // Grundfunktionen (Regelwerk): Menue, Tipps, Changelog
-    bTipps->setTooltip ("Tipps");
     bTipps->onClick = [] { openTipsWindow(); };
-    bMenu->setTooltip (de ("Men\xc3\xbc: Update, Tipps, Changelog, Support, Rechtstexte"));
     bMenu->onClick = [this] { showMenu(); };
-    bChangelog->setTooltip ("Changelog");
     bChangelog->onClick = [] { openChangelogWindow(); };
 
     // Update-Hinweis unten links: nur sichtbar, wenn die automatische Pruefung eine neuere Version gefunden hat
-    bUpdate = &makeButton ("Update", colAusgabe);
-    bUpdate->setTooltip (de ("Neue Version herunterladen (erst nach Klick, mit Pr\xc3\xbc" "fsumme)"));
+    bUpdate = &makeButton ("Update", colAusgabe, de ("Neue Version herunterladen (erst nach Klick, mit Pr\xc3\xbc" "fsumme)"), true);
     bUpdate->setVisible (false);
     bUpdate->onClick = [this] { openDownloadWindow (pendingUpdate); };
     updateChecker.onResult = [safe = juce::Component::SafePointer<DrummedEditor> (this)] (UpdateInfo info)
@@ -123,19 +119,51 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         safe->bUpdate->setVisible (true);
     };
 
-    // Grid-Editor: Raster, Rueckgaengig / Wiederholen, Grid und Velocity-Lane
-    bRaster = &makeButton (rasters()[(size_t) gridState.raster].label, colAnsicht);
-    bRaster->setTooltip (de ("Raster w\xc3\xa4hlen: 1/1 bis 1/64 und Triolen 1/4T bis 1/64T"));
+    // Grid-Editor: Werkzeug, Raster, Rueckgaengig / Wiederholen
+    bEdit   = &makeButton ("Bearbeiten", colAnsicht, de ("Werkzeug Bearbeiten: Klick setzt oder l\xc3\xb6scht Noten, Ziehen malt"), true);
+    bSelect = &makeButton (de ("W\xc3\xa4hlen"), colAnsicht, de ("Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren"), true);
+    for (auto* b : { bEdit, bSelect })
+    {
+        b->setClickingTogglesState (true);
+        b->setRadioGroupId (2);
+    }
+    bEdit->setToggleState (true, juce::dontSendNotification);
+    bEdit->onClick   = [this] { setTool (GridState::Tool::edit); };
+    bSelect->onClick = [this] { setTool (GridState::Tool::select); };
+
+    bRaster = &makeButton (rasters()[(size_t) gridState.raster].label, colAnsicht,
+                           de ("Raster w\xc3\xa4hlen: 1/1 bis 1/64 und Triolen 1/4T bis 1/64T"), true);
     bRaster->onClick = [this] { showRasterChoice(); };
-    bUndo = &makeButton (de ("Zur\xc3\xbc" "ck"), colInfo);
-    bUndo->setTooltip (de ("R\xc3\xbc" "ckg\xc3\xa4ngig (Strg+Z)"));
+    bUndo = &makeButton (de ("Zur\xc3\xbc" "ck"), colInfo, de ("R\xc3\xbc" "ckg\xc3\xa4ngig (Strg+Z)"), true);
     bUndo->onClick = [this] { undoManager.undo(); updateUndoButtons(); };
-    bRedo = &makeButton ("Wieder", colInfo);
-    bRedo->setTooltip ("Wiederholen (Strg+Y)");
+    bRedo = &makeButton ("Wieder", colInfo, "Wiederholen (Strg+Y)", true);
     bRedo->onClick = [this] { undoManager.redo(); updateUndoButtons(); };
 
+    // Status als runde Symbole mit Info beim Darueberfahren
+    auto hostTime = [this]
+    {
+        return processor.transport.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
+    };
+    lamps.add (new StatusLamp (StatusLamp::play, juce::Colour (0xff3dff7a),
+                               [this, hostTime] { return hostTime() && processor.transport.playing.load(); },
+                               de ("Play: leuchtet gr\xc3\xbcn, solange Reaper abspielt")));
+    lamps.add (new StatusLamp (StatusLamp::pause, accent,
+                               [this, hostTime] { return hostTime() && ! processor.transport.playing.load(); },
+                               de ("Pause: leuchtet, wenn Reaper steht (Pause und Stop meldet Reaper gleich)")));
+    lamps.add (new StatusLamp (StatusLamp::rec, juce::Colour (0xffff4a4a),
+                               [this, hostTime] { return hostTime() && processor.transport.recording.load()
+                                                         && (juce::Time::getMillisecondCounter() % 1000) < 600; },
+                               de ("Rec: blinkt rot w\xc3\xa4hrend der Aufnahme (Record: output MIDI nimmt die Noten von Drummed auf)")));
+    lamps.add (new StatusLamp (StatusLamp::midiOut, juce::Colour (0xff4dd4ff),
+                               [this] { return juce::Time::getMillisecondCounter() < midiOutLitUntil; },
+                               de ("MIDI Out: leuchtet kurz bei jeder Note, die Drummed ausgibt (Kanal 10)")));
+    for (auto* l : lamps)
+        addAndMakeVisible (l);
+
     gridState.notes = processor.pattern.get();
+    gridState.layout = &processor.layout;
     seenPatternVersion = processor.pattern.getVersion();
+    seenLayoutVersion = processor.layoutVersion.load();
     gridState.onNotesChanged = [this] { publishNotes(); repaint(); };
     gridState.onCommit = [this] (std::vector<Note> before) { commitNotes (std::move (before)); };
     gridState.onViewChanged = [this] { repaint(); };
@@ -156,6 +184,15 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     if (autoUpdateEnabled())
         updateChecker.start();
 }
+
+DrummedEditor::~DrummedEditor()
+{
+    stopTimer();
+    setSavedWindowSize (getWidth(), getHeight());
+    setLookAndFeel (nullptr);
+}
+
+// ---------- Knopf-Tafeln ----------
 
 // Knopf-Tafel im Carbon-Stil oeffnen (ersetzt eine offene)
 void DrummedEditor::showPopup (const juce::String& title, std::vector<ButtonPopup::Item> items, int columns,
@@ -202,11 +239,30 @@ void DrummedEditor::showRasterChoice()
     showPopup ("Raster", std::move (items), 4, 64.0f, 30.0f, rasterAnchor);
 }
 
-DrummedEditor::~DrummedEditor()
+// Hauptnote einer Lane waehlen: alle Noten mit demselben Instrument und derselben Artikulation im EZD3-Mapping
+void DrummedEditor::showNoteChoice (int lane)
 {
-    stopTimer();
-    setSavedWindowSize (getWidth(), getHeight());
-    setLookAndFeel (nullptr);
+    const auto choices = noteChoices (lane);
+    const int current = processor.noteForLane (lane);
+    std::vector<ButtonPopup::Item> items;
+    for (const auto& c : choices)
+    {
+        const int note = c.note;
+        items.push_back ({ juce::String (note) + "  " + c.name, laneColour (lane), [this, lane, note]
+                           {
+                               processor.setNoteForLane (lane, note);
+                               processor.previewNote (note);
+                               repaint();
+                           },
+                           note == current, de ("Noten im EZD3-Mapping") });
+    }
+
+    // Tafel rechts neben der Lane-Liste, Oberkante auf Hoehe der Lane (die Tafel liegt rechtsbuendig unter dem Anker)
+    const int cols = juce::jmax (1, juce::jmin (4, (int) choices.size()));
+    const float w = 24.0f + (float) cols * 86.0f + (float) (cols - 1) * 6.0f;
+    const float y = A.lanes.getY() + processor.layout.laneY (lane);
+    const auto anchor = juce::Rectangle<float> (A.lanes.getRight() + 6.0f + w - 1.0f, y - 6.0f - 1.0f, 1.0f, 1.0f);
+    showPopup (de ("Hauptnote \xc2\xb7 ") + laneDefs()[(size_t) lane].name, std::move (items), cols, 86.0f, 28.0f, anchor);
 }
 
 // ---------- Grid-Editor ----------
@@ -239,37 +295,175 @@ void DrummedEditor::updateUndoButtons()
     bRedo->setEnabled (undoManager.canRedo());
 }
 
+void DrummedEditor::setTool (GridState::Tool t)
+{
+    gridState.tool = t;
+    gridComp.updateCursor();
+    bEdit->setToggleState (t == GridState::Tool::edit, juce::dontSendNotification);
+    bSelect->setToggleState (t == GridState::Tool::select, juce::dontSendNotification);
+    repaint();
+}
+
+// Tastatur: Rueckgaengig, Ausschneiden/Kopieren/Einfuegen, Pfeile, Enter, Entf/Ruecktaste, Esc
 bool DrummedEditor::keyPressed (const juce::KeyPress& key)
 {
     const auto mods = key.getModifiers();
-    if (mods.isCommandDown() && key.getKeyCode() == 'Z' && ! mods.isShiftDown())
+    const int code = key.getKeyCode();
+    const bool cmd = mods.isCommandDown() || mods.isCtrlDown();
+
+    if (cmd && code == 'Z' && ! mods.isShiftDown())                     { undoManager.undo(); updateUndoButtons(); return true; }
+    if (cmd && (code == 'Y' || (code == 'Z' && mods.isShiftDown())))    { undoManager.redo(); updateUndoButtons(); return true; }
+    if (cmd && code == 'C') { gridState.copySelection(); return true; }
+    if (cmd && code == 'X') { gridState.cutSelection(); return true; }
+    if (cmd && code == 'V') { gridState.paste(); return true; }
+    if (cmd && code == 'A') { gridState.selectAll(); return true; }
+
+    if (code == juce::KeyPress::leftKey)  { gridState.moveCursor (0, -1); return true; }
+    if (code == juce::KeyPress::rightKey) { gridState.moveCursor (0, 1);  return true; }
+    if (code == juce::KeyPress::upKey)    { gridState.moveCursor (-1, 0); return true; }
+    if (code == juce::KeyPress::downKey)  { gridState.moveCursor (1, 0);  return true; }
+    if (code == juce::KeyPress::returnKey)
     {
-        undoManager.undo();
-        updateUndoButtons();
+        gridState.setAtCursor (mods.isShiftDown());                    // Umschalt+Enter: setzen und einen Schritt weiter
         return true;
     }
-    if (mods.isCommandDown() && (key.getKeyCode() == 'Y' || (key.getKeyCode() == 'Z' && mods.isShiftDown())))
+    if (code == juce::KeyPress::deleteKey || code == juce::KeyPress::backspaceKey)
     {
-        undoManager.redo();
-        updateUndoButtons();
+        gridState.deleteSelectionOrCursor();
+        return true;
+    }
+    if (code == juce::KeyPress::escapeKey)
+    {
+        gridState.selection.clear();
+        repaint();
         return true;
     }
     return false;
 }
 
-// Klick auf einen Lane-Namen waehlt die Lane fuer die Velocity-Lane
+// ---------- Lane-Liste (links) ----------
+
+const LaneLayout::Row* DrummedEditor::laneListRowAt (juce::Point<float> d) const
+{
+    if (! A.lanes.contains (d))
+        return nullptr;
+    return processor.layout.rowAt (d.y - A.lanes.getY());
+}
+
+juce::Rectangle<float> DrummedEditor::noteBoxFor (const LaneLayout::Row& r) const
+{
+    return { A.lanes.getRight() - 40.0f, A.lanes.getY() + r.y + 2.0f, 34.0f, r.h - 4.0f };
+}
+
 void DrummedEditor::mouseDown (const juce::MouseEvent& e)
 {
     const auto d = e.position / uiScale();
-    if (A.lanes.contains (d))
+    pressedHeader = -1;
+    headerDragged = false;
+
+    if (auto* r = laneListRowAt (d))
     {
-        const int lane = laneAtY (d.y - A.lanes.getY());
-        if (lane >= 0)
+        if (r->header)
         {
-            gridState.selectedLane = lane;
-            repaint();
+            // Gruppenkopf: Klick klappt, Ziehen verschiebt (Entscheid beim Loslassen)
+            pressedHeader = r->group;
+            headerPressY = headerDragY = d.y;
+            return;
         }
+
+        grabKeyboardFocus();
+        if (noteBoxFor (*r).contains (d))
+        {
+            showNoteChoice (r->lane);                                   // Hauptnote waehlen
+            return;
+        }
+
+        // Lane waehlen und Note vorhoeren
+        gridState.selectedLane = r->lane;
+        gridState.cursorLane = r->lane;
+        processor.previewNote (processor.noteForLane (r->lane));
+        repaint();
     }
+}
+
+void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
+{
+    if (pressedHeader < 0)
+        return;
+    const auto d = e.position / uiScale();
+    headerDragY = d.y;
+    if (std::abs (headerDragY - headerPressY) > 4.0f)
+        headerDragged = true;
+    repaint();
+}
+
+void DrummedEditor::mouseUp (const juce::MouseEvent&)
+{
+    if (pressedHeader < 0)
+        return;
+
+    auto& lay = processor.layout;
+    if (! headerDragged)
+    {
+        lay.collapsed[(size_t) pressedHeader] = ! lay.collapsed[(size_t) pressedHeader];
+        lay.relayout();
+    }
+    else
+    {
+        // Neue Position: Anzahl der anderen Gruppen, deren Kopf oberhalb der Loslass-Position liegt
+        const float dropY = headerDragY - A.lanes.getY();
+        int index = 0;
+        for (int g : lay.order)
+            if (g != pressedHeader && lay.headerY (g) + groupHeaderH * 0.5f < dropY)
+                ++index;
+        lay.moveGroup (pressedHeader, index);
+    }
+
+    // Cursor und gewaehlte Lane muessen sichtbar bleiben
+    const auto vis = lay.visibleLanes();
+    if (! vis.empty() && lay.laneY (gridState.cursorLane) < 0.0f)
+        gridState.cursorLane = vis.front();
+
+    pressedHeader = -1;
+    headerDragged = false;
+    repaint();
+}
+
+// Infos beim Darueberfahren fuer gezeichnete Flaechen (Knoepfe, Grid und Status haben eigene Infos)
+juce::String DrummedEditor::getTooltip()
+{
+    const auto d = getMouseXYRelative().toFloat() / uiScale();
+
+    if (auto* r = laneListRowAt (d))
+    {
+        if (r->header)
+            return de (groupDefs()[(size_t) r->group].name) + de (": Klick klappt auf oder zu, Ziehen verschiebt die Gruppe");
+        const auto& lane = laneDefs()[(size_t) r->lane];
+        const int note = processor.noteForLane (r->lane);
+        if (noteBoxFor (*r).contains (d))
+            return de ("Hauptnote von ") + lane.name + ": " + juce::String (note) + " " + noteName (note)
+                 + de (". Klick w\xc3\xa4hlt aus ") + juce::String ((int) noteChoices (r->lane).size())
+                 + de (" Noten im EZD3-Mapping.");
+        return juce::String (lane.name) + de (": Klick spielt die Note ") + juce::String (note)
+             + de (" zum Vorh\xc3\xb6ren und w\xc3\xa4hlt die Lane f\xc3\xbcr die Velocity-Lane.");
+    }
+    if (A.showTitle && A.title.contains (d))
+        return "Drummed " + juce::String (DRUMMED_VERSION) + " " + middot() + " Build " + DRUMMED_BUILD + " " + middot() + " Made by Housi";
+    if (A.transport.contains (d))
+        return de ("Transport: Position (Takt . Schlag . Sechzehntel), Tempo, Taktart und Zustand des Hosts");
+    if (A.song.contains (d))
+        return de ("Song-Track: Song-Teile anordnen (folgt in Alpha)");
+    if (A.styleBox.contains (d))
+        return de ("Velocity Style wie EZdrummer 3 (folgt): Standard global gespeichert, sperrbar");
+    if (A.outlier.contains (d))
+        return de ("Ausreisser: Noten mit anderem Velocity Style (folgt)");
+    if (A.knob.contains (d))
+        return de ("Lebendig: kleine Velocity-Streuung nach dem Angleichen (folgt)");
+    if (A.phase.contains (d))
+        return de ("Phase Pre-Alpha: Funktionen k\xc3\xb6nnen sich \xc3\xa4ndern oder fehlen noch");
+    if (A.footerVersion.contains (d))
+        return "Drummed " + juce::String (DRUMMED_VERSION) + " " + middot() + " Build " + DRUMMED_BUILD;
+    return {};
 }
 
 void DrummedEditor::timerCallback()
@@ -278,10 +472,13 @@ void DrummedEditor::timerCallback()
     if (processor.pattern.getVersion() != seenPatternVersion)
     {
         gridState.notes = processor.pattern.get();
+        gridState.selection.clear();
         seenPatternVersion = processor.pattern.getVersion();
         undoManager.clearUndoHistory();
         updateUndoButtons();
     }
+    if (processor.layoutVersion.load() != seenLayoutVersion)
+        seenLayoutVersion = processor.layoutVersion.load();
 
     // Anzeige MIDI Out: leuchtet kurz nach jeder ausgegebenen Note
     const auto out = processor.transport.notesOut.load();
@@ -314,10 +511,11 @@ juce::Rectangle<int> DrummedEditor::scaledInt (juce::Rectangle<float> r) const
     return { x, y, juce::roundToInt (r.getRight() * s) - x, juce::roundToInt (r.getBottom() * s) - y };
 }
 
-Drummed::DisplayButton& DrummedEditor::makeButton (const juce::String& text, juce::Colour glow)
+// Knopf anlegen; Info beim Darueberfahren. active = false: Knopf ist noch Platzhalter (Hinweis in der Info).
+Drummed::DisplayButton& DrummedEditor::makeButton (const juce::String& text, juce::Colour glow, const juce::String& tip, bool active)
 {
     auto* b = buttons.add (new DisplayButton (text, glow));
-    b->setTooltip (noFunction());
+    b->setTooltip (active ? tip : tip + " " + middot() + " " + noFunction());
     addAndMakeVisible (b);
     return *b;
 }
@@ -373,11 +571,14 @@ void DrummedEditor::resized()
     // Eine offene Knopf-Tafel passt nicht mehr zur neuen Groesse: schliessen
     popup.reset();
 
-    // Song-Track, rechts davon Raster und +
-    A.song = { gx, 66.0f, gw - 38.0f - 72.0f, 30.0f };
-    rasterAnchor = { gx + gw - 30.0f - 8.0f - 64.0f, 66.0f, 64.0f, 30.0f };
+    // Song-Track, rechts davon Werkzeug (Bearbeiten / Waehlen), Raster und +
+    const float right = gx + gw;
+    place (*bPlus, { right - 30.0f, 66.0f, 30.0f, 30.0f });
+    rasterAnchor = { right - 30.0f - 8.0f - 64.0f, 66.0f, 64.0f, 30.0f };
     place (*bRaster, rasterAnchor);
-    place (*bPlus, { gx + gw - 30.0f, 66.0f, 30.0f, 30.0f });
+    place (*bSelect, { rasterAnchor.getX() - 8.0f - 70.0f, 66.0f, 70.0f, 30.0f });
+    place (*bEdit,   { rasterAnchor.getX() - 8.0f - 70.0f - 6.0f - 86.0f, 66.0f, 86.0f, 30.0f });
+    A.song = { gx, 66.0f, juce::jmax (40.0f, rasterAnchor.getX() - 8.0f - 70.0f - 6.0f - 86.0f - 8.0f - gx), 30.0f };
 
     // Lanes, Grid, Velocity
     A.lanes = { 16.0f, 108.0f, 190.0f, 382.0f };
@@ -406,13 +607,13 @@ void DrummedEditor::resized()
         place (*pinsel[i], { rx + (float) (i % 3) * 80.0f, 382.0f + (float) (i / 3) * 32.0f, 76.0f, 28.0f });
     pinsel[0]->setMarked (true);
 
-    // Ausgabe
+    // Ausgabe; Status als vier runde Symbole rechts davon
     const float oy = 584.0f;
-    if (gw >= 690.0f)
+    if (gw >= 600.0f)
     {
-        place (*bZiehen,    { gx, oy, 220.0f, 40.0f });
-        place (*bSchreiben, { gx + 228.0f, oy, 200.0f, 40.0f });
-        A.status = { gx + 436.0f, oy, gw - 436.0f, 40.0f };
+        place (*bZiehen,    { gx, oy, 200.0f, 40.0f });
+        place (*bSchreiben, { gx + 208.0f, oy, 200.0f, 40.0f });
+        A.status = { gx + 416.0f, oy, gw - 416.0f, 40.0f };
     }
     else
     {
@@ -421,11 +622,19 @@ void DrummedEditor::resized()
         place (*bSchreiben, { gx + bw + 8.0f, oy, bw, 40.0f });
         A.status = {};
     }
+    for (int i = 0; i < lamps.size(); ++i)
+    {
+        lamps[i]->setVisible (! A.status.isEmpty());
+        const float size = 40.0f, gap = 12.0f;
+        const float startX = A.status.getRight() - 4.0f * size - 3.0f * gap;
+        lamps[i]->setBounds (scaledInt ({ startX + (float) i * (size + gap), oy, size, size }));
+    }
     A.phase = { rx, oy, 110.0f, 40.0f };
     place (*bChangelog, { rx + 118.0f, oy, 118.0f, 40.0f });
 
     // Update-Hinweis in der Fusszeile, rechts neben dem Zoom-Hinweis
     place (*bUpdate, { 430.0f, 638.0f, 150.0f, 22.0f });
+    A.footerVersion = { W - 500.0f, 641.0f, 476.0f, 16.0f };
 }
 
 void DrummedEditor::label (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& text) const
@@ -581,39 +790,80 @@ void DrummedEditor::drawSongTrack (juce::Graphics& g)
     drawScreen (g, A.song, 6.0f);
     g.setColour (mutedCol);
     g.setFont (interFont (11.0f));
-    g.drawText (de ("Noch keine Song-Teile. Mit + einen Teil anlegen (folgt in Alpha)."), A.song.reduced (10.0f, 0.0f),
+    g.drawText (de ("Noch keine Song-Teile (folgt in Alpha)."), A.song.reduced (10.0f, 0.0f),
                 juce::Justification::centredLeft, true);
 }
 
+// Lane-Liste: Gruppenkoepfe (Pfeil = auf/zu, ziehen = verschieben), Lanes mit Hauptnote rechts (Klick = waehlen)
 void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
 {
     drawScreen (g, A.lanes, 8.0f);
     drawScreen (g, A.grid, 8.0f);
 
-    // Das Grid selbst zeichnet GridComponent (GridEditor.h). Hier: Lane-Liste nach Gruppen.
     const auto& L = A.lanes;
-    for (int gi = 0; gi < (int) groupDefs().size(); ++gi)
-        drawSection (g, { L.getX(), L.getY() + groupHeaderY (gi) + 2.0f, L.getWidth(), groupHeaderH - 4.0f },
-                     de (groupDefs()[(size_t) gi].name), juce::Colour (groupDefs()[(size_t) gi].colour));
-
-    for (int i = 0; i < numLanes(); ++i)
+    const auto& lay = processor.layout;
+    for (const auto& r : lay.rows)
     {
-        const auto& lane = laneDefs()[(size_t) i];
-        const auto row = juce::Rectangle<float> (L.getX(), L.getY() + laneRowY (i), L.getWidth(), laneRowH);
-        const bool selected = i == gridState.selectedLane;
+        const auto row = juce::Rectangle<float> (L.getX(), L.getY() + r.y, L.getWidth(), r.h);
+        if (r.header)
+        {
+            const bool closed = lay.collapsed[(size_t) r.group];
+            juce::String name = de (groupDefs()[(size_t) r.group].name);
+            if (closed)
+            {
+                int count = 0;
+                for (const auto& l : laneDefs()) count += l.group == r.group ? 1 : 0;
+                name << "  (" << count << ")";
+            }
+            if (pressedHeader == r.group && headerDragged)
+            {
+                g.setColour (accent.withAlpha (0.15f));
+                g.fillRoundedRectangle (row.reduced (2.0f, 0.0f), 3.0f);
+            }
+            drawSection (g, row.reduced (0.0f, 2.0f).withTrimmedRight (20.0f), name, groupColour (r.group));
+
+            // Pfeil rechts: unten = offen, rechts = zugeklappt
+            juce::Path arrow;
+            const float ax = row.getRight() - 12.0f, ay = row.getCentreY();
+            if (closed) arrow.addTriangle (ax - 2.5f, ay - 4.0f, ax - 2.5f, ay + 4.0f, ax + 3.5f, ay);
+            else        arrow.addTriangle (ax - 4.0f, ay - 2.5f, ax + 4.0f, ay - 2.5f, ax, ay + 3.5f);
+            g.setColour (groupColour (r.group));
+            g.fillPath (arrow);
+            continue;
+        }
+
+        const auto& lane = laneDefs()[(size_t) r.lane];
+        const bool selected = r.lane == gridState.selectedLane;
         if (selected)
         {
-            g.setColour (laneColour (i).withAlpha (0.10f));
+            g.setColour (laneColour (r.lane).withAlpha (0.10f));
             g.fillRoundedRectangle (row.reduced (2.0f, 1.0f), 4.0f);
         }
-        g.setColour (selected ? laneColour (i) : dimCol);
+        g.setColour (selected ? laneColour (r.lane) : dimCol);
         g.fillEllipse (row.getX() + 5.0f, row.getCentreY() - 4.5f, 9.0f, 9.0f);
         g.setColour (selected ? accent : textCol);
         g.setFont (interFont (11.5f, selected));
-        g.drawText (lane.name, row.withTrimmedLeft (20.0f), juce::Justification::centredLeft, true);
-        g.setColour (mutedCol);
-        g.setFont (interFont (9.5f));
-        g.drawText (juce::String (lane.note), row.withTrimmedRight (8.0f), juce::Justification::centredRight, false);
+        g.drawText (lane.name, row.withTrimmedLeft (20.0f).withTrimmedRight (44.0f), juce::Justification::centredLeft, true);
+
+        // Hauptnote: kleines Feld, anklickbar; Amber, wenn nicht die Standardnote
+        const auto box = noteBoxFor (r);
+        const int note = processor.noteForLane (r.lane);
+        const bool changed = note != lane.note;
+        g.setColour (juce::Colour (0x14ffffff));
+        g.fillRoundedRectangle (box, 4.0f);
+        g.setColour (changed ? accent : juce::Colour (0x30ffffff));
+        g.drawRoundedRectangle (box, 4.0f, 1.0f);
+        g.setColour (changed ? accent : mutedCol.brighter (0.3f));
+        g.setFont (interFont (9.5f, changed));
+        g.drawText (juce::String (note), box, juce::Justification::centred, false);
+    }
+
+    // Einfuegelinie beim Verschieben einer Gruppe
+    if (pressedHeader >= 0 && headerDragged)
+    {
+        const float y = juce::jlimit (L.getY(), L.getBottom(), headerDragY);
+        g.setColour (accent);
+        g.fillRoundedRectangle (L.getX() + 4.0f, y - 1.0f, L.getWidth() - 8.0f, 2.0f, 1.0f);
     }
 }
 
@@ -659,7 +909,7 @@ void DrummedEditor::drawHumanizer (juce::Graphics& g)
     g.drawText ("-", juce::Rectangle<float> (o.getX() + 10.0f, o.getY() + 16.0f, o.getWidth() - 20.0f, 17.0f), juce::Justification::centredLeft, false);
     drawGloss (g, o, 8.0f, currentSweep());
 
-    // Regler Lebendig (Ring mit farbigem Bogen, Wert darunter/daneben)
+    // Regler Lebendig (Ring mit farbigem Bogen, Wert daneben)
     const auto& k = A.knob;
     const float a0 = juce::MathConstants<float>::pi * 1.25f, a1 = juce::MathConstants<float>::pi * 2.75f;
     const float value = 0.35f;
@@ -690,63 +940,11 @@ void DrummedEditor::drawOutput (juce::Graphics& g)
 {
     drawSection (g, { 22.0f, 593.0f, 180.0f, 13.0f }, "Ausgabe", colAusgabe);
 
-    // Status mit Symbolen: Play, Pause, Rec, MIDI Out (leuchten je nach Zustand des Hosts)
+    // Status: vier runde Symbole (StatusLamp, eigene Komponenten mit Info), hier nur die Beschriftung links davon
     if (! A.status.isEmpty())
     {
-        const auto& s = A.status;
-        auto& t = processor.transport;
-        const bool hostTime = t.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
-        const bool playing = hostTime && t.playing.load();
-        const bool rec = hostTime && t.recording.load();
-        const bool blinkOn = (juce::Time::getMillisecondCounter() % 1000) < 600;
-        const bool midiLit = juce::Time::getMillisecondCounter() < midiOutLitUntil;
-
-        drawGlass (g, s, 8.0f, rec ? juce::Colour (0xffff4a4a) : colTransport);
-        label (g, { s.getX() + 10.0f, s.getY() + 3.0f, s.getWidth() - 20.0f, 13.0f }, "Status");
-
-        struct Ind { const char* name; bool on; juce::Colour col; int kind; };
-        const Ind inds[] = { { "Play",     playing,                 juce::Colour (0xff3dff7a), 0 },
-                             { "Pause",    hostTime && ! playing,   accent,                    1 },
-                             { "Rec",      rec && blinkOn,          juce::Colour (0xffff4a4a), 2 },
-                             { "MIDI Out", midiLit,                 juce::Colour (0xff4dd4ff), 3 } };
-
-        const float cellW = (s.getWidth() - 16.0f) / 4.0f;
-        for (int i = 0; i < 4; ++i)
-        {
-            const auto& ind = inds[i];
-            const auto cell = juce::Rectangle<float> (s.getX() + 8.0f + cellW * (float) i, s.getY() + 17.0f, cellW, 20.0f);
-            const auto ic = juce::Rectangle<float> (cell.getX() + 2.0f, cell.getCentreY() - 6.0f, 12.0f, 12.0f);
-            const auto col = ind.on ? ind.col : juce::Colour (0xff4a4d55);
-
-            if (ind.on)                                            // Leuchten
-            {
-                g.setColour (ind.col.withAlpha (0.25f));
-                g.fillEllipse (ic.expanded (4.0f));
-            }
-            g.setColour (col);
-            juce::Path p;
-            switch (ind.kind)
-            {
-                case 0:  p.addTriangle (ic.getX() + 1.0f, ic.getY(), ic.getX() + 1.0f, ic.getBottom(), ic.getRight(), ic.getCentreY()); g.fillPath (p); break;
-                case 1:  g.fillRoundedRectangle (ic.getX() + 1.0f, ic.getY(), 3.5f, ic.getHeight(), 1.0f);
-                         g.fillRoundedRectangle (ic.getRight() - 4.5f, ic.getY(), 3.5f, ic.getHeight(), 1.0f); break;
-                case 2:  g.fillEllipse (ic.reduced (0.5f)); break;
-                default:                                           // MIDI-Buchse (5-Pol): Ring mit Punkten
-                    g.drawEllipse (ic.reduced (0.6f), 1.4f);
-                    for (int k = 0; k < 5; ++k)
-                    {
-                        const float a = juce::MathConstants<float>::pi * (0.75f + 0.375f * (float) k);
-                        const float rr = ic.getWidth() * 0.27f;
-                        g.fillEllipse (ic.getCentreX() + std::cos (a) * rr - 1.0f, ic.getCentreY() + std::sin (a) * rr - 1.0f, 2.0f, 2.0f);
-                    }
-                    break;
-            }
-
-            g.setColour (ind.on ? textCol : mutedCol);
-            g.setFont (interFont (10.0f, ind.on));
-            g.drawText (ind.name, cell.withTrimmedLeft (19.0f), juce::Justification::centredLeft, false);
-        }
-        drawGloss (g, s, 8.0f, currentSweep());
+        const float startX = A.status.getRight() - 4.0f * 40.0f - 3.0f * 12.0f;
+        label (g, { juce::jmax (A.status.getX(), startX - 64.0f), A.status.getY(), 56.0f, A.status.getHeight() }, "Status");
     }
 
     // Phasen-Abzeichen
@@ -760,7 +958,6 @@ void DrummedEditor::drawOutput (juce::Graphics& g)
 
 void DrummedEditor::drawFooter (juce::Graphics& g)
 {
-    const float W = designWidth();
     g.setColour (mutedCol);
     g.setFont (interFont (10.0f));
     g.drawText (de ("Mausrad = Zoom \xc2\xb7 im Grid: scrollen, mit Strg zoomen \xc2\xb7 Ecke ziehen = Gr\xc3\xb6sse frei"),
@@ -770,5 +967,5 @@ void DrummedEditor::drawFooter (juce::Graphics& g)
     g.setColour (silkCol);
     g.drawText ("Drummed  " + middot() + "  v" + juce::String (DRUMMED_VERSION) + "  " + middot() + "  Build " + DRUMMED_BUILD
                     + "  " + middot() + "  Made by Housi  " + middot() + "  Coded with Claude",
-                juce::Rectangle<float> (W - 500.0f, 641.0f, 476.0f, 16.0f), juce::Justification::centredRight, true);
+                A.footerVersion, juce::Justification::centredRight, true);
 }

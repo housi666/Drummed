@@ -1,4 +1,4 @@
-Drummed v0.0.3.2 · Build 26 · 2026-11-28 · CLAUDE.md
+Drummed v0.0.4.0 · Build 29 · 2026-11-28 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -9,6 +9,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 ## Stand
 - Pre-Alpha (Freigabe 28.11.2026). Plugin-Gerüst, Grundfunktionen (Update, Tipps, Changelog, Support, Rechtstexte) und
   Grid-Editor (erster Schritt, v0.0.3.0) stehen. Offen: Reaper-Test des Grid-Editors durch Housi.
+- Infos beim Darüberfahren überall: jeder neue Knopf bekommt eine Info, Platzhalter zusätzlich „Noch ohne Funktion“.
 - Mausrad: im Grid scrollen, Strg+Mausrad Grid-Zoom, sonst Fenster-Zoom (F15, bewusste Abweichung vom Regelwerk).
 - Produktakzent Amber #ff9a1f. Layout gemäss Layout-Skizze.html (fürs Erste, Änderungen im Verlauf erwartet).
 - Alles Inhaltliche steht in RoadMap.txt: zuerst lesen.
@@ -26,7 +27,8 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.
 - „Schriftzug und Icon.svg“ (von Housi): Pfad text1 = Schriftzug (Titel im Fenster), text2 = „DD“. Drummed-Icon.svg = Programm-Icon daraus
-- Mapping_EZD3.csv (alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv, „Mapping MT Power.PDKmap“
+- Regelwerk-Vorschlag.txt: vorbereitete Einträge für die Regelwerk-Tabelle (Housi entscheidet)
+- Mapping_EZD3.csv (eingebettet, Quelle der Hauptnoten-Wahl je Lane; alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv, „Mapping MT Power.PDKmap“
 
 ## Versionsregel
 - Vierstellig vX.Y.Z.R (neues Projekt ab 23.11.2026): die letzten beiden Zahlen erhöht Claude automatisch, die ersten beiden bestimmt Housi.

@@ -1,6 +1,16 @@
-Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.4.0 · Build 29 · 28.11.2026
+- neu: Klick auf eine Lane links spielt ihre Note zum Vorhören
+- neu: Gruppen (Füsse, Snare, Hi-Hat, Toms, Becken) auf- und zuklappen und verschieben, im Projekt gespeichert
+- neu: Hauptnote je Lane wählen aus allen Noten im EZD3-Mapping (z. B. Kick 34, 35, 36), im Projekt gespeichert
+- neu: Werkzeuge Bearbeiten und Wählen, Noten anklicken oder mit Rahmen markieren
+- neu: Tastatur: Pfeile, Enter, Umschalt+Enter, Entf/Rücktaste, Strg+X/C/V, Strg+A, Esc
+- neu: Status als vier runde Symbole (Play, Pause, Rec, MIDI Out)
+- neu: Infos beim Darüberfahren für alle Knöpfe, Displays und Flächen
+- fix: Lane „Crash 2“ heisst jetzt „Crash 3“ (Note 57 ist laut EZD3-Mapping Crash 3)
 
 # v0.0.3.4 · Build 28 · 28.11.2026
 - neu: Snare-Lanes Edge und Rim Only (nur EZdrummer 3, MT Power hat diese Schläge nicht)

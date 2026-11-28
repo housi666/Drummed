@@ -1,16 +1,31 @@
-Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
 
-## Noten setzen und löschen
-Klick in ein leeres Feld im Grid setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
+## Noten setzen und löschen (Werkzeug Bearbeiten)
+Mit dem Werkzeug „Bearbeiten“ (oben neben dem Raster): Klick in ein leeres Feld setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
+
+## Noten wählen (Werkzeug Wählen)
+Mit dem Werkzeug „Wählen“: Klick auf eine Note wählt sie, Strg + Klick nimmt sie dazu oder wieder weg. Rahmen ziehen markiert alle Noten darin. Gewählte Noten haben einen weissen Rand. Esc hebt die Auswahl auf, Strg+A wählt alles.
+
+## Tastatur
+Ein Klick ins Grid setzt den Cursor (Rahmen in Amber). Pfeiltasten bewegen ihn: links/rechts um einen Rasterschritt, hoch/runter zur nächsten Lane. Enter setzt am Cursor eine Note, Umschalt+Enter setzt sie und geht einen Schritt weiter. Entf oder Rücktaste löscht die gewählten Noten (ohne Auswahl die Note am Cursor). Strg+X schneidet aus, Strg+C kopiert, Strg+V fügt am Cursor ein (Lanes bleiben gleich). In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten.
+
+## Instrumente links
+Klick auf den Namen einer Lane spielt ihre Note zum Vorhören und wählt die Lane für die Velocity-Lane. Klick auf einen Gruppenkopf (z. B. SNARE) klappt die Gruppe auf oder zu; zugeklappt zeigt der Kopf im Grid kleine Marken für die Noten der Gruppe. Gruppenkopf ziehen verschiebt die Gruppe nach oben oder unten. Reihenfolge und Klapp-Zustand werden im Projekt gespeichert.
+
+## Hauptnote wählen
+Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen in EZdrummer 3 auf mehreren Noten (z. B. Kick auf 34, 35, 36, Ride Bell auf 15 Noten). Klick auf das Feld öffnet die Auswahl aus dem EZD3-Mapping. Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird im Projekt gespeichert.
+
+## Infos
+Fährst du mit der Maus über einen Knopf, ein Display oder eine Fläche, erscheint nach kurzer Zeit eine Info dazu.
 
 ## Snare-Schläge und andere Artikulationen
 Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Center, Rimshot, Sidestick, Edge und Rim Only. Klick einfach in die Zeile des Schlags, den du willst. Edge und Rim Only spielt nur EZdrummer 3, MT Power Drum Kit 2 hat diese Schläge nicht.
 
 ## Raster
-Der Knopf neben dem + oben rechts am Song-Track öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
+Der Raster-Knopf (z. B. 1/16) links neben dem + oben rechts öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
 
 ## Scrollen und Grid-Zoom
 Mausrad über dem Grid oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
@@ -25,10 +40,10 @@ Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du
 Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI aus, auf Kanal 10 mit den Hauptnoten aus dem EZD3-Layout (die Zahl rechts neben jeder Lane). EZdrummer 3 und MT Power Drum Kit 2 dahinter spielen sie. Eingehendes MIDI wird weiterhin unverändert durchgereicht.
 
 ## Ins Reaper-Projekt aufnehmen
-Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das Feld „Status“ unten wird dabei rot.
+Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das runde Rec-Symbol unten blinkt dabei rot.
 
 ## Status: Play, Pause, Rec, MIDI Out
-Die vier Symbole unten im Feld „Status“ leuchten je nach Zustand: Play (grün) während Reaper abspielt, Pause (Amber) wenn Reaper steht (Pause und Stop meldet Reaper gleich), Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
+Die vier runden Symbole unten bei „Status“ leuchten je nach Zustand (Maus darüber zeigt eine Info): Play (grün) während Reaper abspielt, Pause (Amber) wenn Reaper steht (Pause und Stop meldet Reaper gleich), Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
 
 ## Transport
 Das grüne Display oben zeigt die Position des Hosts als Takt . Schlag . Sechzehntel, dazu Tempo (BPM), Taktart und den Zustand PLAY, STOP oder REC. Beim Abspielen blättert das Grid taktweise mit. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
