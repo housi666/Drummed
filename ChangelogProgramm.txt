@@ -1,6 +1,16 @@
-Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.4.2 · Build 31 · 28.11.2026
+- neu: Lanes und Gruppen umbenennen per Doppelklick, im Projekt gespeichert
+- besser: Velocity Style und Metal-Pinsel als eigene Auswahl-Tafeln (Velocity Style mit Sperre)
+- besser: Lane-Liste und rechte Spalte schmaler, mehr Platz fürs Grid
+- besser: Status-Symbole auch inaktiv in ihrer Farbe (gedämpft)
+
+# v0.0.4.1 · Build 30 · 28.11.2026
+- neu: Bildlauf beim Abspielen wählbar: Strich zentriert, Bild für Bild oder aus
+- besser: Bearbeiten und Wählen als runde Knöpfe mit Symbol (Stift, Pfeil)
 
 # v0.0.4.0 · Build 29 · 28.11.2026
 - neu: Klick auf eine Lane links spielt ihre Note zum Vorhören

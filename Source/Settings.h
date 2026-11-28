@@ -1,4 +1,4 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -30,6 +30,35 @@ namespace Drummed
     {
         juce::PropertiesFile p (settingsOptions());
         p.setValue ("autoUpdate", enabled);
+        p.saveIfNeeded();
+    }
+
+    // Bildlauf beim Abspielen: 0 = Strich zentriert, 1 = Bild fuer Bild (Standard), 2 = aus. Gilt fuer alle Projekte.
+    inline int followMode()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return juce::jlimit (0, 2, p.getIntValue ("followMode", 1));
+    }
+
+    inline void setFollowMode (int mode)
+    {
+        juce::PropertiesFile p (settingsOptions());
+        p.setValue ("followMode", juce::jlimit (0, 2, mode));
+        p.saveIfNeeded();
+    }
+
+    // Velocity Style (wie EZD3): Index = Art * 3 + Staerke, Art 0..3 = Normal, Half Time, Double Time, Blast Beat,
+    // Staerke 0..2 = Soft, Regular, Hard. Standard global (nicht im Projekt), Vorgabe Blast Beat Hard (Wunsch Housi).
+    inline int velocityStyle()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return juce::jlimit (0, 11, p.getIntValue ("velocityStyle", 11));
+    }
+
+    inline void setVelocityStyle (int style)
+    {
+        juce::PropertiesFile p (settingsOptions());
+        p.setValue ("velocityStyle", juce::jlimit (0, 11, style));
         p.saveIfNeeded();
     }
 

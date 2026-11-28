@@ -1,4 +1,4 @@
-Drummed v0.0.4.0 · Build 29 · 2026-11-28 · CLAUDE.md
+Drummed v0.0.4.2 · Build 31 · 2026-11-28 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 

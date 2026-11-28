@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -92,9 +92,16 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bAngleichen = &makeButton ("Angleichen", colHuman, de ("Ausreisser an den Velocity Style angleichen"));
     bAB         = &makeButton ("A / B", colHuman, de ("Original und Humanize vergleichen"));
 
-    // Metal-Pinsel
-    for (auto* name : { "Blast", "Hammer", "Gravity", "16tel", "32tel", "Galopp", "Triolen", "Breakdown", "Akzente" })
-        pinsel.add (&makeButton (name, colPinsel, de ("Metal-Pinsel ") + name + de (": Bereich im Grid aufziehen, Muster wird eingesetzt")));
+    // Velocity Style: Knopf zeigt den Style, Klick oeffnet die Auswahl (Standard global in %APPDATA%\Drummed)
+    styleIndex = velocityStyle();
+    bStyle = &makeButton ({}, colHuman, {}, true);
+    bStyle->onClick = [this] { showStyleChoice(); };
+    updateStyleButton();
+
+    // Metal-Pinsel: Knopf zeigt den Pinsel, Klick oeffnet die Auswahl
+    bBrush = &makeButton ("Blast", colPinsel, de ("Metal-Pinsel w\xc3\xa4hlen: Blast, Hammer, Gravity, Double Bass, Breakdown. "
+                                                    "Danach Bereich im Grid aufziehen, Muster wird eingesetzt"));
+    bBrush->onClick = [this] { showBrushChoice(); };
 
     // Ausgabe
     bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe, de ("Noten per Drag & Drop als MIDI in Reaper ziehen"));
@@ -119,17 +126,73 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         safe->bUpdate->setVisible (true);
     };
 
-    // Grid-Editor: Werkzeug, Raster, Rueckgaengig / Wiederholen
-    bEdit   = &makeButton ("Bearbeiten", colAnsicht, de ("Werkzeug Bearbeiten: Klick setzt oder l\xc3\xb6scht Noten, Ziehen malt"), true);
-    bSelect = &makeButton (de ("W\xc3\xa4hlen"), colAnsicht, de ("Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren"), true);
+    // Grid-Editor: Werkzeug (runde Symbol-Knoepfe), Bildlauf, Raster, Rueckgaengig / Wiederholen
+    bEdit   = &makeButton ({}, colAnsicht, de ("Werkzeug Bearbeiten (Stift): Klick setzt oder l\xc3\xb6scht Noten, Ziehen malt"), true);
+    bSelect = &makeButton ({}, colAnsicht, de ("Werkzeug W\xc3\xa4hlen (Pfeil): Noten anklicken (Strg = dazu/weg) oder mit Rahmen markieren"), true);
+    bEdit->setIcon ([] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
+    {
+        // Stift, schraeg
+        r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()));
+        juce::Path p;
+        p.startNewSubPath (0.12f, 0.88f);
+        p.lineTo (0.20f, 0.62f);
+        p.lineTo (0.68f, 0.14f);
+        p.lineTo (0.86f, 0.32f);
+        p.lineTo (0.38f, 0.80f);
+        p.closeSubPath();
+        g.setColour (c);
+        g.fillPath (p, juce::AffineTransform::scale (r.getWidth(), r.getHeight()).translated (r.getX(), r.getY()));
+    });
+    bSelect->setIcon ([] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
+    {
+        // Mauspfeil
+        r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()));
+        juce::Path p;
+        p.startNewSubPath (0.26f, 0.06f);
+        p.lineTo (0.26f, 0.84f);
+        p.lineTo (0.44f, 0.66f);
+        p.lineTo (0.58f, 0.94f);
+        p.lineTo (0.70f, 0.88f);
+        p.lineTo (0.56f, 0.61f);
+        p.lineTo (0.80f, 0.61f);
+        p.closeSubPath();
+        g.setColour (c);
+        g.fillPath (p, juce::AffineTransform::scale (r.getWidth(), r.getHeight()).translated (r.getX(), r.getY()));
+    });
     for (auto* b : { bEdit, bSelect })
     {
+        b->setRound (true);
         b->setClickingTogglesState (true);
         b->setRadioGroupId (2);
     }
     bEdit->setToggleState (true, juce::dontSendNotification);
     bEdit->onClick   = [this] { setTool (GridState::Tool::edit); };
     bSelect->onClick = [this] { setTool (GridState::Tool::select); };
+
+    // Bildlauf beim Abspielen: Symbol zeigt die aktuelle Einstellung, Klick oeffnet die Auswahl
+    follow = followMode();
+    bFollow = &makeButton ({}, colInfo, {}, true);
+    bFollow->setRound (true);
+    bFollow->setIcon ([this] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
+    {
+        // Rahmen = sichtbarer Bereich, Strich = Abspielposition
+        r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()) * 0.8f);
+        g.setColour (c);
+        g.drawRoundedRectangle (r, 1.5f, 1.3f);
+        const float lx = follow == 0 ? r.getCentreX() : r.getX() + r.getWidth() * 0.72f;
+        g.fillRect (lx - 0.8f, r.getY() - 2.0f, 1.6f, r.getHeight() + 4.0f);
+        if (follow == 1)                                            // Bild fuer Bild: Pfeil nach rechts
+        {
+            juce::Path a;
+            const float ay = r.getCentreY(), ax = r.getX() + r.getWidth() * 0.18f;
+            a.addTriangle (ax, ay - 3.0f, ax, ay + 3.0f, ax + 5.0f, ay);
+            g.fillPath (a);
+        }
+        if (follow == 2)                                            // aus: durchgestrichen
+            g.drawLine (r.getX() - 1.0f, r.getBottom() + 1.0f, r.getRight() + 1.0f, r.getY() - 1.0f, 1.6f);
+    });
+    bFollow->onClick = [this] { showFollowChoice(); };
+    setFollow (follow);
 
     bRaster = &makeButton (rasters()[(size_t) gridState.raster].label, colAnsicht,
                            de ("Raster w\xc3\xa4hlen: 1/1 bis 1/64 und Triolen 1/4T bis 1/64T"), true);
@@ -159,6 +222,19 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                                de ("MIDI Out: leuchtet kurz bei jeder Note, die Drummed ausgibt (Kanal 10)")));
     for (auto* l : lamps)
         addAndMakeVisible (l);
+
+    // Eingabefeld zum Umbenennen (Doppelklick auf Lane oder Gruppenkopf)
+    nameEditor.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff0b0e18));
+    nameEditor.setColour (juce::TextEditor::textColourId, textCol);
+    nameEditor.setColour (juce::TextEditor::outlineColourId, accent);
+    nameEditor.setColour (juce::TextEditor::focusedOutlineColourId, accent);
+    nameEditor.setColour (juce::TextEditor::highlightColourId, accent.withAlpha (0.35f));
+    nameEditor.setSelectAllWhenFocused (true);
+    nameEditor.setInputRestrictions (24);
+    nameEditor.onReturnKey = [this] { finishRename (true); };
+    nameEditor.onEscapeKey = [this] { finishRename (false); };
+    nameEditor.onFocusLost = [this] { finishRename (true); };
+    addChildComponent (nameEditor);
 
     gridState.notes = processor.pattern.get();
     gridState.layout = &processor.layout;
@@ -200,9 +276,10 @@ void DrummedEditor::showPopup (const juce::String& title, std::vector<ButtonPopu
 {
     popup = std::make_unique<ButtonPopup> (title, std::move (items), columns, buttonW, buttonH, anchor,
                                            designWidth(), baseH, uiScale(), [this] { return currentSweep(); });
-    popup->onDismiss = [safe = juce::Component::SafePointer<DrummedEditor> (this)]
+    // Nur genau diese Tafel entfernen (eine inzwischen neu geoeffnete bleibt)
+    popup->onDismiss = [safe = juce::Component::SafePointer<DrummedEditor> (this), raw = popup.get()]
     {
-        if (safe != nullptr)
+        if (safe != nullptr && safe->popup.get() == raw)
             safe->popup.reset();
     };
     addAndMakeVisible (*popup);
@@ -239,6 +316,88 @@ void DrummedEditor::showRasterChoice()
     showPopup ("Raster", std::move (items), 4, 64.0f, 30.0f, rasterAnchor);
 }
 
+// Velocity Style waehlen: Art (Normal, Half Time, Double Time, Blast Beat) mal Staerke (Soft, Regular, Hard), wie EZD3
+static const char* styleKinds[]  = { "Normal", "Half Time", "Double Time", "Blast Beat" };
+static const char* styleLevels[] = { "Soft", "Regular", "Hard" };
+
+void DrummedEditor::updateStyleButton()
+{
+    const juce::String name = juce::String (styleKinds[styleIndex / 3]) + " " + middot() + " " + styleLevels[styleIndex % 3];
+    bStyle->setButtonText (name);
+    bStyle->setTooltip (de ("Velocity Style: ") + name + de (". Klick w\xc3\xa4hlt Art und St\xc3\xa4rke wie in EZdrummer 3. "
+                        "Die Wahl ist der Standard f\xc3\xbcr alle Projekte. ") + middot() + " " + noFunction());
+}
+
+void DrummedEditor::showStyleChoice()
+{
+    if (bLock->getToggleState())
+    {
+        // Gesperrt: nicht versehentlich wechseln (Wunsch Housi). Entsperren mit dem Schloss.
+        showPopup (de ("Velocity Style gesperrt"),
+                   { { de ("Entsperren"), colHuman, [ed = this]
+                       {
+                           ed->bLock->setToggleState (false, juce::dontSendNotification);
+                           // erst nach dem Schliessen der aktuellen Tafel die Auswahl oeffnen
+                           juce::Component::SafePointer<DrummedEditor> safe (ed);
+                           juce::MessageManager::callAsync ([safe] { if (safe != nullptr) safe->showStyleChoice(); });
+                       }, false, {} },
+                     { "Abbrechen", colInfo, [] {}, false, {} } },
+                   2, 100.0f, 30.0f, A.styleBox);
+        return;
+    }
+
+    std::vector<ButtonPopup::Item> items;
+    for (int i = 0; i < 12; ++i)
+        items.push_back ({ styleLevels[i % 3], colHuman, [this, i]
+                           {
+                               styleIndex = i;
+                               setVelocityStyle (i);
+                               updateStyleButton();
+                               repaint();
+                           },
+                           i == styleIndex, styleKinds[i / 3] });
+    showPopup ("Velocity Style", std::move (items), 3, 78.0f, 28.0f, A.styleBox);
+}
+
+// Metal-Pinsel waehlen (Zeichenhilfen, folgen in Alpha)
+void DrummedEditor::showBrushChoice()
+{
+    struct B { const char* name; const char* section; };
+    static const B brushes[] = { { "Blast", "Blast" }, { "Hammer", "Blast" }, { "Gravity", "Blast" },
+                                 { "16tel", "Double Bass" }, { "32tel", "Double Bass" }, { "Galopp", "Double Bass" }, { "Triolen", "Double Bass" },
+                                 { "Breakdown", "Breakdown" }, { "Akzente", "Breakdown" } };
+    std::vector<ButtonPopup::Item> items;
+    for (int i = 0; i < 9; ++i)
+        items.push_back ({ brushes[i].name, colPinsel, [this, i]
+                           {
+                               brushIndex = i;
+                               bBrush->setButtonText (brushes[i].name);
+                               repaint();
+                           },
+                           i == brushIndex, brushes[i].section });
+    showPopup ("Metal-Pinsel", std::move (items), 3, 84.0f, 28.0f, A.brushAnchor);
+}
+
+// Bildlauf beim Abspielen waehlen (global gespeichert)
+void DrummedEditor::showFollowChoice()
+{
+    std::vector<ButtonPopup::Item> items {
+        { "Strich zentriert", colInfo, [this] { setFollow (0); }, follow == 0, "Bildlauf beim Abspielen" },
+        { de ("Bild f\xc3\xbcr Bild"), colInfo, [this] { setFollow (1); }, follow == 1, "Bildlauf beim Abspielen" },
+        { "Aus",              colInfo, [this] { setFollow (2); }, follow == 2, "Bildlauf beim Abspielen" },
+    };
+    showPopup ("Bildlauf", std::move (items), 1, 170.0f, 30.0f, followAnchor);
+}
+
+void DrummedEditor::setFollow (int mode)
+{
+    follow = juce::jlimit (0, 2, mode);
+    setFollowMode (follow);
+    const char* names[] = { "Strich zentriert", "Bild f\xc3\xbcr Bild", "aus" };
+    bFollow->setTooltip (de ("Bildlauf beim Abspielen: ") + de (names[follow]) + de (". Klick w\xc3\xa4hlt: Strich zentriert, Bild f\xc3\xbcr Bild oder aus."));
+    repaint();
+}
+
 // Hauptnote einer Lane waehlen: alle Noten mit demselben Instrument und derselben Artikulation im EZD3-Mapping
 void DrummedEditor::showNoteChoice (int lane)
 {
@@ -262,7 +421,7 @@ void DrummedEditor::showNoteChoice (int lane)
     const float w = 24.0f + (float) cols * 86.0f + (float) (cols - 1) * 6.0f;
     const float y = A.lanes.getY() + processor.layout.laneY (lane);
     const auto anchor = juce::Rectangle<float> (A.lanes.getRight() + 6.0f + w - 1.0f, y - 6.0f - 1.0f, 1.0f, 1.0f);
-    showPopup (de ("Hauptnote \xc2\xb7 ") + laneDefs()[(size_t) lane].name, std::move (items), cols, 86.0f, 28.0f, anchor);
+    showPopup (de ("Hauptnote \xc2\xb7 ") + processor.laneName (lane), std::move (items), cols, 86.0f, 28.0f, anchor);
 }
 
 // ---------- Grid-Editor ----------
@@ -352,7 +511,7 @@ const LaneLayout::Row* DrummedEditor::laneListRowAt (juce::Point<float> d) const
 
 juce::Rectangle<float> DrummedEditor::noteBoxFor (const LaneLayout::Row& r) const
 {
-    return { A.lanes.getRight() - 40.0f, A.lanes.getY() + r.y + 2.0f, 34.0f, r.h - 4.0f };
+    return { A.lanes.getRight() - 34.0f, A.lanes.getY() + r.y + 2.0f, 30.0f, r.h - 4.0f };
 }
 
 void DrummedEditor::mouseDown (const juce::MouseEvent& e)
@@ -429,6 +588,57 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
     repaint();
 }
 
+// Doppelklick auf eine Lane (Name) oder einen Gruppenkopf: umbenennen
+void DrummedEditor::mouseDoubleClick (const juce::MouseEvent& e)
+{
+    const auto d = e.position / uiScale();
+    if (auto* r = laneListRowAt (d))
+    {
+        if (! r->header && noteBoxFor (*r).contains (d))
+            return;                                                     // Feld der Hauptnote: kein Umbenennen
+        // Gruppenkopf: der erste Klick hat geklappt, das Loslassen des zweiten klappt zurueck (Zustand bleibt gleich)
+        startRename (*r);
+    }
+}
+
+void DrummedEditor::startRename (const LaneLayout::Row& r)
+{
+    renameLane  = r.header ? -1 : r.lane;
+    renameGroup = r.header ? r.group : -1;
+    const auto row = juce::Rectangle<float> (A.lanes.getX() + (r.header ? 8.0f : 18.0f), A.lanes.getY() + r.y,
+                                             A.lanes.getWidth() - (r.header ? 30.0f : 54.0f), r.h);
+    nameEditor.setFont (interFont (11.5f * uiScale(), r.header));
+    nameEditor.setBounds (scaledInt (row));
+    nameEditor.setText (r.header ? processor.groupName (r.group) : processor.laneName (r.lane), false);
+    nameEditor.setVisible (true);
+    nameEditor.grabKeyboardFocus();
+    nameEditor.selectAll();
+}
+
+void DrummedEditor::finishRename (bool save)
+{
+    if (! nameEditor.isVisible())
+        return;
+    if (save)
+    {
+        auto text = nameEditor.getText().trim();
+        if (renameLane >= 0)
+        {
+            const juce::String def = juce::String::fromUTF8 (laneDefs()[(size_t) renameLane].name);
+            processor.laneNames[(size_t) renameLane] = (text == def ? juce::String() : text);   // leer = Standardname
+        }
+        else if (renameGroup >= 0)
+        {
+            const juce::String def = juce::String::fromUTF8 (groupDefs()[(size_t) renameGroup].name);
+            processor.groupNames[(size_t) renameGroup] = (text == def ? juce::String() : text);
+        }
+    }
+    renameLane = renameGroup = -1;
+    nameEditor.setVisible (false);
+    grabKeyboardFocus();
+    repaint();
+}
+
 // Infos beim Darueberfahren fuer gezeichnete Flaechen (Knoepfe, Grid und Status haben eigene Infos)
 juce::String DrummedEditor::getTooltip()
 {
@@ -437,15 +647,14 @@ juce::String DrummedEditor::getTooltip()
     if (auto* r = laneListRowAt (d))
     {
         if (r->header)
-            return de (groupDefs()[(size_t) r->group].name) + de (": Klick klappt auf oder zu, Ziehen verschiebt die Gruppe");
-        const auto& lane = laneDefs()[(size_t) r->lane];
+            return processor.groupName (r->group) + de (": Klick klappt auf oder zu, Ziehen verschiebt die Gruppe, Doppelklick benennt um");
         const int note = processor.noteForLane (r->lane);
         if (noteBoxFor (*r).contains (d))
-            return de ("Hauptnote von ") + lane.name + ": " + juce::String (note) + " " + noteName (note)
+            return de ("Hauptnote von ") + processor.laneName (r->lane) + ": " + juce::String (note) + " " + noteName (note)
                  + de (". Klick w\xc3\xa4hlt aus ") + juce::String ((int) noteChoices (r->lane).size())
                  + de (" Noten im EZD3-Mapping.");
-        return juce::String (lane.name) + de (": Klick spielt die Note ") + juce::String (note)
-             + de (" zum Vorh\xc3\xb6ren und w\xc3\xa4hlt die Lane f\xc3\xbcr die Velocity-Lane.");
+        return processor.laneName (r->lane) + de (": Klick spielt die Note ") + juce::String (note)
+             + de (" zum Vorh\xc3\xb6ren und w\xc3\xa4hlt die Lane f\xc3\xbcr die Velocity-Lane. Doppelklick benennt um.");
     }
     if (A.showTitle && A.title.contains (d))
         return "Drummed " + juce::String (DRUMMED_VERSION) + " " + middot() + " Build " + DRUMMED_BUILD + " " + middot() + " Made by Housi";
@@ -494,10 +703,13 @@ void DrummedEditor::timerCallback()
     gridState.sigDen = juce::jmax (1, t.sigDen.load());
     const bool hostTime = t.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
     gridState.playheadPpq = hostTime ? juce::jmax (0.0, t.ppq.load()) : -1.0;
-    if (hostTime && t.playing.load())
+    // Bildlauf: zentriert = Strich bleibt in der Mitte, Bild fuer Bild = taktweise weiterblaettern, aus = Ansicht bleibt stehen
+    if (hostTime && t.playing.load() && follow != 2)
     {
         const double ph = gridState.playheadPpq, view = gridState.viewPpq();
-        if (ph < gridState.startPpq || ph >= gridState.startPpq + view)
+        if (follow == 0)
+            gridState.startPpq = juce::jmax (0.0, ph - view * 0.5);
+        else if (ph < gridState.startPpq || ph >= gridState.startPpq + view)
             gridState.startPpq = std::floor (ph / gridState.ppqPerBar()) * gridState.ppqPerBar();
     }
 
@@ -546,10 +758,10 @@ void DrummedEditor::resized()
 {
     const float W = designWidth();
 
-    // Spalten: Lanes links (190), Grid flexibel, rechte Spalte Humanizer/Pinsel (236)
-    A.rightW = 236.0f;
+    // Spalten: Lanes links (150), Grid flexibel, rechte Spalte Humanizer/Pinsel (170) (schmaler, Wunsch Housi)
+    A.rightW = 170.0f;
     A.rightX = W - 16.0f - A.rightW;
-    const float gx = 214.0f, gw = A.rightX - 14.0f - gx;
+    const float gx = 174.0f, gw = A.rightX - 14.0f - gx;
 
     // Kopfzeile. Bei schmalem Fenster entfaellt der Titel, damit der Transport Platz hat.
     A.showTitle = W >= 1000.0f;
@@ -571,41 +783,44 @@ void DrummedEditor::resized()
     // Eine offene Knopf-Tafel passt nicht mehr zur neuen Groesse: schliessen
     popup.reset();
 
-    // Song-Track, rechts davon Werkzeug (Bearbeiten / Waehlen), Raster und +
+    // Song-Track, rechts davon runde Knoepfe (Bearbeiten, Waehlen, Bildlauf), Raster und +
     const float right = gx + gw;
     place (*bPlus, { right - 30.0f, 66.0f, 30.0f, 30.0f });
     rasterAnchor = { right - 30.0f - 8.0f - 64.0f, 66.0f, 64.0f, 30.0f };
     place (*bRaster, rasterAnchor);
-    place (*bSelect, { rasterAnchor.getX() - 8.0f - 70.0f, 66.0f, 70.0f, 30.0f });
-    place (*bEdit,   { rasterAnchor.getX() - 8.0f - 70.0f - 6.0f - 86.0f, 66.0f, 86.0f, 30.0f });
-    A.song = { gx, 66.0f, juce::jmax (40.0f, rasterAnchor.getX() - 8.0f - 70.0f - 6.0f - 86.0f - 8.0f - gx), 30.0f };
+    followAnchor = { rasterAnchor.getX() - 10.0f - 30.0f, 66.0f, 30.0f, 30.0f };
+    place (*bFollow, followAnchor);
+    place (*bSelect, { followAnchor.getX() - 14.0f - 30.0f, 66.0f, 30.0f, 30.0f });
+    place (*bEdit,   { followAnchor.getX() - 14.0f - 30.0f - 6.0f - 30.0f, 66.0f, 30.0f, 30.0f });
+    A.song = { gx, 66.0f, juce::jmax (40.0f, followAnchor.getX() - 14.0f - 66.0f - 8.0f - gx), 30.0f };
 
     // Lanes, Grid, Velocity
-    A.lanes = { 16.0f, 108.0f, 190.0f, 382.0f };
+    A.lanes = { 16.0f, 108.0f, 150.0f, 382.0f };
     A.grid  = { gx, 108.0f, gw, 382.0f };
     A.velo  = { gx, 498.0f, gw, 64.0f };
     gridState.scale = uiScale();
     gridComp.setBounds (scaledInt (A.grid));
     veloComp.setBounds (scaledInt (A.velo));
-    place (*bUndo, { 22.0f, 538.0f, 84.0f, 22.0f });
-    place (*bRedo, { 112.0f, 538.0f, 84.0f, 22.0f });
+    place (*bUndo, { 22.0f, 538.0f, 68.0f, 22.0f });
+    place (*bRedo, { 96.0f, 538.0f, 68.0f, 22.0f });
 
-    // Humanizer
+    // Humanizer: Velocity Style als Knopf (Tafel), Schloss, Anwenden, Ausreisser, Lebendig
     const float rx = A.rightX, rw = A.rightW;
-    A.styleBox = { rx, 128.0f, rw, 64.0f };
-    place (*bLock, { rx + rw - 38.0f, 136.0f, 30.0f, 30.0f });
-    place (*bAlle,     { rx,          216.0f, 74.0f, 26.0f });
-    place (*bAuswahl,  { rx + 80.0f,  216.0f, 74.0f, 26.0f });
-    place (*bSongTeil, { rx + 160.0f, 216.0f, 76.0f, 26.0f });
-    A.outlier = { rx, 252.0f, 150.0f, 36.0f };
-    place (*bAngleichen, { rx + 156.0f, 252.0f, 80.0f, 36.0f });
-    A.knob = { rx + 10.0f, 300.0f, 46.0f, 46.0f };
-    place (*bAB, { rx + 160.0f, 306.0f, 76.0f, 34.0f });
+    A.styleBox = { rx, 142.0f, rw - 38.0f, 32.0f };
+    place (*bStyle, A.styleBox);
+    place (*bLock, { rx + rw - 32.0f, 143.0f, 30.0f, 30.0f });
+    const float aw = (rw - 8.0f) / 3.0f;
+    place (*bAlle,     { rx,                     200.0f, aw, 24.0f });
+    place (*bAuswahl,  { rx + aw + 4.0f,         200.0f, aw, 24.0f });
+    place (*bSongTeil, { rx + 2.0f * (aw + 4.0f), 200.0f, aw, 24.0f });
+    A.outlier = { rx, 236.0f, rw - 86.0f, 32.0f };
+    place (*bAngleichen, { rx + rw - 80.0f, 236.0f, 80.0f, 32.0f });
+    A.knob = { rx + 4.0f, 280.0f, 40.0f, 40.0f };
+    place (*bAB, { rx + rw - 60.0f, 285.0f, 60.0f, 30.0f });
 
-    // Metal-Pinsel (3 x 3)
-    for (int i = 0; i < pinsel.size(); ++i)
-        place (*pinsel[i], { rx + (float) (i % 3) * 80.0f, 382.0f + (float) (i / 3) * 32.0f, 76.0f, 28.0f });
-    pinsel[0]->setMarked (true);
+    // Metal-Pinsel: ein Knopf, der die Auswahl als Tafel oeffnet
+    A.brushAnchor = { rx, 352.0f, rw, 30.0f };
+    place (*bBrush, A.brushAnchor);
 
     // Ausgabe; Status als vier runde Symbole rechts davon
     const float oy = 584.0f;
@@ -629,8 +844,8 @@ void DrummedEditor::resized()
         const float startX = A.status.getRight() - 4.0f * size - 3.0f * gap;
         lamps[i]->setBounds (scaledInt ({ startX + (float) i * (size + gap), oy, size, size }));
     }
-    A.phase = { rx, oy, 110.0f, 40.0f };
-    place (*bChangelog, { rx + 118.0f, oy, 118.0f, 40.0f });
+    A.phase = { rx, oy, 78.0f, 40.0f };
+    place (*bChangelog, { rx + 84.0f, oy, rw - 84.0f, 40.0f });
 
     // Update-Hinweis in der Fusszeile, rechts neben dem Zoom-Hinweis
     place (*bUpdate, { 430.0f, 638.0f, 150.0f, 22.0f });
@@ -786,7 +1001,7 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
 
 void DrummedEditor::drawSongTrack (juce::Graphics& g)
 {
-    drawSection (g, { 22.0f, 74.0f, 180.0f, 13.0f }, "Song-Track", accent);
+    drawSection (g, { 22.0f, 74.0f, 140.0f, 13.0f }, "Song-Track", accent);
     drawScreen (g, A.song, 6.0f);
     g.setColour (mutedCol);
     g.setFont (interFont (11.0f));
@@ -808,7 +1023,7 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
         if (r.header)
         {
             const bool closed = lay.collapsed[(size_t) r.group];
-            juce::String name = de (groupDefs()[(size_t) r.group].name);
+            juce::String name = processor.groupName (r.group);
             if (closed)
             {
                 int count = 0;
@@ -843,7 +1058,7 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
         g.fillEllipse (row.getX() + 5.0f, row.getCentreY() - 4.5f, 9.0f, 9.0f);
         g.setColour (selected ? accent : textCol);
         g.setFont (interFont (11.5f, selected));
-        g.drawText (lane.name, row.withTrimmedLeft (20.0f).withTrimmedRight (44.0f), juce::Justification::centredLeft, true);
+        g.drawText (processor.laneName (r.lane), row.withTrimmedLeft (20.0f).withTrimmedRight (38.0f), juce::Justification::centredLeft, true);
 
         // Hauptnote: kleines Feld, anklickbar; Amber, wenn nicht die Standardnote
         const auto box = noteBoxFor (r);
@@ -870,11 +1085,11 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
 void DrummedEditor::drawVelocity (juce::Graphics& g)
 {
     const int lane = juce::jlimit (0, numLanes() - 1, gridState.selectedLane);
-    drawSection (g, { 22.0f, A.velo.getY() + 4.0f, 180.0f, 13.0f },
-                 "Velocity " + middot() + " " + juce::String (laneDefs()[(size_t) lane].name), laneColour (lane));
+    drawSection (g, { 22.0f, A.velo.getY() + 4.0f, 140.0f, 13.0f },
+                 "Velocity " + middot() + " " + processor.laneName (lane), laneColour (lane));
     g.setColour (dimCol);
     g.setFont (interFont (10.0f));
-    g.drawText (de ("H\xc3\xb6he ziehen = Velocity"), juce::Rectangle<float> (22.0f, A.velo.getY() + 20.0f, 180.0f, 14.0f),
+    g.drawText (de ("H\xc3\xb6he ziehen = Velocity"), juce::Rectangle<float> (22.0f, A.velo.getY() + 20.0f, 140.0f, 14.0f),
                 juce::Justification::centredLeft, true);
     drawScreen (g, A.velo, 8.0f);
 }
@@ -884,21 +1099,9 @@ void DrummedEditor::drawHumanizer (juce::Graphics& g)
     const float rx = A.rightX, rw = A.rightW;
     drawSection (g, { rx, 110.0f, rw, 13.0f }, "Humanizer", colHuman);
 
-    // Velocity Style (Standard global in %APPDATA%\Drummed, folgt in Alpha)
-    const auto& s = A.styleBox;
-    drawGlass (g, s, 8.0f, colHuman);
-    label (g, { s.getX() + 10.0f, s.getY() + 5.0f, 160.0f, 13.0f }, "Velocity Style");
-    g.setColour (accent);
-    g.setFont (displayFont (18.0f));
-    g.drawText ("BLAST BEAT " + middot() + " HARD", juce::Rectangle<float> (s.getX() + 10.0f, s.getY() + 20.0f, s.getWidth() - 56.0f, 24.0f),
-                juce::Justification::centredLeft, true);
-    g.setColour (dimCol);
-    g.setFont (interFont (10.0f));
-    g.drawText (noFunction(), juce::Rectangle<float> (s.getX() + 10.0f, s.getY() + 44.0f, s.getWidth() - 20.0f, 14.0f),
-                juce::Justification::centredLeft, true);
-    drawGloss (g, s, 8.0f, currentSweep());
-
-    label (g, { rx, 200.0f, rw, 13.0f }, "Anwenden auf");
+    // Velocity Style: Knopf bStyle (oeffnet die Tafel), hier nur die Beschriftung
+    label (g, { rx, 126.0f, rw, 13.0f }, "Velocity Style");
+    label (g, { rx, 184.0f, rw, 13.0f }, "Anwenden auf");
 
     // Ausreisser
     const auto& o = A.outlier;
@@ -924,21 +1127,22 @@ void DrummedEditor::drawHumanizer (juce::Graphics& g)
                               juce::Colour (0xff15161a), k.getCentreX() + 10.0f, k.getCentreY() + 12.0f, true);
     g.setGradientFill (cap);
     g.fillEllipse (k.reduced (9.0f));
-    label (g, { k.getRight() + 8.0f, k.getY() + 4.0f, 90.0f, 13.0f }, "Lebendig");
+    label (g, { k.getRight() + 6.0f, k.getY() + 2.0f, 70.0f, 13.0f }, "Lebendig");
     g.setColour (textCol);
-    g.setFont (displayFont (15.0f));
-    g.drawText ("35 %", juce::Rectangle<float> (k.getRight() + 8.0f, k.getY() + 18.0f, 90.0f, 20.0f), juce::Justification::centredLeft, false);
+    g.setFont (displayFont (14.0f));
+    g.drawText ("35 %", juce::Rectangle<float> (k.getRight() + 6.0f, k.getY() + 16.0f, 60.0f, 20.0f), juce::Justification::centredLeft, false);
 
-    drawSection (g, { rx, 364.0f, rw, 13.0f }, "Metal-Pinsel", colPinsel);
+    // Metal-Pinsel: Knopf bBrush (oeffnet die Tafel)
+    drawSection (g, { rx, 334.0f, rw, 13.0f }, "Metal-Pinsel", colPinsel);
     g.setColour (dimCol);
     g.setFont (interFont (10.0f));
-    g.drawFittedText (de ("Bereich im Grid aufziehen, Muster wird eingesetzt, danach frei editierbar"),
-                      juce::Rectangle<int> ((int) rx, 482, (int) rw, 28), juce::Justification::topLeft, 2);
+    g.drawFittedText (de ("Pinsel w\xc3\xa4hlen, dann Bereich im Grid aufziehen (folgt)"),
+                      juce::Rectangle<int> ((int) rx, 388, (int) rw, 28), juce::Justification::topLeft, 2);
 }
 
 void DrummedEditor::drawOutput (juce::Graphics& g)
 {
-    drawSection (g, { 22.0f, 593.0f, 180.0f, 13.0f }, "Ausgabe", colAusgabe);
+    drawSection (g, { 22.0f, 593.0f, 140.0f, 13.0f }, "Ausgabe", colAusgabe);
 
     // Status: vier runde Symbole (StatusLamp, eigene Komponenten mit Info), hier nur die Beschriftung links davon
     if (! A.status.isEmpty())
