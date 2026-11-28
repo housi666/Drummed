@@ -1,9 +1,27 @@
-Drummed v0.0.3.4 · Build 28 · 2026-11-28
+Drummed v0.0.4.0 · Build 29 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.4.0 · Build 29 · 28.11.2026 16:39
+- Wünsche Housi umgesetzt (dritte Zahl +1, grösserer Schritt):
+- Neu: Klick auf eine Lane links sendet ihre Note (Vorhören über die Ausgabe, auch ohne laufenden Transport), wählt die Lane
+- Neu: Gruppen klappbar (Klick auf den Kopf) und verschiebbar (Kopf ziehen); zugeklappt zeigt der Kopf im Grid Marken der Noten
+- Neu: Hauptnote je Lane wählbar (Feld rechts in der Lane, Knopf-Tafel) aus allen Noten mit gleichem Instrument und gleicher
+  Artikulation in Mapping_EZD3.csv (jetzt eingebettet), z. B. Kick 34/35/36, Ride Bell 15 Noten. Ausgabe nutzt die gewählte Note
+- Neu: Zustand Format 3: Hauptnoten je Lane, Gruppen-Reihenfolge und Klapp-Zustand im Projekt; ältere Projekte laden mit Standardwerten
+- Neu: Werkzeuge Bearbeiten / Wählen; Auswahl per Klick, Strg+Klick, Rahmen; gewählte Noten weiss umrandet
+- Neu: Tastatur-Cursor im Grid; Pfeile, Enter (setzen), Umschalt+Enter (setzen und weiter), Entf/Rücktaste, Strg+X/C/V/A, Esc
+  Annahme Claude: „zuweisen mit Umschalt und Enter“ = Enter setzt, Umschalt+Enter setzt und geht einen Rasterschritt weiter
+- Neu: Status als vier runde Glas-Symbole (Komponenten mit Info), Play/Pause/Rec/MIDI Out
+- Neu: Infos beim Darüberfahren überall: alle Knöpfe mit Beschreibung (Platzhalter mit „Noch ohne Funktion“), Grid, Velocity-Lane,
+  Status-Symbole, Lane-Liste, Displays (Hauptfenster als TooltipClient)
+- Fix: Lane „Crash 2“ gab Note 57 aus, das ist laut EZD3-Mapping Crash 3. Anzeigename jetzt „Crash 3“ (Schlüssel crash2 bleibt)
+- Neu: Regelwerk-Vorschlag.txt mit 9 vorbereiteten Einträgen für die Regelwerk-Tabelle
+- Getestet: Build ohne Fehler und Warnungen, Layout in der Standalone-App. Nicht getestet: Maus- und Tastaturbedienung, Vorhören,
+  Klappen/Verschieben, Hauptnoten-Tafel (Klicks lassen sich von aussen nicht auslösen)
 
 v0.0.3.4 · Build 28 · 28.11.2026 15:57
 - Neu: Snare-Lanes Edge (Note 33) und Rim Only (Note 71) aus Mapping_EZD3.csv (Wunsch Housi); nur EZD3, MT Power kennt sie nicht

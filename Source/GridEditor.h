@@ -1,12 +1,16 @@
-// Drummed v0.0.3.3 · Build 27 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
-// Bedienung: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
+// Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
+// Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
+// Tastatur (ueber das Hauptfenster): Pfeile bewegen den Cursor, Enter setzt eine Note (Umschalt+Enter setzt und geht weiter),
+// Entf/Ruecktaste loescht, Strg+X/C/V schneidet aus, kopiert, fuegt am Cursor ein, Strg+A waehlt alles, Esc hebt die Auswahl auf.
 // Mausrad = waagrecht scrollen, Strg + Mausrad = Grid zoomen (F15, Abweichung vom Regelwerk, siehe RoadMap).
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
 #include <vector>
+#include <set>
 #include "DrumModel.h"
 #include "DisplayStyle.h"
 
@@ -15,7 +19,11 @@ namespace Drummed
     // Gemeinsamer Zustand von Grid, Velocity-Lane und Hauptfenster
     struct GridState
     {
+        enum class Tool { edit, select };
+
         std::vector<Note> notes;          // Arbeitskopie des Editors (wird nach jeder Aenderung ans Pattern gegeben)
+        LaneLayout* layout = nullptr;     // Reihenfolge und zugeklappte Gruppen (gehoert dem Processor)
+        Tool tool = Tool::edit;
         double startPpq = 0.0;            // linker Rand in Vierteln
         double bars = 4.0;                // sichtbare Takte (Zoom)
         int raster = defaultRaster;       // Index in rasters(), Standard 1/16
@@ -23,6 +31,12 @@ namespace Drummed
         int sigNum = 4, sigDen = 4;       // Taktart vom Host
         float scale = 1.0f;               // Entwurf -> Pixel
         double playheadPpq = -1.0;        // < 0: keine Abspielposition
+
+        // Auswahl (Lane + Zeit als Schluessel) und Tastatur-Cursor
+        std::set<std::pair<int, double>> selection;
+        int cursorLane = 0;
+        double cursorPpq = 0.0;
+        std::vector<Note> clipboard;      // Zeiten relativ zur fruehesten Note
 
         std::function<void()> onNotesChanged;                         // Noten ans Pattern geben und neu zeichnen
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
@@ -32,6 +46,9 @@ namespace Drummed
         double ppqPerBeat() const { return 4.0 / (double) sigDen; }
         double viewPpq() const    { return bars * ppqPerBar(); }
         double rasterPpq() const  { return rasters()[(size_t) juce::jlimit (0, (int) rasters().size() - 1, raster)].ppq; }
+
+        static std::pair<int, double> key (const Note& n) { return { n.lane, n.ppq }; }
+        bool isSelected (const Note& n) const { return selection.count (key (n)) > 0; }
 
         // Note in der Lane, deren Start in der Rasterzelle liegt (oder -1)
         int findNote (int lane, double cellStart) const
@@ -47,6 +64,126 @@ namespace Drummed
         {
             const double r = rasterPpq();
             return std::floor (ppq / r + 1e-9) * r;
+        }
+
+        void changed (const std::vector<Note>& before)
+        {
+            if (notes == before)
+                return;
+            sortNotes (notes);
+            if (onNotesChanged) onNotesChanged();
+            if (onCommit) onCommit (before);
+        }
+
+        void view() { if (onViewChanged) onViewChanged(); }
+
+        // ---------- Cursor ----------
+        void ensureCursorVisible()
+        {
+            const double v = viewPpq();
+            if (cursorPpq < startPpq)
+                startPpq = std::floor (cursorPpq / ppqPerBar()) * ppqPerBar();
+            else if (cursorPpq >= startPpq + v)
+                startPpq = std::floor (cursorPpq / ppqPerBar()) * ppqPerBar() - v + ppqPerBar();
+            startPpq = juce::jmax (0.0, startPpq);
+        }
+
+        void moveCursor (int laneSteps, int timeSteps)
+        {
+            if (laneSteps != 0 && layout != nullptr)
+            {
+                const auto vis = layout->visibleLanes();
+                if (! vis.empty())
+                {
+                    auto it = std::find (vis.begin(), vis.end(), cursorLane);
+                    int idx = it == vis.end() ? 0 : (int) (it - vis.begin());
+                    idx = juce::jlimit (0, (int) vis.size() - 1, idx + laneSteps);
+                    cursorLane = vis[(size_t) idx];
+                    selectedLane = cursorLane;
+                }
+            }
+            if (timeSteps != 0)
+                cursorPpq = juce::jmax (0.0, cellAt (cursorPpq) + (double) timeSteps * rasterPpq());
+            ensureCursorVisible();
+            view();
+        }
+
+        // Enter: Note am Cursor setzen (bleibt, wenn schon eine da ist)
+        void setAtCursor (bool advance)
+        {
+            if (layout != nullptr && layout->laneY (cursorLane) < 0.0f)
+                return;                                              // Lane zugeklappt
+            const auto before = notes;
+            const double cell = cellAt (cursorPpq);
+            if (findNote (cursorLane, cell) < 0)
+                notes.push_back ({ cursorLane, cell, 100 });
+            changed (before);
+            if (advance)
+                moveCursor (0, 1);
+        }
+
+        void deleteSelectionOrCursor()
+        {
+            const auto before = notes;
+            if (! selection.empty())
+            {
+                notes.erase (std::remove_if (notes.begin(), notes.end(), [this] (const Note& n) { return isSelected (n); }), notes.end());
+                selection.clear();
+            }
+            else
+            {
+                const int idx = findNote (cursorLane, cellAt (cursorPpq));
+                if (idx >= 0)
+                    notes.erase (notes.begin() + idx);
+            }
+            changed (before);
+            view();
+        }
+
+        void copySelection()
+        {
+            clipboard.clear();
+            double first = -1.0;
+            for (const auto& n : notes)
+                if (isSelected (n))
+                {
+                    if (first < 0.0) first = n.ppq;
+                    clipboard.push_back ({ n.lane, n.ppq - first, n.velocity });
+                }
+        }
+
+        void cutSelection()
+        {
+            copySelection();
+            if (! clipboard.empty())
+                deleteSelectionOrCursor();
+        }
+
+        // Einfuegen am Cursor (Zeit), Lanes bleiben; gleiche Lane und Zeit wird ersetzt. Eingefuegtes ist danach gewaehlt.
+        void paste()
+        {
+            if (clipboard.empty())
+                return;
+            const auto before = notes;
+            const double at = cellAt (cursorPpq);
+            selection.clear();
+            for (const auto& c : clipboard)
+            {
+                const Note n { c.lane, at + c.ppq, c.velocity };
+                notes.erase (std::remove_if (notes.begin(), notes.end(), [&] (const Note& o) { return o.lane == n.lane && std::abs (o.ppq - n.ppq) < 1e-6; }), notes.end());
+                notes.push_back (n);
+                selection.insert (key (n));
+            }
+            changed (before);
+            view();
+        }
+
+        void selectAll()
+        {
+            selection.clear();
+            for (const auto& n : notes)
+                selection.insert (key (n));
+            view();
         }
 
         // Mausrad: scrollen, mit Strg zoomen (Ankerpunkt = Mausposition, relX 0..1)
@@ -66,48 +203,55 @@ namespace Drummed
             {
                 startPpq = juce::jmax (0.0, startPpq - (double) d * viewPpq() * 0.5);
             }
-            if (onViewChanged)
-                onViewChanged();
+            view();
         }
     };
 
     // ---------- Grid ----------
-    class GridComponent : public juce::Component
+    class GridComponent : public juce::Component, public juce::SettableTooltipClient
     {
     public:
-        explicit GridComponent (GridState& s) : st (s)
+        explicit GridComponent (GridState& s) : st (s) { updateCursor(); }
+
+        void updateCursor()
         {
-            setMouseCursor (juce::MouseCursor::CrosshairCursor);
+            setMouseCursor (st.tool == GridState::Tool::edit ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor);
+            setTooltip (st.tool == GridState::Tool::edit
+                ? juce::String::fromUTF8 ("Bearbeiten: Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. "
+                                          "Mausrad scrollt, Strg + Mausrad zoomt.")
+                : juce::String::fromUTF8 ("W\xc3\xa4hlen: Klick w\xc3\xa4hlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere. "
+                                          "Strg+X/C/V, Entf l\xc3\xb6scht, Pfeile bewegen den Cursor, Enter setzt."));
         }
 
         void paint (juce::Graphics& g) override
         {
+            if (st.layout == nullptr)
+                return;
+            const auto& lay = *st.layout;
             const float s = st.scale;
             g.addTransform (juce::AffineTransform::scale (s));
             const float W = (float) getWidth() / s, H = (float) getHeight() / s;
             const double view = st.viewPpq();
             auto xOf = [&] (double ppq) { return (float) ((ppq - st.startPpq) / view) * W; };
 
-            // Gruppenbaender, ausgewaehlte Lane, Trennlinien
-            for (int gi = 0; gi < (int) groupDefs().size(); ++gi)
+            // Zeilen: Gruppenkoepfe (zugeklappt mit eigener Notenzeile), Lanes, ausgewaehlte Lane
+            for (const auto& r : lay.rows)
             {
-                g.setColour (juce::Colour (0x06ffffff));
-                g.fillRect (0.0f, groupHeaderY (gi), W, groupHeaderH);
-            }
-            for (int i = 0; i < numLanes(); ++i)
-            {
-                const float y = laneRowY (i);
-                if (i == st.selectedLane)
+                if (r.header)
                 {
-                    g.setColour (laneColour (i).withAlpha (0.07f));
-                    g.fillRect (0.0f, y, W, laneRowH);
+                    g.setColour (lay.collapsed[(size_t) r.group] ? groupColour (r.group).withAlpha (0.06f) : juce::Colour (0x06ffffff));
+                    g.fillRect (0.0f, r.y, W, r.h);
+                }
+                else if (r.lane == st.selectedLane)
+                {
+                    g.setColour (laneColour (r.lane).withAlpha (0.07f));
+                    g.fillRect (0.0f, r.y, W, r.h);
                 }
                 g.setColour (juce::Colour (0x1cffffff));
-                g.fillRect (0.0f, y + laneRowH - 1.0f, W, 1.0f);
+                g.fillRect (0.0f, r.y + r.h - 1.0f, W, 1.0f);
             }
 
-            // Senkrechte Linien: Takt, Schlag, Raster (Rasterlinien nur, wenn sie nicht zu dicht stehen).
-            // Etwas kraeftiger als im ersten Entwurf (Wunsch Housi, 28.11.2026).
+            // Senkrechte Linien: Takt, Schlag, Raster (Rasterlinien nur, wenn sie nicht zu dicht stehen)
             const double r = st.rasterPpq(), bar = st.ppqPerBar(), beat = st.ppqPerBeat();
             const bool showRaster = (r / view) * W >= 4.0;
             const double first = std::floor (st.startPpq / r) * r;
@@ -127,22 +271,56 @@ namespace Drummed
             for (double p = std::ceil (st.startPpq / bar - 1e-9) * bar; p <= st.startPpq + view; p += bar)
             {
                 g.setColour (dimCol);
-                g.drawText (juce::String ((int) std::round (p / bar) + 1), juce::Rectangle<float> (xOf (p) + 3.0f, 2.0f, 30.0f, 12.0f),
+                g.drawText (juce::String ((int) std::round (p / bar) + 1), juce::Rectangle<float> (xOf (p) + 3.0f, 1.0f, 30.0f, 12.0f),
                             juce::Justification::centredLeft, false);
             }
 
-            // Noten: Gruppenfarbe, Helligkeit = Velocity
+            // Noten: Gruppenfarbe, Helligkeit = Velocity, gewaehlt = weisser Rand. Zugeklappte Gruppen: kleine Marken im Gruppenkopf.
             const float noteW = juce::jlimit (3.0f, 14.0f, (float) (r / view) * W - 2.0f);
             for (const auto& n : st.notes)
             {
                 if (n.ppq < st.startPpq - r || n.ppq > st.startPpq + view)
                     continue;
                 const auto c = laneColour (n.lane);
-                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + 1.0f, laneRowY (n.lane) + 3.0f, noteW, laneRowH - 6.0f);
+                const float ly = lay.laneY (n.lane);
+                if (ly < 0.0f)
+                {
+                    const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
+                    g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
+                    g.fillRoundedRectangle (xOf (n.ppq) + 1.0f, hy + 4.0f, juce::jmax (2.0f, noteW * 0.6f), groupHeaderH - 8.0f, 1.5f);
+                    continue;
+                }
+                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + 1.0f, ly + 3.0f, noteW, laneRowH - 6.0f);
                 g.setColour (c.withAlpha (0.25f));
                 g.fillRoundedRectangle (rect.expanded (1.5f), 4.0f);
                 g.setColour (c.withAlpha (0.35f + 0.65f * (float) n.velocity / 127.0f));
                 g.fillRoundedRectangle (rect, 3.0f);
+                if (st.isSelected (n))
+                {
+                    g.setColour (juce::Colours::white);
+                    g.drawRoundedRectangle (rect.expanded (1.0f), 3.5f, 1.5f);
+                }
+            }
+
+            // Tastatur-Cursor: Rasterzelle mit Rand in Akzentfarbe
+            const float cy = lay.laneY (st.cursorLane);
+            if (cy >= 0.0f && hasKeyboardContext())
+            {
+                const double cell = st.cellAt (st.cursorPpq);
+                const auto cr = juce::Rectangle<float> (xOf (cell), cy + 1.0f, juce::jmax (4.0f, (float) (r / view) * W), laneRowH - 2.0f);
+                g.setColour (accent.withAlpha (0.18f));
+                g.fillRect (cr);
+                g.setColour (accent);
+                g.drawRect (cr, 1.2f);
+            }
+
+            // Rahmen beim Markieren
+            if (! marquee.isEmpty())
+            {
+                g.setColour (accent.withAlpha (0.12f));
+                g.fillRect (marquee);
+                g.setColour (accent);
+                g.drawRect (marquee, 1.0f);
             }
 
             // Abspielposition
@@ -159,32 +337,76 @@ namespace Drummed
         void mouseDown (const juce::MouseEvent& e) override
         {
             if (auto* p = getParentComponent())
-                p->grabKeyboardFocus();                          // fuer Strg+Z / Strg+Y
+                p->grabKeyboardFocus();                          // fuer Tastatur-Befehle
 
             before = st.notes;
             const auto d = e.position / st.scale;
-            const int lane = laneAtY (d.y);
-            if (lane < 0)
+            dragStart = d;
+            mode = Mode::none;
+            if (st.layout == nullptr)
+                return;
+
+            const int lane = st.layout->laneAt (d.y);
+            const double cell = st.cellAt (ppqAt (d.x));
+            if (lane >= 0)
             {
-                mode = Mode::none;
+                st.cursorLane = lane;
+                st.cursorPpq = juce::jmax (0.0, cell);
+                st.selectedLane = lane;
+            }
+
+            if (st.tool == GridState::Tool::select)
+            {
+                const int idx = lane >= 0 ? st.findNote (lane, cell) : -1;
+                if (idx >= 0)
+                {
+                    const auto k = GridState::key (st.notes[(size_t) idx]);
+                    if (e.mods.isCtrlDown() || e.mods.isCommandDown())
+                    {
+                        if (st.selection.count (k) > 0) st.selection.erase (k);
+                        else                            st.selection.insert (k);
+                    }
+                    else if (st.selection.count (k) == 0)
+                    {
+                        st.selection = { k };
+                    }
+                    st.view();
+                    return;
+                }
+                if (! (e.mods.isCtrlDown() || e.mods.isCommandDown()))
+                    st.selection.clear();
+                mode = Mode::marquee;
+                marqueeBase = st.selection;
+                st.view();
                 return;
             }
-            const double cell = st.cellAt (ppqAt (d.x));
+
+            if (lane < 0)
+                return;
             mode = (e.mods.isRightButtonDown() || st.findNote (lane, cell) >= 0) ? Mode::erase : Mode::paint;
             apply (d);
         }
 
         void mouseDrag (const juce::MouseEvent& e) override
         {
-            if (mode != Mode::none)
-                apply (e.position / st.scale);
+            const auto d = e.position / st.scale;
+            if (mode == Mode::marquee)
+            {
+                marquee = juce::Rectangle<float> (dragStart, d);
+                updateMarqueeSelection();
+                st.view();
+            }
+            else if (mode != Mode::none)
+                apply (d);
         }
 
         void mouseUp (const juce::MouseEvent&) override
         {
-            if (mode != Mode::none && st.notes != before && st.onCommit)
+            if ((mode == Mode::paint || mode == Mode::erase) && st.notes != before && st.onCommit)
                 st.onCommit (before);
             mode = Mode::none;
+            marquee = {};
+            st.view();
         }
 
         void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override
@@ -193,7 +415,13 @@ namespace Drummed
         }
 
     private:
-        enum class Mode { none, paint, erase };
+        enum class Mode { none, paint, erase, marquee };
+
+        bool hasKeyboardContext() const
+        {
+            auto* p = getParentComponent();
+            return p != nullptr && p->hasKeyboardFocus (true);
+        }
 
         double ppqAt (float designX) const
         {
@@ -201,9 +429,24 @@ namespace Drummed
             return st.startPpq + (double) (designX / W) * st.viewPpq();
         }
 
+        void updateMarqueeSelection()
+        {
+            st.selection = marqueeBase;
+            const float W = (float) getWidth() / st.scale;
+            for (const auto& n : st.notes)
+            {
+                const float ly = st.layout->laneY (n.lane);
+                if (ly < 0.0f)
+                    continue;
+                const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + 1.0f;
+                if (marquee.intersects (juce::Rectangle<float> (x, ly + 3.0f, 4.0f, laneRowH - 6.0f)))
+                    st.selection.insert (GridState::key (n));
+            }
+        }
+
         void apply (juce::Point<float> d)
         {
-            const int lane = laneAtY (d.y);
+            const int lane = st.layout->laneAt (d.y);
             if (lane < 0)
                 return;
             const double cell = st.cellAt (ppqAt (d.x));
@@ -212,38 +455,43 @@ namespace Drummed
 
             st.selectedLane = lane;
             const int idx = st.findNote (lane, cell);
-            bool changed = false;
+            bool changedNow = false;
             if (mode == Mode::paint && idx < 0)
             {
                 st.notes.push_back ({ lane, cell, 100 });
                 sortNotes (st.notes);
-                changed = true;
+                changedNow = true;
             }
             else if (mode == Mode::erase && idx >= 0)
             {
+                st.selection.erase (GridState::key (st.notes[(size_t) idx]));
                 st.notes.erase (st.notes.begin() + idx);
-                changed = true;
+                changedNow = true;
             }
 
-            if (changed && st.onNotesChanged)
+            if (changedNow && st.onNotesChanged)
                 st.onNotesChanged();
-            else if (st.onViewChanged)
-                st.onViewChanged();
+            else
+                st.view();
         }
 
         GridState& st;
         Mode mode = Mode::none;
         std::vector<Note> before;
+        juce::Point<float> dragStart;
+        juce::Rectangle<float> marquee;
+        std::set<std::pair<int, double>> marqueeBase;
     };
 
     // ---------- Velocity-Lane ----------
     // Zeigt die Velocity der Noten in der gewaehlten Lane. Ziehen setzt die Hoehe (1 bis 127) der Noten unter der Maus.
-    class VelocityComponent : public juce::Component
+    class VelocityComponent : public juce::Component, public juce::SettableTooltipClient
     {
     public:
         explicit VelocityComponent (GridState& s) : st (s)
         {
             setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
+            setTooltip (juce::String::fromUTF8 ("Velocity der gew\xc3\xa4hlten Lane: H\xc3\xb6he ziehen \xc3\xa4ndert die Lautst\xc3\xa4rke (1 bis 127)."));
         }
 
         void paint (juce::Graphics& g) override
@@ -266,7 +514,7 @@ namespace Drummed
                 const float h = (H - 8.0f) * (float) n.velocity / 127.0f;
                 g.setColour (c.withAlpha (0.85f));
                 g.fillRoundedRectangle (x + 1.0f, H - 4.0f - h, 4.0f, h, 2.0f);
-                g.setColour (juce::Colours::white.withAlpha (0.8f));
+                g.setColour (st.isSelected (n) ? accent : juce::Colours::white.withAlpha (0.8f));
                 g.fillRoundedRectangle (x - 1.0f, H - 6.0f - h, 8.0f, 4.0f, 2.0f);
             }
         }
@@ -303,7 +551,10 @@ namespace Drummed
             const int v = juce::jlimit (1, 127, juce::roundToInt ((1.0f - (d.y - 4.0f) / (H - 8.0f)) * 127.0f));
             if (st.notes[(size_t) idx].velocity != v)
             {
+                const bool wasSelected = st.isSelected (st.notes[(size_t) idx]);
                 st.notes[(size_t) idx].velocity = v;
+                if (wasSelected)
+                    st.selection.insert (GridState::key (st.notes[(size_t) idx]));
                 if (st.onNotesChanged)
                     st.onNotesChanged();
             }

@@ -1,4 +1,4 @@
-Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Pre-Alpha
+Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
 
 RoadMap
 =======
@@ -154,6 +154,8 @@ OFFEN
 -----
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
+F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
+F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf und Strg+X/C/V im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten. Prüfen, ob das reicht  (C)
 F19 Schriftzug und Icon nutzen die Schrift „Over There“ (laut SVG). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
@@ -168,6 +170,8 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 28.11.2026 Lane-Liste (Vorhören, Gruppen klappen/verschieben, Hauptnote aus EZD3-Mapping), Werkzeuge Bearbeiten/Wählen,
+  Auswahl, Rahmen, Tastatur (Pfeile, Enter, Entf, Strg+X/C/V/A), runde Status-Symbole, Infos überall, Regelwerk-Vorschlag.txt
 - 28.11.2026 Grid-Editor erster Schritt: Noten setzen/löschen/malen, Raster, Velocity-Lane, MIDI-Ausgabe Kanal 10, Speichern, Rückgängig
 - 28.11.2026 F15 entschieden (Housi): Mausrad im Grid und in der Velocity-Lane scrollt, Strg+Mausrad zoomt das Grid,
   ausserhalb des Grids Fenster-Zoom wie im Regelwerk. ABWEICHUNG vom Regelwerk (Zoom), Grund: im Grid braucht es das Mausrad zum Scrollen

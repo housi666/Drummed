@@ -1,6 +1,6 @@
-// Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Pre-Alpha
-// Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Noten, Raster und das Pattern,
-// das Editor (Message-Thread) und Audio-Thread gemeinsam nutzen.
+// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
+// Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
 
 #include <juce_core/juce_core.h>
@@ -9,14 +9,15 @@
 #include <array>
 #include <atomic>
 #include <algorithm>
+#include "BinaryData.h"
 
 namespace Drummed
 {
     // MIDI-Kanal der Ausgabe: 10 = GM-Schlagzeugkanal. EZdrummer 3 und MT Power hoeren standardmaessig auf allen Kanaelen.
     constexpr int outputChannel = 10;
 
-    // Gruppen und Lanes. Ausgabenoten = Hauptnoten aus der RoadMap (MAPPING), gueltig fuer EZD3 und MT Power.
-    // Die id ist der Schluessel im gespeicherten Projekt und darf nie geaendert werden.
+    // Gruppen und Lanes. Standard-Ausgabenoten = Hauptnoten aus der RoadMap (MAPPING), gueltig fuer EZD3 und MT Power.
+    // Die id ist der Schluessel im gespeicherten Projekt und darf nie geaendert werden (Anzeigename darf sich aendern).
     struct GroupDef { const char* name; juce::uint32 colour; };   // name als UTF-8
     struct LaneDef  { const char* id; const char* name; int note; int group; };
 
@@ -47,7 +48,7 @@ namespace Drummed
             { "tom1",        "Tom 1",      48, 3 },
             { "tom3",        "Tom 3",      45, 3 },
             { "floor",       "Floor",      41, 3 },
-            { "crash2",      "Crash 2",    57, 4 },
+            { "crash2",      "Crash 3",    57, 4 },   // id bleibt "crash2"; Note 57 ist laut EZD3-Mapping Crash 3 (MT Power: Crash R)
             { "china",       "China",      52, 4 },
             { "ride",        "Ride",       51, 4 },
             { "bell",        "Bell",       53, 4 },
@@ -55,8 +56,10 @@ namespace Drummed
         return l;
     }
 
-    inline int numLanes() { return (int) laneDefs().size(); }
-    inline juce::Colour laneColour (int lane) { return juce::Colour (groupDefs()[(size_t) laneDefs()[(size_t) lane].group].colour); }
+    inline int numLanes()  { return (int) laneDefs().size(); }
+    inline int numGroups() { return (int) groupDefs().size(); }
+    inline juce::Colour laneColour (int lane)   { return juce::Colour (groupDefs()[(size_t) laneDefs()[(size_t) lane].group].colour); }
+    inline juce::Colour groupColour (int group) { return juce::Colour (groupDefs()[(size_t) group].colour); }
 
     inline int laneIndexForId (const juce::String& id)
     {
@@ -66,44 +69,178 @@ namespace Drummed
         return -1;
     }
 
-    // Senkrechte Aufteilung (Entwurfskoordinaten, relativ zur Oberkante von Lane-Liste und Grid)
-    // 5 Gruppen und 16 Lanes muessen in die Hoehe von 382 passen: 2 + 5 x 15 + 16 x 19 = 381
+    // ---------- EZD3-Mapping (Mapping_EZD3.csv, eingebettet) ----------
+    struct MappingEntry { int note; juce::String name, instrument, articulation; };
+
+    inline const std::vector<MappingEntry>& ezd3Mapping()
+    {
+        static const std::vector<MappingEntry> m = []
+        {
+            std::vector<MappingEntry> out;
+            for (auto line : juce::StringArray::fromLines (juce::String::fromUTF8 (BinaryData::Mapping_EZD3_csv, BinaryData::Mapping_EZD3_csvSize)))
+            {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith ("#") || line.startsWith ("Note"))
+                    continue;
+                juce::StringArray f;
+                f.addTokens (line, ";", "");
+                if (f.size() >= 4 && f[0].containsOnly ("0123456789"))
+                    out.push_back ({ f[0].getIntValue(), f[1].trim(), f[2].trim(), f[3].trim() });
+            }
+            return out;
+        }();
+        return m;
+    }
+
+    // Alle Noten, die im EZD3-Mapping dasselbe Instrument und dieselbe Artikulation haben wie die Standardnote der Lane
+    // (z. B. Kick: 34, 35, 36; Ride Bell: 15 Noten). Daraus waehlt man die Hauptnote der Lane.
+    inline std::vector<MappingEntry> noteChoices (int lane)
+    {
+        const int def = laneDefs()[(size_t) lane].note;
+        std::vector<MappingEntry> out;
+        const MappingEntry* base = nullptr;
+        for (const auto& e : ezd3Mapping())
+            if (e.note == def)
+                base = &e;
+        if (base == nullptr)
+            return { { def, {}, {}, {} } };
+        for (const auto& e : ezd3Mapping())
+            if (e.instrument == base->instrument && e.articulation == base->articulation)
+                out.push_back (e);
+        return out;
+    }
+
+    inline juce::String noteName (int note)
+    {
+        for (const auto& e : ezd3Mapping())
+            if (e.note == note)
+                return e.name;
+        return {};
+    }
+
+    // ---------- Ansicht: Reihenfolge der Gruppen und zugeklappte Gruppen ----------
+    // Hoehen in Entwurfskoordinaten. Alles aufgeklappt: 2 + 5 x 15 + 16 x 19 = 381 (passt in die Grid-Hoehe 382)
     constexpr float lanesTopPad = 2.0f, groupHeaderH = 15.0f, laneRowH = 19.0f;
 
-    inline float groupHeaderY (int group)
+    struct LaneLayout
     {
-        float y = lanesTopPad;
-        for (int g = 0; g < group; ++g)
+        struct Row { bool header; int group; int lane; float y; float h; };
+
+        std::vector<int> order;          // Gruppen von oben nach unten
+        std::vector<bool> collapsed;     // je Gruppe (Index = Gruppe)
+        std::vector<Row> rows;
+
+        LaneLayout()
         {
-            y += groupHeaderH;
-            for (const auto& l : laneDefs())
-                if (l.group == g)
-                    y += laneRowH;
+            for (int g = 0; g < numGroups(); ++g)
+                order.push_back (g);
+            collapsed.assign ((size_t) numGroups(), false);
+            relayout();
         }
-        return y;
-    }
 
-    inline float laneRowY (int lane)
-    {
-        const int grp = laneDefs()[(size_t) lane].group;
-        float y = groupHeaderY (grp) + groupHeaderH;
-        for (int i = 0; i < lane; ++i)
-            if (laneDefs()[(size_t) i].group == grp)
-                y += laneRowH;
-        return y;
-    }
-
-    inline int laneAtY (float y)
-    {
-        for (int i = 0; i < numLanes(); ++i)
+        void relayout()
         {
-            const float top = laneRowY (i);
-            if (y >= top && y < top + laneRowH)
-                return i;
+            rows.clear();
+            float y = lanesTopPad;
+            for (int g : order)
+            {
+                rows.push_back ({ true, g, -1, y, groupHeaderH });
+                y += groupHeaderH;
+                if (collapsed[(size_t) g])
+                    continue;
+                for (int l = 0; l < numLanes(); ++l)
+                    if (laneDefs()[(size_t) l].group == g)
+                    {
+                        rows.push_back ({ false, g, l, y, laneRowH });
+                        y += laneRowH;
+                    }
+            }
         }
-        return -1;
-    }
 
+        const Row* rowAt (float y) const
+        {
+            for (const auto& r : rows)
+                if (y >= r.y && y < r.y + r.h)
+                    return &r;
+            return nullptr;
+        }
+
+        int laneAt (float y) const          { auto* r = rowAt (y); return (r != nullptr && ! r->header) ? r->lane : -1; }
+        int headerAt (float y) const        { auto* r = rowAt (y); return (r != nullptr && r->header) ? r->group : -1; }
+
+        float laneY (int lane) const        // -1: Lane ist zugeklappt
+        {
+            for (const auto& r : rows)
+                if (! r.header && r.lane == lane)
+                    return r.y;
+            return -1.0f;
+        }
+
+        float headerY (int group) const
+        {
+            for (const auto& r : rows)
+                if (r.header && r.group == group)
+                    return r.y;
+            return -1.0f;
+        }
+
+        std::vector<int> visibleLanes() const
+        {
+            std::vector<int> v;
+            for (const auto& r : rows)
+                if (! r.header)
+                    v.push_back (r.lane);
+            return v;
+        }
+
+        // Gruppe an eine neue Position (0 = ganz oben) verschieben
+        void moveGroup (int group, int newIndex)
+        {
+            auto it = std::find (order.begin(), order.end(), group);
+            if (it == order.end())
+                return;
+            order.erase (it);
+            newIndex = juce::jlimit (0, (int) order.size(), newIndex);
+            order.insert (order.begin() + newIndex, group);
+            relayout();
+        }
+
+        juce::String orderToString() const
+        {
+            juce::StringArray s;
+            for (int g : order) s.add (juce::String (g));
+            return s.joinIntoString (",");
+        }
+
+        juce::String collapsedToString() const
+        {
+            juce::String s;
+            for (bool c : collapsed) s << (c ? "1" : "0");
+            return s;
+        }
+
+        void fromStrings (const juce::String& orderText, const juce::String& collapsedText)
+        {
+            juce::StringArray s;
+            s.addTokens (orderText, ",", "");
+            std::vector<int> o;
+            for (auto& t : s)
+            {
+                const int g = t.getIntValue();
+                if (t.isNotEmpty() && g >= 0 && g < numGroups() && std::find (o.begin(), o.end(), g) == o.end())
+                    o.push_back (g);
+            }
+            for (int g = 0; g < numGroups(); ++g)                    // fehlende Gruppen (neuere Version) hinten anhaengen
+                if (std::find (o.begin(), o.end(), g) == o.end())
+                    o.push_back (g);
+            order = o;
+            for (int g = 0; g < numGroups(); ++g)
+                collapsed[(size_t) g] = g < collapsedText.length() && collapsedText[g] == '1';
+            relayout();
+        }
+    };
+
+    // ---------- Raster ----------
     // Raster in Vierteln (ppq): gerade 1/1 bis 1/64, Triolen 1/4T bis 1/64T (Triole = 2/3 der geraden Laenge)
     struct Raster { const char* label; double ppq; bool triplet; };
     inline const std::array<Raster, 12>& rasters()
@@ -118,6 +255,7 @@ namespace Drummed
     }
     constexpr int defaultRaster = 4;   // 1/16
 
+    // ---------- Noten und Pattern ----------
     struct Note
     {
         int lane = 0;
