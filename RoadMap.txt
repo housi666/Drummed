@@ -1,4 +1,4 @@
-Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 
 RoadMap
 =======
@@ -181,6 +181,9 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 28.11.2026 F22 entschieden: Edge-Konflikt (MT Power 33 = Kick Alt 1) löst Housi durch Stummschalten im MT Power, kein Umbau
+- 28.11.2026 Lanes/Gruppen umbenennen, Velocity Style und Metal-Pinsel als Tafeln, schmalere Spalten, farbige inaktive Status-Symbole
+- 28.11.2026 Bildlauf wählbar (zentriert, Bild für Bild, aus), Bearbeiten/Wählen als runde Symbol-Knöpfe
 - 28.11.2026 Snare-Lanes Edge und Rim Only ergänzt (nur EZD3), Snare Hall unter Zukunft
 - 28.11.2026 Grid-Linien kräftiger
 - 28.11.2026 Raster auf 12 Werte erweitert (bis 1/64 und 1/64T), Raster-Auswahl und Menü als Knopf-Tafel im Carbon-Stil (Wünsche Housi)

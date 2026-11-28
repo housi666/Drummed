@@ -1,4 +1,4 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.1 · Build 30 · 2026-11-28 · Pre-Alpha
 // Gemeinsamer Display-Stil (aus RoutedMidi uebernommen): dunkel leuchtendes Glas, schraeges Glanzband,
 // Kohlefaser-Gewebe und DisplayButton (Knopf als animiertes Display). Farben Drummed siehe unten.
 #pragma once
@@ -184,6 +184,7 @@ namespace Drummed
         void setIcon (IconFn f) { icon = std::move (f); }
         void setMarked (bool m) { if (marked != m) { marked = m; repaint(); } }   // gewaehlt: Akzent-Rand
         void setFontScale (float f) { fontScale = f; repaint(); }
+        void setRound (bool r) { round = r; repaint(); }                          // runder Knopf (Symbol statt Text)
 
         // Hauptfenster: Der Knopf wird in Entwurfskoordinaten gezeichnet, genau wie die Displays.
         // scale = Faktor Entwurf -> Pixel, visual = sichtbare Flaeche, origin = linke obere Ecke der Komponente (beides Entwurf),
@@ -210,7 +211,9 @@ namespace Drummed
             {
                 r = getLocalBounds().toFloat().reduced (2.0f);
             }
-            const float corner = juce::jmin (8.0f, r.getHeight() * 0.3f);
+            if (round)
+                r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()));
+            const float corner = round ? r.getWidth() * 0.5f : juce::jmin (8.0f, r.getHeight() * 0.3f);
             const bool on = isEnabled();
 
             auto col = glow;
@@ -260,7 +263,7 @@ namespace Drummed
     private:
         juce::Colour glow;
         IconFn icon;
-        bool marked = false;
+        bool marked = false, round = false;
         float fontScale = 1.0f;
         float mapScale = 0.0f;                      // 0 = normal zeichnen, > 0 = Entwurfskoordinaten (Hauptfenster)
         juce::Rectangle<float> mapRect;

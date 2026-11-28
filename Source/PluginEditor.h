@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -40,12 +40,13 @@ namespace Drummed
                 g.setColour (colour.withAlpha (0.30f));
                 g.fillEllipse (r.expanded (3.0f));
             }
-            drawGlass (g, r, rad, lit ? colour : juce::Colour (0xff3a3d44));
+            // Inaktiv: in der eigenen Farbe, aber gedaempft und ohne Leuchten (Wunsch Housi)
+            drawGlass (g, r, rad, lit ? colour : colour.withMultipliedBrightness (0.45f).withMultipliedSaturation (0.8f));
             if (lit)
                 drawGloss (g, r, rad, localSweep (r.getRight(), r.getBottom()));
 
             const auto ic = r.reduced (r.getWidth() * 0.30f);
-            g.setColour (lit ? juce::Colours::white : juce::Colour (0xff8a8f9a));
+            g.setColour (lit ? juce::Colours::white : colour.withMultipliedBrightness (0.75f).withAlpha (0.85f));
             juce::Path p;
             switch (kind)
             {
@@ -53,7 +54,7 @@ namespace Drummed
                                            ic.getRight(), ic.getCentreY()); g.fillPath (p); break;
                 case pause: g.fillRoundedRectangle (ic.getX() + ic.getWidth() * 0.1f, ic.getY(), ic.getWidth() * 0.28f, ic.getHeight(), 1.0f);
                             g.fillRoundedRectangle (ic.getRight() - ic.getWidth() * 0.38f, ic.getY(), ic.getWidth() * 0.28f, ic.getHeight(), 1.0f); break;
-                case rec:   g.setColour (lit ? juce::Colours::white : juce::Colour (0xffb04040)); g.fillEllipse (ic.reduced (ic.getWidth() * 0.05f)); break;
+                case rec:   g.fillEllipse (ic.reduced (ic.getWidth() * 0.05f)); break;
                 default:
                     g.drawEllipse (ic, 1.4f);                              // MIDI-Buchse (5-Pol)
                     for (int k = 0; k < 5; ++k)
@@ -88,7 +89,8 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     bool keyPressed (const juce::KeyPress&) override;
-    juce::String getTooltip() override;                           // Infos fuer gezeichnete Flaechen (Lane-Liste, Displays)
+    void mouseDoubleClick (const juce::MouseEvent&) override;   // Doppelklick auf Lane oder Gruppenkopf: umbenennen
+    juce::String getTooltip() override;                          // Infos fuer gezeichnete Flaechen (Lane-Liste, Displays)
 
 private:
     // Entwurf: Hoehe 680, Breite frei (Regelwerk: Entwurfshoehe 680, Mindestbreite 780).
@@ -118,7 +120,7 @@ private:
     {
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
-        juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion;
+        juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, brushAnchor;
     } A;
 
     Drummed::CarbonLookAndFeel carbonLnf;
@@ -131,7 +133,6 @@ private:
     Drummed::DisplayButton *bLanes {}, *bKompakt {}, *bBelegte {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
                            *bPlus {}, *bLock {}, *bAlle {}, *bAuswahl {}, *bSongTeil {}, *bAngleichen {}, *bAB {},
                            *bZiehen {}, *bSchreiben {}, *bChangelog {}, *bUpdate {};
-    juce::Array<Drummed::DisplayButton*> pinsel;
 
     void showMenu();
     void showRasterChoice();
@@ -165,7 +166,24 @@ private:
     int seenPatternVersion = -1, seenLayoutVersion = -1;
     juce::uint32 lastNotesOut = 0, midiOutLitUntil = 0;     // Anzeige MIDI Out
     juce::Path logoPath;                                     // Schriftzug aus "Schriftzug und Icon.svg" (Entwurfskoordinaten)
-    Drummed::DisplayButton *bRaster {}, *bUndo {}, *bRedo {}, *bEdit {}, *bSelect {};
+    Drummed::DisplayButton *bRaster {}, *bUndo {}, *bRedo {}, *bEdit {}, *bSelect {}, *bFollow {};
+    int follow = 1;                                          // Bildlauf: 0 = zentriert, 1 = Bild fuer Bild, 2 = aus (global gespeichert)
+    void showFollowChoice();
+    void setFollow (int mode);
+    juce::Rectangle<float> followAnchor;
+
+    // Umbenennen von Lanes und Gruppen (Eingabefeld ueber der Zeile, Enter speichert, Esc verwirft, leer = Standardname)
+    juce::TextEditor nameEditor;
+    int renameLane = -1, renameGroup = -1;
+    void startRename (const Drummed::LaneLayout::Row& r);
+    void finishRename (bool save);
+
+    // Velocity Style und Metal-Pinsel: je ein Knopf, der eine eigene Knopf-Tafel oeffnet
+    Drummed::DisplayButton *bStyle {}, *bBrush {};
+    int styleIndex = 11, brushIndex = 0;
+    void showStyleChoice();
+    void showBrushChoice();
+    void updateStyleButton();
     juce::OwnedArray<Drummed::StatusLamp> lamps;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrummedEditor)

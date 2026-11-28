@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -151,7 +151,17 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
         auto* e = lanesXml->createNewChildElement ("L");
         e->setAttribute ("id", Drummed::laneDefs()[(size_t) i].id);
         e->setAttribute ("note", noteForLane (i));
+        if (laneNames[(size_t) i].isNotEmpty())
+            e->setAttribute ("name", laneNames[(size_t) i]);
     }
+    auto* groupsXml = xml.createNewChildElement ("Groups");
+    for (int g = 0; g < Drummed::numGroups(); ++g)
+        if (groupNames[(size_t) g].isNotEmpty())
+        {
+            auto* e = groupsXml->createNewChildElement ("G");
+            e->setAttribute ("index", g);
+            e->setAttribute ("name", groupNames[(size_t) g]);
+        }
     auto* notesXml = xml.createNewChildElement ("Notes");
     for (const auto& n : pattern.get())
     {
@@ -183,12 +193,24 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
     // Hauptnoten je Lane (aeltere Projekte ohne Eintrag: Standardnote)
     for (int i = 0; i < Drummed::numLanes(); ++i)
         laneNotes[(size_t) i].store (Drummed::laneDefs()[(size_t) i].note);
+    for (auto& n : laneNames)  n = {};
+    for (auto& n : groupNames) n = {};
     if (auto* lanesXml = xml->getChildByName ("Lanes"))
         for (auto* e : lanesXml->getChildIterator())
         {
             const int lane = Drummed::laneIndexForId (e->getStringAttribute ("id"));
             if (lane >= 0)
+            {
                 setNoteForLane (lane, e->getIntAttribute ("note", Drummed::laneDefs()[(size_t) lane].note));
+                laneNames[(size_t) lane] = e->getStringAttribute ("name").trim();
+            }
+        }
+    if (auto* groupsXml = xml->getChildByName ("Groups"))
+        for (auto* e : groupsXml->getChildIterator())
+        {
+            const int g = e->getIntAttribute ("index", -1);
+            if (g >= 0 && g < Drummed::numGroups())
+                groupNames[(size_t) g] = e->getStringAttribute ("name").trim();
         }
 
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));

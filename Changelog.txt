@@ -1,9 +1,30 @@
-Drummed v0.0.4.0 · Build 29 · 2026-11-28
+Drummed v0.0.4.2 · Build 31 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.4.2 · Build 31 · 28.11.2026 17:16
+- F22 entschieden (Housi): Edge-Konflikt löst Housi selbst, indem er Kick Alt 1 im MT Power stummschaltet. Housis Setup mit
+  mehreren Plugins ist nicht der Normalfall; in EZD3 passt Edge. Hinweis in den Tipps angepasst
+- Neu: Lanes und Gruppen umbenennen (Doppelklick, Eingabefeld, Enter/Esc, leer = Standardname); Namen im Projekt (Lanes/L name, Groups/G)
+- Velocity Style als Knopf mit Knopf-Tafel (4 Arten x 3 Stärken wie EZD3), Sperre über das Schloss, Standard global in %APPDATA%\Drummed
+  (Vorgabe Blast Beat Hard). Wirkung auf Noten folgt mit dem Humanizer
+- Metal-Pinsel als Knopf mit Knopf-Tafel (Blast, Hammer, Gravity / 16tel, 32tel, Galopp, Triolen / Breakdown, Akzente); Wirkung folgt
+- Lane-Liste 150 statt 190 breit, rechte Spalte 170 statt 236 (Wunsch Housi); Hauptnoten-Feld 30 breit
+- Status-Symbole inaktiv in ihrer Farbe, gedämpft, ohne Leuchten und Glanz (Wunsch Housi)
+- Intern: Knopf-Tafel entfernt beim Schliessen nur sich selbst (eine neu geöffnete bleibt)
+- Getestet: Build ohne Fehler und Warnungen, Layout in der Standalone-App. Nicht getestet: Umbenennen, Tafeln (Klicks von aussen nicht möglich)
+
+v0.0.4.1 · Build 30 · 28.11.2026 17:06
+- Rückmeldung Housi: Snare Edge spielt eine Bassdrum. Ursache: Note 33 ist in EZD3 Snare Edge, in MT Power aber Kick Alt 1
+  (Mapping_MTPower.csv); die MT-Power-Kick-Spur bekommt die Note über den Send. Beim Einbau der Edge-Lane nicht geprüft (Fehler Claude).
+  Lösung offen (F22), Hinweis in den Tipps
+- Neu: Bildlauf beim Abspielen wählbar (Wunsch Housi): Strich zentriert, Bild für Bild, aus; runder Knopf mit Symbol, Wahl über
+  Knopf-Tafel, global gespeichert in %APPDATA%\Drummed (Standard Bild für Bild)
+- Neu: Bearbeiten und Wählen als runde Glas-Knöpfe mit Symbol Stift und Pfeil (Wunsch Housi); DisplayButton kann jetzt rund
+- Getestet: Build ohne Fehler und Warnungen, Knöpfe im Layout sichtbar. Nicht getestet: Bildlauf in Reaper
 
 v0.0.4.0 · Build 29 · 28.11.2026 16:39
 - Wünsche Housi umgesetzt (dritte Zahl +1, grösserer Schritt):

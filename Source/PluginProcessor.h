@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -59,6 +59,20 @@ public:
 
     // Vorhoeren: Note sofort ausgeben (Klick auf eine Lane links), auch ohne laufenden Transport
     void previewNote (int note, int velocity = 100);
+
+    // Eigene Namen fuer Lanes und Gruppen (leer = Standardname); nur Message-Thread, im Projekt gespeichert
+    juce::String laneName (int lane) const
+    {
+        const auto& n = laneNames[(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)];
+        return n.isNotEmpty() ? n : juce::String::fromUTF8 (Drummed::laneDefs()[(size_t) lane].name);
+    }
+    juce::String groupName (int group) const
+    {
+        const auto& n = groupNames[(size_t) juce::jlimit (0, Drummed::numGroups() - 1, group)];
+        return n.isNotEmpty() ? n : juce::String::fromUTF8 (Drummed::groupDefs()[(size_t) group].name);
+    }
+    std::array<juce::String, 64> laneNames;
+    std::array<juce::String, 16> groupNames;
 
     // Ansicht (Reihenfolge, zugeklappte Gruppen); nur Message-Thread, im Projekt gespeichert
     Drummed::LaneLayout layout;
