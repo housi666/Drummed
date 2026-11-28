@@ -1,4 +1,4 @@
-// Drummed v0.0.3.0 · Build 24 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Bedienung: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Mausrad = waagrecht scrollen, Strg + Mausrad = Grid zoomen (F15, Abweichung vom Regelwerk, siehe RoadMap).
@@ -18,7 +18,7 @@ namespace Drummed
         std::vector<Note> notes;          // Arbeitskopie des Editors (wird nach jeder Aenderung ans Pattern gegeben)
         double startPpq = 0.0;            // linker Rand in Vierteln
         double bars = 4.0;                // sichtbare Takte (Zoom)
-        int raster = 1;                   // Index in rasters(), Standard 1/16
+        int raster = defaultRaster;       // Index in rasters(), Standard 1/16
         int selectedLane = 0;             // Lane fuer die Velocity-Lane
         int sigNum = 4, sigDen = 4;       // Taktart vom Host
         float scale = 1.0f;               // Entwurf -> Pixel

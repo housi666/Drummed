@@ -1,4 +1,4 @@
-// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte) und Grid-Editor mit Velocity-Lane.
 // Die uebrigen Knoepfe (Ansicht, Profil, Ziel-Mapping, Humanizer, Pinsel, Ausgabe) sind noch ohne Funktion.
@@ -10,6 +10,7 @@
 #include "DisplayStyle.h"
 #include "UpdateChecker.h"
 #include "GridEditor.h"
+#include "ButtonPopup.h"
 
 class DrummedEditor : public juce::AudioProcessorEditor,
                          private juce::Timer
@@ -68,6 +69,11 @@ private:
     juce::Array<Drummed::DisplayButton*> pinsel;
 
     void showMenu();
+    void showRasterChoice();
+    void showPopup (const juce::String& title, std::vector<Drummed::ButtonPopup::Item> items, int columns,
+                    float buttonW, float buttonH, juce::Rectangle<float> anchor);
+    std::unique_ptr<Drummed::ButtonPopup> popup;               // Knopf-Tafel (Menue, Raster), liegt ueber dem Fenster
+    juce::Rectangle<float> menuAnchor, rasterAnchor;           // Lage der Knoepfe (Entwurf) fuer die Tafeln
     Drummed::UpdateChecker updateChecker;    // automatische Pruefung beim Oeffnen (nur wenn eingeschaltet)
     Drummed::UpdateInfo pendingUpdate;
 

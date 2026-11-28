@@ -1,4 +1,4 @@
-Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -7,7 +7,7 @@ Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Tipps im Programm (UTF-8, wird bei
 Klick in ein leeres Feld im Grid setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
 
 ## Raster
-Der Knopf neben dem + oben rechts am Song-Track schaltet das Raster weiter: 1/8, 1/16, 1/32, 1/8T und 1/16T (Triolen). Noten werden auf den Anfang der Rasterzelle gesetzt.
+Der Knopf neben dem + oben rechts am Song-Track öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
 
 ## Scrollen und Grid-Zoom
 Mausrad über dem Grid oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
@@ -42,7 +42,7 @@ Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe 
 Die Noten werden im Reaper-Projekt gespeichert. Nach dem Neuladen des Projekts sind sie wieder da.
 
 ## Menü oben rechts
-Der Knopf mit den drei Strichen öffnet das Menü: Update, Tipps, Changelog, Support & Social Media und Rechtstexte. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, „Changelog“ unten rechts direkt den Changelog.
+Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update und Changelog (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, „Changelog“ unten rechts direkt den Changelog.
 
 ## In Reaper
 Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.

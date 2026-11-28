@@ -1,4 +1,4 @@
-Drummed v0.0.3.1 · Build 25 · 2026-11-28 · CLAUDE.md
+Drummed v0.0.3.2 · Build 26 · 2026-11-28 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -19,7 +19,8 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Layout-Skizze.html: Entwurf der Hauptansicht (Carbon-Stil aus RoutedMidi\Source\DisplayStyle.h)
 - CMakeLists.txt (Version, Build, Phase von Hand), build.bat, installer\Drummed.iss (AppId nie ändern)
 - Source\: PluginProcessor (MIDI-Effekt, Transport, Ausgabe, Speichern), PluginEditor (Hauptfenster),
-  DrumModel.h (Lanes mit festen ids, Noten, Raster, Pattern), GridEditor.h (Grid, Velocity-Lane), DisplayStyle.h (Glas, Glanz, Farben),
+  DrumModel.h (Lanes mit festen ids, Noten, Raster, Pattern), GridEditor.h (Grid, Velocity-Lane),
+  ButtonPopup.h (Knopf-Tafel für Menü und Auswahlen; Auswahlen immer so, keine Windows-Menüs), DisplayStyle.h (Glas, Glanz, Farben),
   CarbonLookAndFeel.h (Schriften aus ..\Fonts), Settings.h (%APPDATA%\Drummed), Umlaut.h (Umlaute als UTF-8-Escape mit de()),
   UpdateChecker.h + UpdateWindow.h (Update), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
