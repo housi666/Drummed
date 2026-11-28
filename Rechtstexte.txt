@@ -1,0 +1,44 @@
+Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Rechtstexte im Programm (UTF-8, wird beim Build eingebettet)
+// ENTWURF von Claude, kein Rechtsrat. Housi prüft vor der ersten öffentlichen Veröffentlichung.
+// Aufbau: "# " = Reiter (Reihenfolge fest: Nutzungsbedingungen, Datenschutz, Lizenzen), "## " = Abschnitt.
+
+# Nutzungsbedingungen
+Stand: 28.11.2026 (Entwurf, Pre-Alpha)
+
+## Kostenlos
+Drummed ist kostenlos. Offizielle Bezugsquelle ist GitHub (github.com/housi666/Drummed). Für die Nutzung braucht es kein Konto und keine Zusatzsoftware.
+
+## Ohne Gewähr
+Die Software wird so zur Verfügung gestellt, wie sie ist, ohne Gewähr für Fehlerfreiheit oder Eignung für einen bestimmten Zweck. Besonders in den Phasen Pre-Alpha, Alpha und Beta können Funktionen fehlen oder Fehler auftreten. Speichere deine Projekte regelmässig. Die Nutzung erfolgt auf eigenes Risiko, soweit das Gesetz es zulässt.
+
+## Erstellt mit KI
+Dieses Tool wurde mit Claude (KI) erstellt.
+
+## Marken
+EZdrummer ist eine Marke von Toontrack. MT Power Drum Kit ist eine Marke von MANDA AUDIO. REAPER ist eine Marke von Cockos. VST ist eine Marke der Steinberg Media Technologies GmbH. Drummed steht in keiner Verbindung zu diesen Firmen. Die Namen dienen nur dazu, die unterstützten Programme zu nennen.
+
+# Datenschutz
+Stand: 28.11.2026 (Entwurf, Pre-Alpha)
+
+## Keine Datensammlung
+Drummed sammelt keine persönlichen Daten, hat keine Werbung, kein Tracking und kein Benutzerkonto.
+
+## Lokale Daten
+Einstellungen (Fenstergrösse, Update-Einstellung) liegen nur auf deinem Computer im Ordner %APPDATA%\Drummed. Was du im Plugin baust, speichert Reaper in deinem Projekt.
+
+## Verbindung zu GitHub
+Nur wenn du ein Update suchst (oder die automatische Prüfung einschaltest), fragt Drummed bei GitHub (api.github.com) die neueste Version ab. Beim Herunterladen eines Updates wird die Setup-Datei von GitHub geladen. Dabei sieht GitHub technisch bedingt deine IP-Adresse. Es gelten die Datenschutzbestimmungen von GitHub.
+
+## Links
+Die Knöpfe zu Instagram und TikTok öffnen deinen Browser. Ab dort gelten die Bestimmungen dieser Dienste.
+
+# Lizenzen
+
+## JUCE
+Drummed wurde mit dem Framework JUCE (juce.com) gebaut. Es gelten die Lizenzbedingungen von JUCE.
+
+## VST3
+VST ist eine Marke der Steinberg Media Technologies GmbH, eingetragen in Europa und anderen Ländern. Das VST3-Plugin nutzt das VST3 SDK von Steinberg.
+
+## Schriften
+Inter (The Inter Project Authors) und Russo One (Jovanny Lemonad) stehen unter der SIL Open Font License 1.1.

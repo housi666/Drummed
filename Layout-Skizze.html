@@ -1,0 +1,302 @@
+<!-- Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Layout-Skizze Hauptansicht (Phase 0) -->
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Drummed · Layout-Skizze</title>
+<style>
+  /* Carbon-Basis (RoutedMidi\Carbon-Theme.md, DisplayStyle.h) */
+  :root{
+    --body1:#35383e; --body2:#1a1c1f; --bezel:#050608;
+    --screen1:#0e1522; --screen2:#070a10; --card:#131a26;
+    --text:#eef1f6; --dim:#9aa3b2; --silk:#b8bdc6; --muted:#6b6e7c;
+    /* Produktakzent Drummed: Amber (F12, 28.11.2026) */
+    --accent:#ff9a1f;
+    /* Knopffarben je Aufgabe (gleiche Gruppe = gleiche Farbe) */
+    --c-transport:#22b04a; --c-ansicht:#2a6bff; --c-human:#9040f0;
+    --c-pinsel:#8a1538; --c-ausgabe:#ff9a1f; --c-info:#1ba3a8; --c-ziel:#4b3fd0;
+    /* Instrumentgruppen im Grid */
+    --g-fuss:#ff4a4a; --g-snare:#ffd23a; --g-hh:#4dd4ff; --g-tom:#3dff7a; --g-beck:#b466ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b0c0e;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--text)}
+  body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}
+  #wrap{width:100%;max-width:1400px}
+  #scaler{position:relative;width:100%}
+  #stage{position:absolute;left:0;top:0;width:1180px;height:680px;transform-origin:0 0;
+    background:linear-gradient(var(--body1),var(--body2));border-radius:6px;overflow:hidden}
+
+  /* Kohlefaser-Gewebe */
+  .carbon{position:absolute;border-radius:10px;
+    background:
+      radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.31) 100%),
+      repeating-conic-gradient(from 0deg,#2a2a2e 0 25%,#18181b 0 50%) 0 0/12px 12px,#1d1e21;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+
+  /* Glas-Display: dunkles Glas in eigener Farbe + Glanz + gemeinsames Lichtband */
+  .glass{position:absolute;border-radius:8px;--g:#4b3fd0;
+    background:
+      radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--g) 20%,transparent),transparent 70%),
+      linear-gradient(color-mix(in srgb,var(--g) 40%,#000),color-mix(in srgb,var(--g) 9%,#000));
+    box-shadow:0 0 0 2px var(--bezel),inset 0 0 0 1px color-mix(in srgb,var(--g) 45%,transparent);
+    overflow:hidden}
+  .glass::before{content:"";position:absolute;left:-25%;top:-85%;width:150%;height:135%;border-radius:50%;
+    background:linear-gradient(rgba(255,255,255,.11),rgba(255,255,255,.01));pointer-events:none}
+  .glass::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(55deg,transparent 0,rgba(255,255,255,.0) 45%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 55%,transparent 100%);
+    background-size:2400px 100%;background-attachment:fixed;animation:sweep 11s linear infinite}
+  @keyframes sweep{0%{background-position:-1500px 0}80%,100%{background-position:1400px 0}}
+
+  .btn{cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--text);user-select:none}
+  .btn:hover{color:var(--accent)}
+  .btn:active{box-shadow:0 0 0 2px var(--bezel),inset 0 0 0 1.5px var(--accent);color:var(--accent);padding-top:1px}
+  .btn.off{--g:#333}
+  .btn.off{color:var(--dim)}
+  .btn.marked{box-shadow:0 0 0 2px var(--bezel),inset 0 0 0 2px var(--accent)}
+
+  .lbl{position:absolute;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .sect{position:absolute;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--silk);padding-left:9px;text-transform:uppercase}
+  .sect::before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:3px;border-radius:2px;background:var(--bar,var(--accent))}
+
+  /* Logo */
+  #logo{position:absolute;left:24px;top:18px;font-family:Georgia,"Times New Roman",serif;font-size:27px;letter-spacing:.08em;
+    background:linear-gradient(90deg,var(--accent),#ffd23a 30%,#ff4a4a 60%,#b466ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* Lanes */
+  .lane{position:absolute;left:0;width:100%;height:21px;display:flex;align-items:center;font-size:11px;color:var(--text);padding-left:20px}
+  .lane .eye{position:absolute;left:4px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim)}
+  .lane .eye.on{background:var(--dim)}
+  .lane .note{margin-left:auto;margin-right:6px;font-size:9px;color:var(--muted)}
+  .grp{position:absolute;left:0;width:100%;height:17px;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--silk);padding-left:9px;display:flex;align-items:center}
+  .grp::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--bar)}
+
+  /* Nummern-Markierungen */
+  .num{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--accent);color:#111;font-size:10px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #111;z-index:20;pointer-events:none}
+  body.nonum .num{display:none}
+
+  #legend{width:100%;max-width:1400px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 22px;font-size:13px;color:#c9ced8;line-height:1.4}
+  #legend b{color:var(--accent);margin-right:4px}
+  #top{width:100%;max-width:1400px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim)}
+  #top h1{font-size:16px;margin:0;color:var(--text);font-weight:600}
+  #top label{cursor:pointer}
+  .knob{position:absolute;width:46px;height:46px;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Drummed · Layout-Skizze Hauptansicht · v0.0.0.14 · Build 14</h1>
+  <label><input type="checkbox" id="tgl" checked> Nummern zeigen</label>
+</div>
+<div id="wrap"><div id="scaler"><div id="stage"></div></div></div>
+<div id="legend"></div>
+
+<script>
+const S = document.getElementById('stage');
+const add = (parent, cls, x, y, w, h, html = '', style = '') => {
+  const d = document.createElement('div');
+  d.className = cls; Object.assign(d.style, {position:'absolute', left:x+'px', top:y+'px', width:w+'px', height:h+'px'});
+  if (style) d.style.cssText += style;
+  d.innerHTML = html; parent.appendChild(d); return d;
+};
+const glass = (p, x, y, w, h, col, html = '', extra = '') => add(p, 'glass ' + extra, x, y, w, h, html, `--g:${col}`);
+const btn = (p, x, y, w, h, col, text, extra = '') => glass(p, x, y, w, h, col, text, 'btn ' + extra);
+const num = (n, x, y) => add(S, 'num', x, y, 17, 17, n);
+
+/* Hintergrund */
+add(S, 'carbon', 8, 8, 1164, 664);
+
+/* ---------- 1 Kopfzeile ---------- */
+const logo = add(S, '', 0, 0, 0, 0, 'DRUMMED'); logo.id = 'logo'; logo.style.width = 'auto'; logo.style.height = 'auto';
+
+// Transport-Display
+const tr = glass(S, 210, 16, 300, 40, 'var(--c-transport)');
+add(tr, 'lbl', 10, 4, 260, 12, 'Transport · folgt Reaper');
+add(tr, '', 10, 18, 140, 20, '<span style="font-size:17px;font-weight:600;letter-spacing:.04em">3 . 2 . 1</span>');
+add(tr, '', 120, 18, 90, 20, '<span style="font-size:15px;font-weight:600;color:var(--text)">186.0</span> <span style="font-size:10px;color:var(--dim)">BPM</span>');
+add(tr, '', 205, 19, 90, 20, '<span style="font-size:11px;color:var(--dim)">4/4 · 1/16</span>');
+btn(S, 518, 16, 40, 40, 'var(--c-transport)', '▶');
+btn(S, 562, 16, 40, 40, 'var(--c-transport)', '■', 'off');
+btn(S, 606, 16, 40, 40, 'var(--c-transport)', '⟲', 'off');
+
+// Ansicht
+add(S, 'lbl', 662, 12, 200, 12, 'Ansicht');
+btn(S, 662, 26, 64, 30, 'var(--c-ansicht)', 'Lanes', 'marked');
+btn(S, 730, 26, 70, 30, 'var(--c-ansicht)', 'Kompakt', 'off');
+btn(S, 804, 26, 98, 30, 'var(--c-ansicht)', 'Belegte zeigen');
+add(S, 'lbl', 908, 12, 120, 12, 'Profil');
+glass(S, 908, 26, 112, 30, 'var(--c-ansicht)', '<div class="btn" style="height:100%">Blast ▾</div>');
+
+// Ziel und Info
+add(S, 'lbl', 1028, 12, 120, 12, 'Ziel-Mapping');
+glass(S, 1028, 26, 92, 30, 'var(--c-ziel)', '<div class="btn" style="height:100%">EZD3 ▾</div>');
+btn(S, 1126, 16, 34, 18, 'var(--c-info)', '?');
+btn(S, 1126, 38, 34, 18, 'var(--c-info)', '☰');
+
+/* ---------- 2 Song-Track ---------- */
+const gx = 214, gw = 700;              // Grid-Bereich x / Breite
+add(S, 'sect', 22, 72, 180, 14, 'Song-Track', '--bar:var(--accent)');
+const song = add(S, '', gx, 66, gw, 30, '', 'position:absolute');
+const parts = [['Intro',0,2,'#4b3fd0'],['Strophe',2,4,'#2a6bff'],['Blast',4,6,'#8a1538'],['Breakdown',6,8,'#9040f0'],['Refrain',8,10,'#1ba3a8'],['Outro',10,12,'#3b3e45']];
+const barW = gw / 12;
+parts.forEach(([n,a,b,c],i) => {
+  const p = glass(song, a*barW+1, 2, (b-a)*barW-3, 26, c, `<div class="btn" style="height:100%;font-size:10px">${n}</div>`, i===2?'marked':'');
+});
+btn(S, gx+gw+8, 66, 30, 30, 'var(--accent)', '+');
+
+/* ---------- 3 Lanes links ---------- */
+const lanesTop = 108, laneArea = 382;
+const L = add(S, '', 16, lanesTop, 190, laneArea, '', 'position:absolute;background:linear-gradient(#0e1522,#070a10);border-radius:8px;box-shadow:0 0 0 2px #050608;overflow:hidden');
+const G = add(S, '', gx, lanesTop, gw, laneArea, '', 'position:absolute;background:linear-gradient(#0e1522,#070a10);border-radius:8px;box-shadow:0 0 0 2px #050608;overflow:hidden');
+
+const groups = [
+  ['Füsse','var(--g-fuss)',[['Kick',36]]],
+  ['Snare','var(--g-snare)',[['Center',38],['Rimshot',40],['Sidestick',37]]],
+  ['Hi-Hat','var(--g-hh)',[['Closed Tip',42],['Open',46],['Pedal',44]]],
+  ['Toms','var(--g-tom)',[['Tom 1',48],['Tom 3',45],['Floor',41]]],
+  ['Becken','var(--g-beck)',[['Crash 2',57],['China',52],['Ride',51],['Bell',53]]],
+];
+let y = 2; const laneY = {};
+groups.forEach(([g,c,ls]) => {
+  add(L, 'grp', 0, y, 190, 17, g.toUpperCase(), `--bar:${c}`);
+  add(G, '', 0, y, gw, 17, '', 'position:absolute;background:rgba(255,255,255,.025)');
+  y += 17;
+  ls.forEach(([n,nr]) => {
+    add(L, 'lane', 0, y, 190, 21, `<span class="eye on"></span>${n}<span class="note">${nr}</span>`);
+    laneY[n] = [y, c];
+    add(G, '', 0, y+20, gw, 1, '', 'position:absolute;background:rgba(255,255,255,.05)');
+    y += 21;
+  });
+});
+add(L, 'lane', 0, y+2, 190, 21, '<span style="color:var(--muted);font-size:10px">+ 31 ausgeblendete Lanes</span>');
+
+/* Grid-Raster: 12 Takte sichtbar wäre zu eng, Ausschnitt Takt 5 bis 8, 1/16 */
+const steps = 64, sw = gw / steps;
+for (let i = 0; i <= steps; i++) {
+  const bar = i % 16 === 0, beat = i % 4 === 0;
+  add(G, '', i*sw, 0, 1, laneArea, '', `position:absolute;background:rgba(255,255,255,${bar?.18:beat?.08:.03})`);
+}
+// Noten
+const note = (lane, step, vel, outlier=false, len=1) => {
+  const [ly, c] = laneY[lane];
+  const a = 0.35 + 0.65*vel/127;
+  add(G, '', step*sw+1, ly+3, sw*len-2, 15, '',
+    `position:absolute;border-radius:3px;background:${c};opacity:${a};box-shadow:0 0 6px ${c}` +
+    (outlier ? ';outline:2px solid #fff;outline-offset:1px' : ''));
+};
+// Takt 1-2: Blast (Kick/Snare im Wechsel, Ride auf jeder 8tel)
+for (let s = 0; s < 32; s++) {
+  if (s % 2 === 0) note('Kick', s, 110 + (s*7)%15); else note('Center', s, 105 + (s*5)%18, s===13 || s===27);
+  if (s % 2 === 0) note('Ride', s, 95 + (s*3)%20);
+}
+note('China', 0, 125); note('China', 16, 122);
+// Takt 3-4: Breakdown
+const bd = [0,2,3,6,8,10,11,14];
+for (let t = 0; t < 2; t++) bd.forEach(s => note('Kick', 32+t*16+s, 120 - (s%3)*4));
+[36,44,52,60].forEach(s => note('Center', s, 124));
+[32,40,48,56].forEach(s => note('Crash 2', s, 120 - (s%16)));
+[34,38,42,46,50,54,58,62].forEach(s => note('Closed Tip', s, 80 + (s*7)%25));
+note('Pedal', 33, 70); note('Pedal', 49, 70, true);
+// Playhead
+add(G, '', 9*sw, 0, 2, laneArea, '', 'position:absolute;background:var(--accent);box-shadow:0 0 8px var(--accent)');
+// Pinsel-Auswahl (aufgezogener Bereich)
+add(G, '', 0, laneY['Kick'][0], 32*sw, 2*21+17+2, '', 'position:absolute;border:1px dashed rgba(255,255,255,.35);border-radius:4px;background:rgba(255,255,255,.03)');
+add(G, '', 4, 1, 300, 14, '<span style="font-size:9px;color:var(--dim);letter-spacing:.1em">TAKT 5 · BLAST · BEREICH FÜR PINSEL AUFGEZOGEN</span>', 'position:absolute');
+// Taktnummern
+for (let b = 0; b < 4; b++) add(S, '', gx + b*16*sw + 4, lanesTop - 11, 30, 10, `<span style="font-size:9px;color:var(--dim)">${5+b}</span>`, 'position:absolute');
+
+/* ---------- 4 Velocity-Lane ---------- */
+const vy = lanesTop + laneArea + 8, vh = 64;
+add(S, 'sect', 22, vy + 4, 170, 14, 'Velocity · Kick', '--bar:var(--g-fuss)');
+add(S, 'lbl', 22, vy + 24, 180, 40, '<span style="text-transform:none;letter-spacing:0;font-weight:400">Lane wählen: Klick auf<br>Lane-Namen. Schloss = Hand-Velocity</span>');
+const V = add(S, '', gx, vy, gw, vh, '', 'position:absolute;background:linear-gradient(#0e1522,#070a10);border-radius:8px;box-shadow:0 0 0 2px #050608;overflow:hidden');
+for (let s = 0; s < 64; s++) {
+  const isK = s < 32 ? s%2===0 : bd.includes((s-32)%16);
+  if (!isK) continue;
+  const v = s < 32 ? 110 + (s*7)%15 : 120 - (((s-32)%16)%3)*4;
+  const h = (v/127)*(vh-8);
+  add(V, '', s*sw + sw/2 - 2, vh - 4 - h, 4, h, '', 'position:absolute;background:var(--g-fuss);border-radius:2px;opacity:.85');
+  add(V, '', s*sw + sw/2 - 4, vh - 6 - h, 8, 4, '', 'position:absolute;background:#fff;border-radius:2px;opacity:.8');
+}
+
+/* ---------- 5 Humanizer rechts ---------- */
+const rx = 928, rw = 236;
+add(S, 'sect', rx, 108, rw, 14, 'Humanizer', '--bar:var(--c-human)');
+const vs = glass(S, rx, 128, rw, 64, 'var(--c-human)');
+add(vs, 'lbl', 10, 6, 160, 12, 'Velocity Style');
+add(vs, '', 10, 22, 190, 22, '<span style="font-size:19px;font-weight:600;color:var(--accent)">BLAST BEAT · HARD</span>', 'position:absolute');
+add(vs, '', 10, 46, 200, 14, '<span style="font-size:10px;color:var(--dim)">Standard global · gesperrt</span>', 'position:absolute');
+btn(S, rx + rw - 38, 136, 30, 30, 'var(--c-human)', '🔒', 'marked');
+// Anwenden
+add(S, 'lbl', rx, 202, 200, 12, 'Anwenden auf');
+btn(S, rx, 216, 74, 26, 'var(--c-human)', 'Alle');
+btn(S, rx + 80, 216, 74, 26, 'var(--c-human)', 'Auswahl');
+btn(S, rx + 160, 216, 76, 26, 'var(--c-human)', 'Song-Teil');
+// Ausreisser
+const au = glass(S, rx, 252, 150, 36, 'var(--c-human)');
+add(au, '', 10, 4, 140, 30, '<span style="font-size:10px;color:var(--dim);letter-spacing:.1em">AUSREISSER</span><br><span style="font-size:14px;font-weight:600">3 Noten</span>', 'position:absolute;line-height:1.15');
+btn(S, rx + 156, 252, 80, 36, 'var(--c-human)', 'Angleichen');
+// Regler Lebendig
+const kn = add(S, 'knob', rx + 10, 300, 46, 46, '', 'background:conic-gradient(from 225deg,var(--c-human) 0 95deg,#2a2c33 95deg 270deg,transparent 270deg);box-shadow:0 0 0 2px #050608');
+add(kn, '', 6, 6, 34, 34, '', 'position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3d44,#15161a)');
+add(S, 'lbl', rx + 64, 304, 110, 12, 'Lebendig');
+add(S, '', rx + 64, 318, 110, 22, '<span style="font-size:15px;font-weight:600">35 %</span>', 'position:absolute');
+btn(S, rx + 160, 306, 76, 34, 'var(--c-human)', 'A / B', 'off');
+
+// Metal-Pinsel
+add(S, 'sect', rx, 362, rw, 14, 'Metal-Pinsel', '--bar:var(--c-pinsel)');
+const brushes = [['Blast',1],['Hammer',0],['Gravity',0],['16tel',0],['32tel',0],['Galopp',0],['Triolen',0],['Breakdown',0],['Akzente',0]];
+brushes.forEach(([n,m],i) => btn(S, rx + (i%3)*80, 382 + Math.floor(i/3)*32, 76, 28, 'var(--c-pinsel)', n, m ? 'marked' : ''));
+add(S, 'lbl', rx, 482, rw, 24, '<span style="text-transform:none;letter-spacing:0;font-weight:400">Bereich im Grid aufziehen, Muster wird eingesetzt, danach frei editierbar</span>');
+
+/* ---------- 6 Ausgabe ---------- */
+const oy = 584;
+add(S, 'sect', 22, oy + 8, 170, 14, 'Ausgabe', '--bar:var(--c-ausgabe)');
+const drag = glass(S, gx, oy, 220, 40, 'var(--c-ausgabe)', '<div class="btn" style="height:100%;cursor:grab">⠿ MIDI ziehen · Song-Teil</div>');
+btn(S, gx + 228, oy, 200, 40, 'var(--c-ausgabe)', 'Ins Projekt schreiben');
+const st = glass(S, gx + 436, oy, 264, 40, 'var(--c-transport)');
+add(st, 'lbl', 10, 5, 240, 12, 'Status Aufnahme');
+add(st, '', 10, 19, 250, 18, '<span style="font-size:11px">MIDI-Ausgabe aktiv · bereit für Record output</span>', 'position:absolute');
+// Phase-Abzeichen
+glass(S, rx, oy, 110, 40, '#8a1538', '<div class="btn" style="height:100%;color:#ffd23a">PHASE 0</div>');
+btn(S, rx + 118, oy, 118, 40, 'var(--c-info)', 'Changelog');
+
+/* ---------- 7 Fusszeile ---------- */
+add(S, '', 22, 644, 600, 16, '<span style="font-size:10px;color:var(--muted)">Mausrad = Zoom · Ecke ziehen = Grösse frei</span>', 'position:absolute');
+add(S, '', 700, 644, 464, 16, '<span style="font-size:10px;color:var(--silk);letter-spacing:.06em">Drummed · v0.0.0.14 · Build 14 · Made by Housi · Coded with Claude</span>', 'position:absolute;text-align:right');
+add(S, '', 1158, 656, 12, 12, '', 'position:absolute;background:linear-gradient(135deg,transparent 50%,var(--muted) 50% 58%,transparent 58% 70%,var(--muted) 70% 78%,transparent 78%)');
+
+/* ---------- Nummern ---------- */
+num(1, 14, 12); num(2, 200, 10); num(3, 708, 8); num(4, 960, 8);
+num(5, gx - 6, 62); num(6, 10, lanesTop - 4); num(7, gx + gw - 12, lanesTop + 4);
+num(8, gx - 6, vy - 2); num(9, rx + 96, 106); num(10, rx + 110, 360); num(11, gx - 6, oy - 6); num(12, 690, 640);
+
+const legend = [
+  'Logo im Shuttered-Stil (Glas, Verlauf in den Gruppenfarben)',
+  'Transport folgt Reaper: Position, Tempo, Taktart, Raster. Play/Stop nur im Standalone nötig, im Plugin läuft der Editor live mit',
+  'Ansicht: Lanes (eine pro Artikulation) oder Kompakt (eine Zeile pro Instrument), Belegte zeigen',
+  'Ansichts-Profil (Blast, Breakdown, Alles …) und Ziel-Mapping (EZD3 oder MT Power)',
+  'Song-Track: Teile anordnen; gewählter Teil ist umrandet, Klick springt dorthin',
+  'Lane-Liste nach Gruppen (Füsse, Snare, Hi-Hat, Toms, Becken), Auge = ein/aus, rechts die Ausgabenote',
+  'Grid: Noten in Gruppenfarbe, Helligkeit = Velocity, weiss umrandet = Ausreisser (anderer Style)',
+  'Velocity-Lane der gewählten Lane: Höhe ziehen, Hand-Velocity bleibt geschützt',
+  'Humanizer: Velocity Style mit Schloss, anwenden auf Alle/Auswahl/Song-Teil, Ausreisser angleichen, Regler Lebendig, A/B',
+  'Metal-Pinsel: Zeichenhilfen, im Grid einen Bereich aufziehen',
+  'Ausgabe: MIDI ziehen (Drag & Drop), Ins Projekt schreiben (nur Reaper), Status für die Aufnahme',
+  'Fusszeile nach Regelwerk, Phasen-Abzeichen, Changelog; Ecke unten rechts zum Ziehen',
+];
+document.getElementById('legend').innerHTML = legend.map((t,i) => `<div><b>${i+1}</b>${t}</div>`).join('') +
+  '<div style="grid-column:1/-1;color:var(--dim);margin-top:6px">Farben: Carbon-Basis wie RoutedMidi. Produktakzent Amber #ff9a1f (F12). Layout fürs Erste festgelegt (F13), Änderungen im Verlauf möglich.</div>';
+
+/* Skalierung wie im Plugin: Entwurf 1180 × 680, passt sich der Fensterbreite an */
+function fit(){
+  const w = document.getElementById('wrap').clientWidth, s = w / 1180;
+  S.style.transform = `scale(${s})`;
+  document.getElementById('scaler').style.height = (680 * s) + 'px';
+}
+addEventListener('resize', fit); fit();
+document.getElementById('tgl').onchange = e => document.body.classList.toggle('nonum', !e.target.checked);
+</script>
+</body>
+</html>
