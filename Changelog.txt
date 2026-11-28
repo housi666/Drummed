@@ -1,9 +1,38 @@
-Drummed v0.0.2.3 · Build 21 · 2026-11-28
+Drummed v0.0.3.1 · Build 25 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.3.1 · Build 25 · 28.11.2026 15:09
+- Rückmeldung Housi (Reaper, v0.0.2.1): Record funktioniert. Wünsche: Status mit Symbolen, Menü im Design, Schriftzug und Icon aus SVG
+- Neu: Feld „Status“ (vorher „Status Aufnahme“) mit Symbolen Play, Pause, Rec (blinkt), MIDI Out (leuchtet kurz bei jeder ausgegebenen Note)
+- Neu: Menü oben rechts im Carbon-Design (Karte mit Amber-Streifen, gewählter Eintrag als Glas in Amber, Russo One für den Titel)
+- Neu: Schriftzug oben links aus „Schriftzug und Icon.svg“ (Pfad text1), im Glas-/Farbverlauf-Stil
+- Neu: Programm-Icon Drummed-Icon.svg (DD aus Pfad text2, Amber-Verlauf auf dunklem Grund), in CMake als ICON_BIG
+- Getestet: Build ohne Fehler, Schriftzug, Status und Icon der App sichtbar. Nicht getestet: Menü-Darstellung (Claude kann nicht klicken), Status in Reaper
+
+v0.0.3.0 · Build 24 · 28.11.2026 15:00
+- Neu: Grid-Editor (Source\GridEditor.h): Klick setzt/löscht, Ziehen malt/löscht, Rechtsklick löscht; 14 Lanes aus Source\DrumModel.h
+- Neu: Raster-Knopf (1/8, 1/16, 1/32, 1/8T, 1/16T), Taktnummern, Taktart vom Host
+- Neu: Velocity-Lane der gewählten Lane (Höhe ziehen), Lane-Wahl per Klick auf den Namen
+- Neu: MIDI-Ausgabe im Takt des Hosts: Kanal 10, Hauptnoten, Notenlänge 60 ms; Note-Offs bei Stop und Sprung; eingehendes MIDI wird weiter durchgereicht
+- Neu: Noten im Reaper-Projekt gespeichert (Zustand Format 2, Lane-Schlüssel statt Nummer)
+- Neu: Rückgängig/Wiederholen (Knöpfe Zurück/Wieder, Strg+Z/Strg+Y)
+- Neu: Mausrad im Grid scrollt, Strg+Mausrad zoomt das Grid (1 bis 32 Takte), beim Abspielen blättert das Grid taktweise (F15, Abweichung vom Regelwerk)
+- Tipps und Changelog im Programm nachgeführt
+- Getestet: Build ohne Fehler und Warnungen, Layout in der Standalone-App. Nicht getestet: Maus-Bedienung, Ausgabe und Speichern in Reaper (Claude kann nicht klicken, Standalone hat keinen Transport)
+
+v0.0.2.5 · Build 23 · 28.11.2026 14:52
+- Reaper-Test durch Housi (v0.0.2.1 · Build 19): läuft. Transport (Position, Tempo, Taktart, STOP/REC), Abspiellinie, Status Aufnahme, Update-Fenster mit Meldung „Noch kein Release auf GitHub“ geprüft
+- FX-Name in Reaper zuerst noch „DrumEditor“ (alte Instanz), nach neu Einfügen „Drummed“
+- Nur Dokumentation, Plugin-Code unverändert (CMakeLists bleibt v0.0.2.4 · Build 22)
+
+v0.0.2.4 · Build 22 · 28.11.2026 14:32
+- build.bat: entfernt im Ordner fertig alle alten Build-Ergebnisse (*.vst3, *.exe), auch unter altem Namen (DrumEditor) und alter Version; .rpp und andere Dateien bleiben (Wunsch Housi)
+- Aufräum-Befehle in einem Testordner geprüft. build.bat selbst noch nicht von Housi ausgeführt
+- CMakeLists auf v0.0.2.4 · Build 22, damit Setup-Datei und Plugin die neue Build-Nummer tragen
 
 v0.0.2.3 · Build 21 · 28.11.2026 14:21
 - Repo housi666/Drummed mit GitHub Desktop verbunden, erster Commit hochgeladen (Housi)

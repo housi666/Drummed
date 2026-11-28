@@ -1,4 +1,4 @@
-Drummed v0.0.2.3 · Build 21 · 2026-11-28 · CLAUDE.md
+Drummed v0.0.3.1 · Build 25 · 2026-11-28 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -7,8 +7,9 @@ Nur Editor mit MIDI-Ausgabe und Mapping: kein eigener Sampler, kein Groove-Brows
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
-- Pre-Alpha (Freigabe 28.11.2026). Plugin-Gerüst und Grundfunktionen (Update, Tipps, Changelog, Support, Rechtstexte) stehen,
-  die Editor-Knöpfe sind noch ohne Funktion. Offen: Reaper-Test durch Housi, danach Grid-Editor.
+- Pre-Alpha (Freigabe 28.11.2026). Plugin-Gerüst, Grundfunktionen (Update, Tipps, Changelog, Support, Rechtstexte) und
+  Grid-Editor (erster Schritt, v0.0.3.0) stehen. Offen: Reaper-Test des Grid-Editors durch Housi.
+- Mausrad: im Grid scrollen, Strg+Mausrad Grid-Zoom, sonst Fenster-Zoom (F15, bewusste Abweichung vom Regelwerk).
 - Produktakzent Amber #ff9a1f. Layout gemäss Layout-Skizze.html (fürs Erste, Änderungen im Verlauf erwartet).
 - Alles Inhaltliche steht in RoadMap.txt: zuerst lesen.
 
@@ -17,11 +18,13 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Changelog.txt
 - Layout-Skizze.html: Entwurf der Hauptansicht (Carbon-Stil aus RoutedMidi\Source\DisplayStyle.h)
 - CMakeLists.txt (Version, Build, Phase von Hand), build.bat, installer\Drummed.iss (AppId nie ändern)
-- Source\: PluginProcessor (MIDI-Effekt, Transport), PluginEditor (Hauptfenster), DisplayStyle.h (Glas, Glanz, Farben),
+- Source\: PluginProcessor (MIDI-Effekt, Transport, Ausgabe, Speichern), PluginEditor (Hauptfenster),
+  DrumModel.h (Lanes mit festen ids, Noten, Raster, Pattern), GridEditor.h (Grid, Velocity-Lane), DisplayStyle.h (Glas, Glanz, Farben),
   CarbonLookAndFeel.h (Schriften aus ..\Fonts), Settings.h (%APPDATA%\Drummed), Umlaut.h (Umlaute als UTF-8-Escape mit de()),
   UpdateChecker.h + UpdateWindow.h (Update), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.
+- „Schriftzug und Icon.svg“ (von Housi): Pfad text1 = Schriftzug (Titel im Fenster), text2 = „DD“. Drummed-Icon.svg = Programm-Icon daraus
 - Mapping_EZD3.csv (alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv, „Mapping MT Power.PDKmap“
 
 ## Versionsregel

@@ -1,4 +1,4 @@
-Drummed v0.0.2.3 · Build 21 · 2026-11-28 · Pre-Alpha
+Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
 
 RoadMap
 =======
@@ -22,13 +22,16 @@ Phase 0 – Konzept
 Pre-Alpha
 [x] Plugin-Gerüst VST3 + Standalone (Windows) wie RoutedMidi/Shuttered, Carbon-Theme, Zoom nach Regelwerk
     (Aufteilung nach Layout-Skizze, Transport-Anzeige folgt Reaper, Knöpfe noch ohne Funktion)
-[ ] Test in Reaper durch Housi (Gerüst)
+[x] Test in Reaper durch Housi (28.11.2026, v0.0.2.1 · Build 19): läuft. Gesehen: Transport folgt (Position, 180 BPM, 4/4, STOP/REC),
+    Abspiellinie im Grid, Status Aufnahme rot bei REC, Update-Fenster („Noch kein Release auf GitHub“), Umlaute korrekt
 [x] Grundfunktionen wie RoutedMidi, vorgezogen aus Beta (Housi, 28.11.2026; Regel: Update-Funktion ab sofort immer in Pre-Alpha):
     Update-Funktion (GitHub housi666/Drummed, SHA-256, nie automatisch laden), Tipps-Fenster, Support-Fenster,
     Rechtstexte-Fenster, Changelog im Programm (neu/besser/fix/intern)
     Gebaut in v0.0.2.0 · Build 18. Die Fenster sind noch nicht angeklickt getestet (siehe F17)
 [ ] Erstes GitHub-Release housi666/Drummed durch Housi (sonst meldet die Update-Suche „Noch kein Release auf GitHub“)
-[ ] Grid-Editor mit Lanes pro Artikulation
+[x] Grid-Editor, erster Schritt (v0.0.3.0 · Build 24): 14 Lanes, Raster, Velocity-Lane, MIDI-Ausgabe im Takt, Speichern im Projekt,
+    Rückgängig. Test in Reaper durch Housi offen
+[ ] Lanes pro Artikulation vollständig (alle Artikulationen aus dem Mapping), Ein-/Ausblenden und Profile folgen in Alpha
 [ ] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper
 [ ] „Ins Projekt schreiben“, MIDI-Export und Drag & Drop in Reaper
 
@@ -151,8 +154,8 @@ OFFEN
 -----
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
-F17 Fenster Tipps, Changelog, Update, Support, Rechtstexte: Claude konnte sie nicht anklicken (simulierte Klicks kamen nicht an). Bitte beim Reaper-Test durchklicken  (C)
-F15 Mausrad: Laut Regelwerk zoomt es das Fenster. Im Grid wird das Mausrad später zum Scrollen gebraucht. Vorschlag: Zoom nur über dem Rahmen bzw. mit Strg, im Grid scrollen. Einverstanden?  (C)
+F19 Schriftzug und Icon nutzen die Schrift „Over There“ (laut SVG). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
+F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
 ZUKUNFT
@@ -164,12 +167,18 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 28.11.2026 Grid-Editor erster Schritt: Noten setzen/löschen/malen, Raster, Velocity-Lane, MIDI-Ausgabe Kanal 10, Speichern, Rückgängig
+- 28.11.2026 F15 entschieden (Housi): Mausrad im Grid und in der Velocity-Lane scrollt, Strg+Mausrad zoomt das Grid,
+  ausserhalb des Grids Fenster-Zoom wie im Regelwerk. ABWEICHUNG vom Regelwerk (Zoom), Grund: im Grid braucht es das Mausrad zum Scrollen
 - 28.11.2026 Grundfunktionen: Update (Prüfung, Download, SHA-256), Menü, Tipps, Changelog, Support, Rechtstexte; Texte in Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 28.11.2026 Status mit Symbolen (Play, Pause, Rec, MIDI Out), Menü im Carbon-Design, Schriftzug und Programm-Icon aus SVG (Wünsche Housi)
+- 28.11.2026 Reaper-Test des Gerüsts durch Housi: läuft
+- 28.11.2026 build.bat räumt im Ordner fertig alle alten Plugins, Apps und Setups weg (auch alte Namen)
 - 28.11.2026 GitHub-Repo housi666/Drummed verbunden; EZD3 Mapping.pdf entfernt und in .gitignore ausgeschlossen
 - 28.11.2026 Projektordner von Housi in Drummed umbenannt (F18)
 - 28.11.2026 Regel von Housi: Update-Funktion kommt ab sofort immer in Pre-Alpha
