@@ -1,4 +1,4 @@
-// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -125,13 +125,8 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
 
     // Grid-Editor: Raster, Rueckgaengig / Wiederholen, Grid und Velocity-Lane
     bRaster = &makeButton (rasters()[(size_t) gridState.raster].label, colAnsicht);
-    bRaster->setTooltip (de ("Raster: 1/8, 1/16, 1/32, 1/8T, 1/16T (Klick schaltet weiter)"));
-    bRaster->onClick = [this]
-    {
-        gridState.raster = (gridState.raster + 1) % (int) rasters().size();
-        bRaster->setButtonText (rasters()[(size_t) gridState.raster].label);
-        repaint();
-    };
+    bRaster->setTooltip (de ("Raster w\xc3\xa4hlen: 1/1 bis 1/64 und Triolen 1/4T bis 1/64T"));
+    bRaster->onClick = [this] { showRasterChoice(); };
     bUndo = &makeButton (de ("Zur\xc3\xbc" "ck"), colInfo);
     bUndo->setTooltip (de ("R\xc3\xbc" "ckg\xc3\xa4ngig (Strg+Z)"));
     bUndo->onClick = [this] { undoManager.undo(); updateUndoButtons(); };
@@ -162,31 +157,49 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         updateChecker.start();
 }
 
+// Knopf-Tafel im Carbon-Stil oeffnen (ersetzt eine offene)
+void DrummedEditor::showPopup (const juce::String& title, std::vector<ButtonPopup::Item> items, int columns,
+                               float buttonW, float buttonH, juce::Rectangle<float> anchor)
+{
+    popup = std::make_unique<ButtonPopup> (title, std::move (items), columns, buttonW, buttonH, anchor,
+                                           designWidth(), baseH, uiScale(), [this] { return currentSweep(); });
+    popup->onDismiss = [safe = juce::Component::SafePointer<DrummedEditor> (this)]
+    {
+        if (safe != nullptr)
+            safe->popup.reset();
+    };
+    addAndMakeVisible (*popup);
+    popup->setBounds (getLocalBounds());
+    popup->toFront (true);
+    popup->grabKeyboardFocus();
+}
+
+// Menue (Knopf oben rechts): Knoepfe nach Aufgabe eingefaerbt
 void DrummedEditor::showMenu()
 {
-    juce::PopupMenu m;
-    m.setLookAndFeel (&carbonLnf);
-    m.addSectionHeader ("Drummed " + juce::String (DRUMMED_VERSION));
-    m.addItem (1, "Update ...");
-    m.addItem (2, "Tipps");
-    m.addItem (3, "Changelog");
-    m.addSeparator();
-    m.addItem (4, "Support & Social Media");
-    m.addItem (5, "Rechtstexte");
+    std::vector<ButtonPopup::Item> items {
+        { "Update",                  colAusgabe, [] { openUpdateWindow(); },    false, "Programm" },
+        { "Changelog",               colInfo,    [] { openChangelogWindow(); }, false, "Programm" },
+        { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
+        { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
+        { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
+    };
+    showPopup ("Drummed " + juce::String (DRUMMED_VERSION), std::move (items), 1, 220.0f, 34.0f, menuAnchor);
+}
 
-    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (bMenu).withParentComponent (this),
-                     [] (int result)
-                     {
-                         switch (result)
-                         {
-                             case 1: openUpdateWindow(); break;
-                             case 2: openTipsWindow(); break;
-                             case 3: openChangelogWindow(); break;
-                             case 4: openSupportWindow(); break;
-                             case 5: openLegalWindow (0); break;
-                             default: break;
-                         }
-                     });
+// Raster-Auswahl: gerade Werte und Triolen, aktuelle Wahl umrandet
+void DrummedEditor::showRasterChoice()
+{
+    std::vector<ButtonPopup::Item> items;
+    for (int i = 0; i < (int) rasters().size(); ++i)
+        items.push_back ({ rasters()[(size_t) i].label, colAnsicht, [this, i]
+                           {
+                               gridState.raster = i;
+                               bRaster->setButtonText (rasters()[(size_t) i].label);
+                               repaint();
+                           },
+                           i == gridState.raster, rasters()[(size_t) i].triplet ? "Triolen" : "Gerade" });
+    showPopup ("Raster", std::move (items), 4, 64.0f, 30.0f, rasterAnchor);
 }
 
 DrummedEditor::~DrummedEditor()
@@ -355,10 +368,15 @@ void DrummedEditor::resized()
     place (*bZiel,    { vx + 366.0f, 26.0f, 92.0f, 30.0f });
     place (*bTipps,   { W - 54.0f,   16.0f, 34.0f, 18.0f });
     place (*bMenu,    { W - 54.0f,   38.0f, 34.0f, 18.0f });
+    menuAnchor = { W - 54.0f, 38.0f, 34.0f, 18.0f };
+
+    // Eine offene Knopf-Tafel passt nicht mehr zur neuen Groesse: schliessen
+    popup.reset();
 
     // Song-Track, rechts davon Raster und +
     A.song = { gx, 66.0f, gw - 38.0f - 72.0f, 30.0f };
-    place (*bRaster, { gx + gw - 30.0f - 8.0f - 64.0f, 66.0f, 64.0f, 30.0f });
+    rasterAnchor = { gx + gw - 30.0f - 8.0f - 64.0f, 66.0f, 64.0f, 30.0f };
+    place (*bRaster, rasterAnchor);
     place (*bPlus, { gx + gw - 30.0f, 66.0f, 30.0f, 30.0f });
 
     // Lanes, Grid, Velocity

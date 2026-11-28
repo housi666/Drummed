@@ -1,4 +1,4 @@
-// Drummed v0.0.3.0 · Build 24 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Noten, Raster und das Pattern,
 // das Editor (Message-Thread) und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -101,14 +101,19 @@ namespace Drummed
         return -1;
     }
 
-    // Raster in Vierteln (ppq): 1/8, 1/16, 1/32, Triolen
-    struct Raster { const char* label; double ppq; };
-    inline const std::array<Raster, 5>& rasters()
+    // Raster in Vierteln (ppq): gerade 1/1 bis 1/64, Triolen 1/4T bis 1/64T (Triole = 2/3 der geraden Laenge)
+    struct Raster { const char* label; double ppq; bool triplet; };
+    inline const std::array<Raster, 12>& rasters()
     {
-        static const std::array<Raster, 5> r { { { "1/8", 0.5 }, { "1/16", 0.25 }, { "1/32", 0.125 },
-                                                 { "1/8T", 1.0 / 3.0 }, { "1/16T", 1.0 / 6.0 } } };
+        static const std::array<Raster, 12> r { {
+            { "1/1",   4.0,        false }, { "1/2",   2.0,        false }, { "1/4",   1.0,         false },
+            { "1/8",   0.5,        false }, { "1/16",  0.25,       false }, { "1/32",  0.125,       false },
+            { "1/64",  0.0625,     false },
+            { "1/4T",  2.0 / 3.0,  true },  { "1/8T",  1.0 / 3.0,  true },  { "1/16T", 1.0 / 6.0,   true },
+            { "1/32T", 1.0 / 12.0, true },  { "1/64T", 1.0 / 24.0, true } } };
         return r;
     }
+    constexpr int defaultRaster = 4;   // 1/16
 
     struct Note
     {

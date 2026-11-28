@@ -1,9 +1,16 @@
-Drummed v0.0.3.1 · Build 25 · 2026-11-28
+Drummed v0.0.3.2 · Build 26 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.3.2 · Build 26 · 28.11.2026 15:31
+- Raster erweitert auf 12 Werte (Wunsch Housi): 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/4T, 1/8T, 1/16T, 1/32T, 1/64T; Standard bleibt 1/16
+- Neu: Source\ButtonPopup.h: Knopf-Tafel im Carbon-Stil (Karte mit Amber-Streifen, Abschnitte, Glas-Knöpfe mit gemeinsamem Glanz), schliesst bei Klick daneben, Esc oder Wahl
+- Raster-Knopf öffnet jetzt die Tafel (Gerade / Triolen, aktuelle Wahl umrandet) statt durchzuschalten
+- Menü (☰) als Tafel mit Glas-Knöpfen statt Windows-Menü (Wunsch Housi): Programm (Update, Changelog), Hilfe (Tipps, Support & Social Media, Rechtstexte)
+- Getestet: Build ohne Fehler und Warnungen. Nicht getestet: Tafeln geöffnet (Klicks lassen sich von aussen nicht auslösen)
 
 v0.0.3.1 · Build 25 · 28.11.2026 15:09
 - Rückmeldung Housi (Reaper, v0.0.2.1): Record funktioniert. Wünsche: Status mit Symbolen, Menü im Design, Schriftzug und Icon aus SVG

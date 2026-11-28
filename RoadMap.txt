@@ -1,4 +1,4 @@
-Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
 
 RoadMap
 =======
@@ -176,6 +176,7 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 28.11.2026 Raster auf 12 Werte erweitert (bis 1/64 und 1/64T), Raster-Auswahl und Menü als Knopf-Tafel im Carbon-Stil (Wünsche Housi)
 - 28.11.2026 Status mit Symbolen (Play, Pause, Rec, MIDI Out), Menü im Carbon-Design, Schriftzug und Programm-Icon aus SVG (Wünsche Housi)
 - 28.11.2026 Reaper-Test des Gerüsts durch Housi: läuft
 - 28.11.2026 build.bat räumt im Ordner fertig alle alten Plugins, Apps und Setups weg (auch alte Namen)
