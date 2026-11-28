@@ -1,5 +1,5 @@
 @echo off
-rem Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+rem Drummed v0.0.2.4 · Build 22 · 2026-11-28 · Pre-Alpha
 rem Aufbau wie build.bat von RoutedMidi und Shuttered. Installer (Inno Setup) wird erstellt, wenn Inno Setup installiert ist.
 setlocal
 cd /d "%~dp0"
@@ -70,12 +70,12 @@ echo.
 echo Schritt 3/3: Dateien in "fertig" sammeln...
 
 set "OUT=build\Drummed_artefacts\Release"
-rem Der Ordner "fertig" wird NICHT komplett geleert. Ersetzt werden nur die alten Build-Ergebnisse
-rem (altes Plugin, alte App, alte Setup-Dateien). Alle anderen Dateien darin (z. B. .rpp-Testprojekte) bleiben erhalten.
+rem Der Ordner "fertig" wird NICHT komplett geleert. Entfernt werden alle alten Build-Ergebnisse:
+rem jedes Plugin (*.vst3), jede App und jedes Setup (*.exe), auch unter altem Namen (z. B. DrumEditor) oder alter Version.
+rem Alle anderen Dateien darin (z. B. .rpp-Testprojekte, Ordner Media) bleiben erhalten.
 if not exist fertig mkdir fertig
-if exist "fertig\Drummed.vst3" rmdir /s /q "fertig\Drummed.vst3"
-if exist "fertig\Drummed.exe" del /f /q "fertig\Drummed.exe"
-if exist "fertig\Drummed-Setup-*.exe" del /f /q "fertig\Drummed-Setup-*.exe"
+for /d %%D in ("fertig\*.vst3") do rmdir /s /q "%%D"
+if exist "fertig\*.exe" del /f /q "fertig\*.exe"
 xcopy /e /i /y /q "%OUT%\VST3\Drummed.vst3" "fertig\Drummed.vst3" >nul
 copy /y "%OUT%\Standalone\Drummed.exe" "fertig\" >nul
 if errorlevel 1 goto fehler

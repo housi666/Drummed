@@ -1,7 +1,7 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
-// Hauptfenster nach Layout-Skizze.html (F13). Gerüst: Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige.
-// Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte) sind verdrahtet.
-// Die uebrigen Knoepfe sind noch ohne Funktion; Grid-Editor, Mapping und Ausgabe folgen in den naechsten Pre-Alpha-Schritten.
+// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
+// Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte) und Grid-Editor mit Velocity-Lane.
+// Die uebrigen Knoepfe (Ansicht, Profil, Ziel-Mapping, Humanizer, Pinsel, Ausgabe) sind noch ohne Funktion.
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -9,6 +9,7 @@
 #include "CarbonLookAndFeel.h"
 #include "DisplayStyle.h"
 #include "UpdateChecker.h"
+#include "GridEditor.h"
 
 class DrummedEditor : public juce::AudioProcessorEditor,
                          private juce::Timer
@@ -20,6 +21,8 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    bool keyPressed (const juce::KeyPress&) override;
 
 private:
     // Entwurf: Hoehe 680, Breite frei (Regelwerk: Entwurfshoehe 680, Mindestbreite 780).
@@ -29,7 +32,7 @@ private:
     float designWidth() const { return (float) getWidth() / uiScale(); }
     float currentSweep() const { return Drummed::globalSweep (designWidth(), baseH); }
 
-    void timerCallback() override { repaint(); }
+    void timerCallback() override;
 
     Drummed::DisplayButton& makeButton (const juce::String& text, juce::Colour glow);
     void place (Drummed::DisplayButton& b, juce::Rectangle<float> designRect);
@@ -67,6 +70,22 @@ private:
     void showMenu();
     Drummed::UpdateChecker updateChecker;    // automatische Pruefung beim Oeffnen (nur wenn eingeschaltet)
     Drummed::UpdateInfo pendingUpdate;
+
+    // Grid-Editor
+    void publishNotes();                                         // Arbeitskopie ans Pattern geben
+    void commitNotes (std::vector<Drummed::Note> before);        // Schritt fuer Rueckgaengig
+    void applyNotes (const std::vector<Drummed::Note>& notes);   // von Rueckgaengig / Wiederholen
+    void updateUndoButtons();
+    juce::Rectangle<int> scaledInt (juce::Rectangle<float> r) const;
+
+    Drummed::GridState gridState;
+    Drummed::GridComponent gridComp { gridState };
+    Drummed::VelocityComponent veloComp { gridState };
+    juce::UndoManager undoManager;
+    int seenPatternVersion = -1;
+    juce::uint32 lastNotesOut = 0, midiOutLitUntil = 0;     // Anzeige MIDI Out
+    juce::Path logoPath;                                     // Schriftzug aus "Schriftzug und Icon.svg" (Entwurfskoordinaten)
+    Drummed::DisplayButton *bRaster {}, *bUndo {}, *bRedo {};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrummedEditor)
 };

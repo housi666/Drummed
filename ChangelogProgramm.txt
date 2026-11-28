@@ -1,6 +1,23 @@
-Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.3.1 · Build 25 · 28.11.2026
+- neu: Status mit Symbolen Play, Pause, Rec und MIDI Out
+- neu: Eigener Schriftzug oben links und Programm-Icon (DD)
+- besser: Menü oben rechts im Carbon-Design
+
+# v0.0.3.0 · Build 24 · 28.11.2026
+- neu: Grid-Editor: Noten setzen, löschen und malen in 14 Lanes (Kick, Snare, Hi-Hat, Toms, Becken)
+- neu: Raster 1/8, 1/16, 1/32, 1/8T, 1/16T
+- neu: Velocity-Lane: Höhe ziehen ändert die Velocity der Noten in der gewählten Lane
+- neu: Drummed spielt die Noten im Takt von Reaper aus (Kanal 10), Aufnahme mit Record output (MIDI) möglich
+- neu: Noten werden im Reaper-Projekt gespeichert
+- neu: Rückgängig und Wiederholen (Knöpfe, Strg+Z / Strg+Y)
+- neu: Im Grid scrollt das Mausrad, Strg + Mausrad zoomt das Grid, beim Abspielen blättert das Grid mit
+
+# v0.0.2.4 · Build 22 · 28.11.2026
+- intern: build.bat entfernt im Ordner fertig alle alten Plugins, Apps und Setups, auch unter altem Namen
 
 # v0.0.2.1 · Build 19 · 28.11.2026
 - besser: Neuer Name: Drummed (vorher DrumEditor). In Reaper erscheint das Plugin jetzt als Drummed

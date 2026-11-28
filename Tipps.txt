@@ -1,24 +1,45 @@
-Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
 
-## Pre-Alpha: vieles ist noch Platzhalter
-Die Aufteilung des Fensters steht, die meisten Knöpfe haben aber noch keine Funktion: Lanes, Kompakt, Belegte zeigen, Profil, Ziel-Mapping, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“. Drummed reicht im Moment eingehendes MIDI nur unverändert weiter.
+## Noten setzen und löschen
+Klick in ein leeres Feld im Grid setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
+
+## Raster
+Der Knopf neben dem + oben rechts am Song-Track schaltet das Raster weiter: 1/8, 1/16, 1/32, 1/8T und 1/16T (Triolen). Noten werden auf den Anfang der Rasterzelle gesetzt.
+
+## Scrollen und Grid-Zoom
+Mausrad über dem Grid oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
+
+## Velocity
+Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du mit einem Klick auf ihren Namen links oder indem du im Grid in ihr eine Note setzt. In der Velocity-Lane die Höhe einer Note ziehen ändert ihre Velocity (1 bis 127). Helle Noten im Grid sind laut, dunkle leise.
+
+## Rückgängig
+„Zurück“ und „Wieder“ unter der Velocity-Beschriftung machen den letzten Schritt rückgängig oder wiederholen ihn. Mit Tastatur: Strg+Z und Strg+Y (in Reaper kann Strg+Z auch an Reaper gehen, dann die Knöpfe benutzen).
+
+## Ausgabe an das Drum-Plugin
+Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI aus, auf Kanal 10 mit den Hauptnoten aus dem EZD3-Layout (die Zahl rechts neben jeder Lane). EZdrummer 3 und MT Power Drum Kit 2 dahinter spielen sie. Eingehendes MIDI wird weiterhin unverändert durchgereicht.
+
+## Ins Reaper-Projekt aufnehmen
+Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das Feld „Status“ unten wird dabei rot.
+
+## Status: Play, Pause, Rec, MIDI Out
+Die vier Symbole unten im Feld „Status“ leuchten je nach Zustand: Play (grün) während Reaper abspielt, Pause (Amber) wenn Reaper steht (Pause und Stop meldet Reaper gleich), Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
 
 ## Transport
-Das grüne Display oben zeigt die Position des Hosts als Takt . Schlag . Sechzehntel, dazu Tempo (BPM), Taktart und den Zustand PLAY, STOP oder REC. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“.
+Das grüne Display oben zeigt die Position des Hosts als Takt . Schlag . Sechzehntel, dazu Tempo (BPM), Taktart und den Zustand PLAY, STOP oder REC. Beim Abspielen blättert das Grid taktweise mit. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
-## Abspiellinie im Grid
-Die Linie in Akzentfarbe im Grid folgt der Position des Hosts. Das Grid zeigt im Moment immer ein Fenster von 4 Takten.
-
-## Status Aufnahme
-Unten zeigt „Status Aufnahme“, ob Reaper gerade aufnimmt (dann wird das Feld rot). Geplant ist, die Noten mit „Record: output (MIDI)“ als normales MIDI-Item in Reaper aufzunehmen.
+## Noch Platzhalter (Pre-Alpha)
+Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Profil, Ziel-Mapping, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
 
 ## Gross und klein
-Mit dem Mausrad über dem Fenster wird gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.
+Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.
 
 # Allgemein
+
+## Speichern
+Die Noten werden im Reaper-Projekt gespeichert. Nach dem Neuladen des Projekts sind sie wieder da.
 
 ## Menü oben rechts
 Der Knopf mit den drei Strichen öffnet das Menü: Update, Tipps, Changelog, Support & Social Media und Rechtstexte. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, „Changelog“ unten rechts direkt den Changelog.

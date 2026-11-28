@@ -1,10 +1,12 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
-// MIDI-Effekt: liest den Transport von Reaper und reicht MIDI unveraendert weiter.
-// Der Grid-Editor mit eigener MIDI-Ausgabe folgt im naechsten Schritt (RoadMap Pre-Alpha).
+// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
+// (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <array>
 #include <atomic>
+#include "DrumModel.h"
 
 class DrummedProcessor : public juce::AudioProcessor
 {
@@ -12,7 +14,7 @@ public:
     DrummedProcessor();
     ~DrummedProcessor() override = default;
 
-    void prepareToPlay (double, int) override {}
+    void prepareToPlay (double sr, int) override { sampleRate = sr > 0.0 ? sr : 44100.0; }
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout&) const override { return true; }
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
@@ -44,9 +46,24 @@ public:
         std::atomic<double> barStartPpq { 0.0 };  // Beginn des aktuellen Takts in Vierteln
         std::atomic<int>    sigNum { 4 }, sigDen { 4 };
         std::atomic<bool>   playing { false }, recording { false }, known { false };
+        std::atomic<juce::uint32> notesOut { 0 };  // Zaehler der ausgegebenen Noten (Anzeige MIDI Out)
     };
     Transport transport;
 
+    // Noten des Grid-Editors (im Reaper-Projekt gespeichert)
+    Drummed::Pattern pattern;
+
 private:
+    void flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset);
+
+    double sampleRate = 44100.0;
+    bool wasPlaying = false;
+    double expectedPpq = -1.0;                    // erwartete Position am Anfang des naechsten Blocks (Sprung erkennen)
+
+    // Noch auszugebende Note-Offs (nur Audio-Thread)
+    struct PendingOff { int note; int samplesLeft; };
+    std::array<PendingOff, 512> pending {};
+    int numPending = 0;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrummedProcessor)
 };
