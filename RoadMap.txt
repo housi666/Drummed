@@ -1,4 +1,4 @@
-Drummed v0.0.2.2 · Build 20 · 2026-11-28 · Pre-Alpha
+Drummed v0.0.2.3 · Build 21 · 2026-11-28 · Pre-Alpha
 
 RoadMap
 =======
@@ -170,6 +170,7 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 28.11.2026 GitHub-Repo housi666/Drummed verbunden; EZD3 Mapping.pdf entfernt und in .gitignore ausgeschlossen
 - 28.11.2026 Projektordner von Housi in Drummed umbenannt (F18)
 - 28.11.2026 Regel von Housi: Update-Funktion kommt ab sofort immer in Pre-Alpha
 - 28.11.2026 Reihenfolge: Grundfunktionen (Update, Tipps, Support, Rechtstexte, Changelog) vor dem Grid-Editor

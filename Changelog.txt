@@ -1,9 +1,15 @@
-Drummed v0.0.2.2 · Build 20 · 2026-11-28
+Drummed v0.0.2.3 · Build 21 · 2026-11-28
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.2.3 · Build 21 · 28.11.2026 14:21
+- Repo housi666/Drummed mit GitHub Desktop verbunden, erster Commit hochgeladen (Housi)
+- EZD3 Mapping.pdf von Housi gelöscht (Unterlagen von Toontrack, nicht öffentlich). Die Noten stehen weiterhin in Mapping_EZD3.csv
+- .gitignore: EZD3 Mapping.pdf ausgeschlossen
+- Nur Dokumentation, Plugin-Code unverändert (CMakeLists bleibt v0.0.2.1 · Build 19)
 
 v0.0.2.2 · Build 20 · 28.11.2026 14:10
 - Projektordner von Housi umbenannt: Desktop\Claude Plugins\Drummed (F18 erledigt)
