@@ -1,0 +1,6 @@
+// Drummed – wird beim Build automatisch erzeugt (Version, Build und Phase aus CMakeLists.txt), nicht von Hand aendern
+#pragma once
+
+#define DRUMMED_VERSION "@PROJECT_VERSION@"
+#define DRUMMED_BUILD   "@DRUMMED_BUILD@"
+#define DRUMMED_PHASE   "@DRUMMED_PHASE@"

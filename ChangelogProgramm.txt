@@ -1,0 +1,20 @@
+Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+// Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
+// Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.2.1 · Build 19 · 28.11.2026
+- besser: Neuer Name: Drummed (vorher DrumEditor). In Reaper erscheint das Plugin jetzt als Drummed
+
+# v0.0.2.0 · Build 18 · 28.11.2026
+- neu: Update-Funktion: neueste Version auf GitHub suchen, Download mit Ladebalken und Prüfsumme (SHA-256), Installieren erst nach Prüfung
+- neu: Automatische Update-Prüfung beim Öffnen (standardmässig aus), Hinweis unten links
+- neu: Menü oben rechts mit Update, Tipps, Changelog, Support & Social Media und Rechtstexte
+- neu: Tipps-Fenster, Changelog-Fenster, Support-Fenster, Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen)
+- besser: Lange Knopftexte werden verkleinert statt abgeschnitten
+- besser: Transport-Anzeige unterscheidet Standalone und Host
+
+# v0.0.1.0 · Build 15 · 28.11.2026
+- neu: Erste Pre-Alpha: Hauptfenster im Carbon-Stil nach der Layout-Skizze, Akzentfarbe Amber
+- neu: Transport-Anzeige folgt dem Host (Position, Tempo, Taktart, Play/Stop/Rec), Abspiellinie im Grid
+- neu: Zoom mit dem Mausrad und an der Ecke, Grösse bleibt erhalten
+- intern: Plugin-Gerüst VST3 + Standalone, Installer

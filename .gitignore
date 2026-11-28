@@ -1,0 +1,8 @@
+# Drummed v0.0.2.1 · Build 19 · 2026-11-28 · .gitignore
+# Build-Ergebnisse und Protokolle gehoeren nicht ins Repo (werden mit build.bat neu erzeugt).
+build/
+fertig/
+installer/Output/
+build_log.txt
+*.user
+.vs/

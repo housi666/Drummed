@@ -1,0 +1,106 @@
+Drummed v0.0.2.2 · Build 20 · 2026-11-28
+
+Changelog
+Neueste Version zuerst. Zeiten = Schweizer Zeit
+
+** PRE-ALPHA **
+
+v0.0.2.2 · Build 20 · 28.11.2026 14:10
+- Projektordner von Housi umbenannt: Desktop\Claude Plugins\Drummed (F18 erledigt)
+- Nur Dokumentation, Plugin-Code unverändert (CMakeLists bleibt v0.0.2.1 · Build 19)
+
+v0.0.2.1 · Build 19 · 28.11.2026 14:05
+- Projekt umbenannt: Drummed (vorher DrumEditor). Plugin, App, Fenstertitel, Logo, Fusszeile, Texte
+- Installer: installer\Drummed.iss, Setup-Datei Drummed-Setup-v…-Build….exe. AppId unverändert, Plugin-Code Drme unverändert
+- GitHub-Repo housi666/Drummed (von Housi angelegt) für Update-Funktion und Installer eingetragen
+- Einstellungen neu in %APPDATA%\Drummed (alte Fenstergrösse aus %APPDATA%\DrumEditor wird nicht übernommen)
+- Neu: .gitignore (build, fertig, installer\Output, build_log.txt) für GitHub Desktop
+- Getestet: Build ohne Fehler, Standalone zeigt „DRUMMED“ und v0.0.2.1 · Build 19
+- Projektordner heisst noch DrumEditor (F18)
+
+v0.0.2.0 · Build 18 · 28.11.2026 13:58
+- Neu: Update-Funktion wie RoutedMidi (neuestes GitHub-Release housi666/DrumEditor, Version aus dem Setup-Dateinamen, Download mit Ladebalken, SHA-256-Prüfung, Installieren erst nach Prüfung)
+- Neu: Automatische Update-Prüfung beim Öffnen (standardmässig aus), Hinweis-Knopf unten links
+- Neu: Menü (Knopf oben rechts): Update, Tipps, Changelog, Support & Social Media, Rechtstexte; Fragezeichen = Tipps, Knopf Changelog unten rechts
+- Neu: Fenster Tipps, Changelog (neu/besser/fix/intern), Support & Social Media, Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen)
+- Neu: Texte als UTF-8-Dateien im Projektordner (Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt), werden eingebettet
+- Besser: Lange Knopftexte werden verkleinert statt abgeschnitten; Transport-Anzeige unterscheidet Standalone und Host
+- Intern: ohne Prüfsumme im Release wird der Download verworfen (strenger als RoutedMidi)
+- Getestet: Build ohne Fehler und Warnungen, Hauptfenster in der Standalone-App. Nicht getestet: die neuen Fenster (F17), Update gegen ein echtes Release
+- Neue offene Fragen F16 (Rechtstexte prüfen), F17 (Fenster durchklicken)
+
+v0.0.1.2 · Build 17 · 28.11.2026 13:19
+- Regel von Housi festgehalten: Update-Funktion kommt ab sofort immer in Pre-Alpha
+- Nur Dokumentation, Plugin-Code unverändert (CMakeLists bleibt v0.0.1.0 · Build 15)
+
+v0.0.1.1 · Build 16 · 28.11.2026 13:17
+- RoadMap: Grundfunktionen (Update, Tipps, Support, Rechtstexte, Changelog im Programm) aus Beta vorgezogen, kommen nach dem Reaper-Test vor dem Grid-Editor
+- Nur Dokumentation, Plugin-Code unverändert (CMakeLists bleibt v0.0.1.0 · Build 15)
+
+v0.0.1.0 · Build 15 · 28.11.2026 12:37
+- Freigabe für die Implementierung durch Housi, Phasenwechsel zu Pre-Alpha
+- Neu: Plugin-Gerüst VST3 + Standalone wie RoutedMidi (CMakeLists.txt, build.bat, installer\DrumEditor.iss mit eigener AppId)
+- Neu: Hauptfenster nach Layout-Skizze im Carbon-Stil (Glas-Knöpfe, gemeinsames Glanzband, Kohlefaser, Akzent Amber)
+- Neu: Zoom nach Regelwerk (Mausrad 10 %, Ecke ziehen, 420 × 320 bis 4096 × 1600, Grösse bleibt erhalten)
+- Neu: Transport-Anzeige folgt Reaper (Position, Tempo, Taktart, Play/Rec), Abspiellinie im Grid
+- Knöpfe noch ohne Funktion, MIDI wird unverändert durchgereicht
+- Neue offene Fragen F14 (Versionsnummer), F15 (Mausrad)
+
+** PHASE 0 **
+
+v0.0.0.14 · Build 14 · 28.11.2026 12:32
+- F12 geklärt: Produktakzent Amber #ff9a1f
+- F13 geklärt: Layout der Hauptansicht fürs Erste festgelegt, Änderungen im Verlauf möglich
+- Layout-Skizze: Hinweis „Vorschlag“ beim Akzent entfernt
+
+v0.0.0.13 · Build 13 · 28.11.2026 12:19
+- Neu: Layout-Skizze.html (Hauptansicht im Carbon-Stil, mit nummerierter Legende)
+- Neue offene Fragen F12 (Produktakzent) und F13 (Layout)
+
+v0.0.0.12 · Build 12 · 28.11.2026 12:15
+- F6 geklärt: live mitlaufen, drei Ausgabe-Wege (Aufnahme, Drag & Drop, „Ins Projekt schreiben“)
+- RoadMap: neuer Abschnitt Ausgabe-Wege
+
+v0.0.0.11 · Build 11 · 28.11.2026 12:05
+- Groove-Browser gestrichen (F4), VST3 + Standalone (F5), Metal-Pinsel aufgenommen (F7)
+
+v0.0.0.10 · Build 10 · 28.11.2026 12:00
+- RoadMap: Standard-Style global statt pro Projekt, Arbeitsablauf, Funktion „Ins Projekt schreiben“
+- F6 als Vorschlag präzisiert
+
+v0.0.0.9 · Build 9 · 28.11.2026 11:55
+- RoadMap: Humanizer-Konzept (Standard-Style, nachträglich anwenden, Ausreisser, Regler Lebendig)
+- F2 und F9 erledigt
+
+v0.0.0.8 · Build 8 · 28.11.2026 11:45
+- Neu: Mapping_MTPower.csv
+- RoadMap: Hauptnoten und Abgleich EZD3/MT Power, F10 und F11 erledigt
+
+v0.0.0.7 · Build 7 · 28.11.2026 11:40
+- RoadMap: Reaper-Setup (Wiring Egojam 11.10) und MT-Power-Mapping festgehalten
+- Neue offene Fragen F10, F11
+
+v0.0.0.6 · Build 6 · 28.11.2026 11:30
+- RoadMap: Beobachtung aufgeklappte Snare in EZD3, Idee Kompakt-Ansicht
+
+v0.0.0.5 · Build 5 · 28.11.2026 11:25
+- Neu: Mapping_EZD3.csv mit allen 128 Noten (Quelle EZD3 Mapping.pdf)
+- RoadMap: Mapping-Abschnitt ergänzt
+
+v0.0.0.4 · Build 4 · 28.11.2026 11:20
+- EZD3 Grid Editor ausgewertet (Screenshot): „Blast hard“ = Velocity Style Blast Beat + Hard
+- F2 präzisiert
+
+v0.0.0.3 · Build 3 · 28.11.2026 11:15
+- Projektordner Desktop\Claude Plugins\DrumEditor angelegt (neben RoutedMidi)
+- F8 erledigt
+
+v0.0.0.2 · Build 2 · 27.11.2026 23:45
+- Name festgelegt: DrumEditor
+- Design: Carbon-Theme mit glänzenden Knöpfen, Klick-Animation und Knopffarben
+- Humanizer: Presets, eigenes Standard-Preset, Sperre gegen Fehlbedienung
+- Neue offene Frage F9
+
+v0.0.0.1 · Build 1 · 27.11.2026 23:40
+- Projekt angelegt (nur in der Ablage, noch kein Projektordner)
+- RoadMap.txt mit Umfang, Grundidee und offenen Fragen F1–F8

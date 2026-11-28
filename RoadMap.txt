@@ -1,0 +1,192 @@
+Drummed v0.0.2.2 · Build 20 · 2026-11-28 · Pre-Alpha
+
+RoadMap
+=======
+Legende: [ ] offen  [x] erledigt  (C) = von Claude ergänzt
+
+FAHRPLAN
+--------
+Phase 0 – Konzept
+[x] Umfang festgelegt: nur Editor, MIDI-Ausgabe, Mapping (kein Sampler)
+[x] Ziel-Plugins: EZdrummer 3, MT Power Drum Kit 2
+[x] Name: Drummed (28.11.2026, vorher DrumEditor)
+[x] Design: Carbon-Theme mit allen Regelwerk-Elementen
+[x] Projektordner: Desktop\Claude Plugins\Drummed (bis 28.11.2026 DrumEditor)
+[x] Offene Fragen F4, F5, F7 geklärt
+[x] F6 bestätigt (Ausgabe-Wege)
+[x] Layout-Skizze der Hauptansicht (Layout-Skizze.html): fürs Erste gut, Änderungen im Verlauf möglich (F13)
+[x] Produktakzent Amber #ff9a1f (F12)
+[x] Humanizer-Konzept (F2, F9)
+[x] Freigabe für Implementierung (28.11.2026)
+
+Pre-Alpha
+[x] Plugin-Gerüst VST3 + Standalone (Windows) wie RoutedMidi/Shuttered, Carbon-Theme, Zoom nach Regelwerk
+    (Aufteilung nach Layout-Skizze, Transport-Anzeige folgt Reaper, Knöpfe noch ohne Funktion)
+[ ] Test in Reaper durch Housi (Gerüst)
+[x] Grundfunktionen wie RoutedMidi, vorgezogen aus Beta (Housi, 28.11.2026; Regel: Update-Funktion ab sofort immer in Pre-Alpha):
+    Update-Funktion (GitHub housi666/Drummed, SHA-256, nie automatisch laden), Tipps-Fenster, Support-Fenster,
+    Rechtstexte-Fenster, Changelog im Programm (neu/besser/fix/intern)
+    Gebaut in v0.0.2.0 · Build 18. Die Fenster sind noch nicht angeklickt getestet (siehe F17)
+[ ] Erstes GitHub-Release housi666/Drummed durch Housi (sonst meldet die Update-Suche „Noch kein Release auf GitHub“)
+[ ] Grid-Editor mit Lanes pro Artikulation
+[ ] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper
+[ ] „Ins Projekt schreiben“, MIDI-Export und Drag & Drop in Reaper
+
+Alpha
+[ ] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern)
+[ ] Eigener Humanizer mit Presets und Sperre
+[ ] Metal-Pinsel: Blast-Varianten, Double-Bass-Muster, Breakdown-Akzente (Zeichenhilfen, keine fertigen Grooves)
+[ ] Song-Track (Teile anordnen)
+
+Beta / Prerelease / Release 1.0.0
+[ ] Mapping-Editor für weitere Plugins (Tipps, Support, Changelog, Update-Funktion vorgezogen in Pre-Alpha)
+
+
+EIGENE EINTRÄGE
+---------------
+Wichtig
+[ ]
+Mittel
+[ ]
+Optional
+[ ]
+Zukunft
+[ ]
+
+
+GRUNDIDEE
+---------
+- Basis wie EZD3: im Grid selbst schreiben, Song-Track, MIDI raus
+- Kein Groove-Browser: Housi nutzt nie vorgefertigte Grooves, schreibt alles selbst (28.11.2026)
+- Form: VST3 + Standalone, gelöst wie bei RoutedMidi und Shuttered (28.11.2026)
+- Spielt keine Sounds ab: Ausgabe geht in EZD3 oder MT Power Drum Kit 2 dahinter
+- In Reaper: Drummed als erstes FX, Drum-Plugin danach in derselben Spur
+- Übersichtlicheres Design, Darstellung selbst anpassbar
+
+DESIGN
+- Carbon-Theme wie bei RoutedMidi
+- Produktakzent Amber #ff9a1f (F12, 28.11.2026)
+- Layout Hauptansicht (F13, 28.11.2026, Layout-Skizze.html): Kopfzeile mit Transport, Ansicht, Profil, Ziel-Mapping; Song-Track; Lanes links, Grid, Velocity-Lane; Humanizer und Metal-Pinsel rechts; Ausgabe unten. Fürs Erste gut, Änderungen im Verlauf erwartet
+- Gruppen- und Knopffarben aus der Skizze gelten vorerst, solange Housi nichts anderes sagt  (C)
+- Glänzende Display-Knöpfe, Klick-Animation, eigene Knopffarbe je Aufgabe
+- Zoom nach Regelwerk (Mausrad 10 %, Ecke ziehen, Grösse bleibt erhalten)
+- Fusszeile: Drummed, Version, Made by Housi, Coded with Claude
+
+INSTRUMENT-DARSTELLUNG (Kernproblem EZD3)  (C)
+- Jede Artikulation ist eine eigene Lane (z. B. Snare Center, Rimshot, Sidestick, Flam)
+- Pro Instrument frei wählen, welche Artikulationen sichtbar sind (nicht nur „Standard“ oder „alles“)
+- Schalter „Belegte zeigen“: Lanes mit Noten automatisch einblenden
+- Reihenfolge und Gruppen frei (z. B. Füsse / Snare / Becken / Toms)
+- Ansichten als Profile speichern (z. B. „Blast“, „Breakdown“, „Alles“)
+- Beobachtet in EZD3 (Screenshot 28.11.2026): Snare aufgeklappt zeigt immer alle 6 Unterzeilen (Center, Rimshot, Edge, Sidestick, Rim Only, Zone Trigger), auch leere; die Hauptzeile bleibt dann leer und frisst Platz
+- EZD3 fasst doppelte Noten ebenfalls zu einer Unterzeile zusammen (bestätigt den Ansatz eine Lane pro Artikulation)
+- Dritte Ansicht „Kompakt“: eine Zeile pro Instrument, Artikulationen darin per Farbe/Symbol unterschieden (z. B. Rimshot anders als Center)  (C)
+- Grösster Nutzen bei Hi-Hat (über 20 Artikulationen) und Ride  (C)
+
+METAL-PINSEL (F7, 28.11.2026: grundsätzlich ja, Details später)  (C)
+- Zeichenhilfen statt fertiger Grooves: Bereich aufziehen, Muster wird eingesetzt, danach frei editierbar
+- Blast: Kick und Snare im Wechsel, auch gleichzeitig (Hammer-Blast), Gravity-Blast
+- Double Bass: 16tel, 32tel, Triolen, Galopp
+- Breakdown: Kick folgt einem Rhythmus, Akzente auf Crash/China setzen
+- Velocity Style und Regler „Lebendig“ wirken auch hier
+
+HUMANIZER
+- Problem bei EZD3: springt durch Fehlbedienung immer wieder auf „Normal“, gewünscht ist „Blast hard“
+- Laut Screenshot (28.11.2026): in EZD3 ist das der „Velocity Style“ im Grid Editor (Normal / Half Time / Double Time / Blast Beat + Soft / Regular / Hard / More); die Humanize-Anzeige zeigt „Blast Beat, Hard“
+- Unter der Grid gibt es in EZD3 Velocity, Dynamics, Randomize und Slope
+- Entscheid F2 (28.11.2026): Velocity Style von EZD3 nachbauen (Normal / Half Time / Double Time / Blast Beat + Soft / Regular / Hard) und sperrbar machen
+- Ursache F9 (28.11.2026): Style wird am Projektanfang vergessen, erst beim Editieren bemerkt und umgestellt; nicht alle Noten werden erwischt, so bleiben ungewollte spielerische Akzente; Korrektur danach meist von Hand, dabei achtet Housi darauf, dass nicht alle Noten gleich laut sind (soll echt klingen)
+- Lösung:  (C)
+  - Standard-Style global speichern (%APPDATA%\Drummed), nicht im Projekt und nicht als Preset: jede neue Instanz startet damit, auch im leeren Reaper-Projekt ohne Template
+  - Grund (28.11.2026): Projekte werden nie gleich gebaut, mal mit Template, mal leer; EZD3 merkt sich den Style nicht instanzübergreifend, und jedes Mal ein EZD3-Preset speichern will Housi nicht
+  - Style wirkt nicht nur auf neue Noten: „Auf alle anwenden“, „Auf Auswahl“, „Auf Song-Teil“
+  - Jede Note merkt sich ihren Style; Noten mit anderem Style werden markiert („Ausreisser“), Knopf „Ausreisser angleichen“
+  - Regler „Lebendig“: kleine Velocity-Streuung nach dem Angleichen, damit nicht alle Noten gleich laut sind (ersetzt die Handarbeit)
+  - Von Hand gesetzte Velocity bleibt geschützt und wird beim Angleichen nicht überschrieben (abschaltbar)
+- Presets, z. B. Blast hard / Breakdown / Normal / Aus  (C)
+- Eigenes Standard-Preset wählbar; neue Instanzen starten damit, nicht mit „Normal“  (C)
+- Sperre (Schloss): gesperrt lässt sich das Preset nicht versehentlich ändern  (C)
+- Kein Wechsel per Mausrad oder Einzelklick über dem Preset-Feld; Rückgängig für jede Änderung  (C)
+- Nicht-destruktiv: Original bleibt, Humanize liegt als Ebene darüber, A/B-Vergleich  (C)
+- Getrennt pro Instrument oder Gruppe: Timing, Velocity, Akzente; einzelne Lanes sperrbar  (C)
+- Gleiches Ergebnis bei gleichem Startwert (reproduzierbar)  (C)
+
+MAPPING
+- Vorlagen für EZD3 und MT Power Drum Kit 2
+- Notennummern werden aus den eigenen Installationen geprüft, nicht geraten
+- EZD3 erledigt: Mapping_EZD3.csv (alle 128 Noten, aus EZD3 Mapping.pdf, Kit Bright Room)
+- Viele Artikulationen liegen auf mehreren Noten (z. B. Kick 34/35/36, Ride Bell 15-mal): im Editor eine Lane pro Artikulation, Ausgabe auf eine Hauptnote  (C)
+- Prüfen, ob andere EZX-Kits dasselbe Layout nutzen (Titel „Toontrack Standard“ spricht dafür)  (C)
+- MT Power Drum Kit 2 erledigt: Mapping_MTPower.csv (aus Screenshot Settings > Mapping, 28.11.2026); die PDKmap-Datei speichert die Noten um 1 versetzt (Wert x 128 - 1), passt so zum Screenshot
+- Hauptnoten (Ausgabe) = die GM-Noten im EZD3-Layout: Kick 36, Snare Center 38, Rimshot 40, Sidestick 37, HH zu 42, HH offen 46, Toms 48/47/45/43/41, Crash 49 und 57, Ride 51, Bell 53, China 52, Splash 55  (C)
+- Abgleich EZD3 / MT Power: Kick, Snare, Rimshot, Sidestick, Toms, Becken passen; Abweichung nur Hi-Hat: 44 = Pedal Closed in EZD3, aber Half Open in MT Power; Pedal in MT Power = 65 (in EZD3 Closed Edge); Crash 1, Crash 4, Ride Edge gibt es in MT Power nicht
+- Für Housis Nutzung (MT Power nur Kick, Snare, Snare Hall) passt alles ohne Umweg
+
+ARBEITSABLAUF VON HOUSI (28.11.2026)
+- Der Drum-Editor wird nur gebraucht, bis der Song gebaut und produziert ist
+- Danach wird alles kompakt: 1 Spur pro Instrument (Drums, Vocals, Bass, Guitar L, Guitar R, Bassdrop, Samples, evtl. weitere)
+- Folge: Knopf „Ins Projekt schreiben“: das Ergebnis landet als normales MIDI-Item in Reaper, danach kann Drummed raus; das Projekt hängt später nicht mehr vom Plugin ab  (C)
+- Ziel am Ende: 1 MIDI-Drum-Spur mit allen Noten, zum Versenden fürs Mastering und für den Release
+
+AUSGABE-WEGE (F6, 28.11.2026)
+- Beim Bauen läuft Drummed live mit dem Reaper-Transport mit und schickt MIDI an die Drum-Plugins
+- Weg 1: Aufnahme. Bisheriger Weg von Housi: Song mit MIDI-Aufnahme durchlaufen lassen (Reaper: Spur auf „Record: output (MIDI)“). Braucht keine Sonderfunktion, geht ab der ersten Version
+- Weg 2: Noten per Drag & Drop aus Drummed in Reaper ziehen (ganzer Song, Song-Teil oder Auswahl)
+- Weg 3: Knopf „Ins Projekt schreiben“ (cooles Extra). Nur in Reaper möglich, über Reapers Schnittstelle für Plugins; Machbarkeit vor dem Bau prüfen  (C)
+- Vorschlag Reihenfolge: Weg 1 und 2 in Pre-Alpha, Weg 3 erst nach geprüfter Machbarkeit  (C)
+
+REAPER-SETUP VON HOUSI (Wiring Diagram, Projekt Egojam 11.10, 28.11.2026)
+- Spur 2 EZD: EZdrummer 3, schickt MIDI per Send an Spur 3, 4, 5, 6
+- Spur 3 Cymbals/Toms: Receive von EZD, eigenes EZdrummer 3
+- Spur 4 Snare, Spur 6 Kick: Receive von EZD, MT-PowerDrumKit
+- Spur 5 Snare Hall: Receive von EZD, MT-PowerDrumKit + ReaVerb (in EZD3 als One Shot)
+- Spur 7 Bassdrop: Audio (Medien)
+- Folge für Drummed: seine MIDI-Ausgabe muss in EZD3 UND in MT Power die richtigen Trommeln auslösen; Hauptnoten so wählen, dass beide sie verstehen  (C)
+- Trennung heute: in jedem MT Power werden die nicht gewünschten Instrumente gemutet (28.11.2026); funktioniert, bleibt so
+- Idee für später: Ausgabe der Gruppen auf getrennten MIDI-Kanälen, Sends filtern nach Kanal  (C, Zukunft)
+- Später: Mapping-Editor für beliebige Plugins, Import/Export
+
+
+OFFEN
+-----
+F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
+F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
+F17 Fenster Tipps, Changelog, Update, Support, Rechtstexte: Claude konnte sie nicht anklicken (simulierte Klicks kamen nicht an). Bitte beim Reaper-Test durchklicken  (C)
+F15 Mausrad: Laut Regelwerk zoomt es das Fenster. Im Grid wird das Mausrad später zum Scrollen gebraucht. Vorschlag: Zoom nur über dem Rahmen bzw. mit Strg, im Grid scrollen. Einverstanden?  (C)
+
+
+ZUKUNFT
+-------
+- Audio rein, passender Groove raus (wie Bandmate), sehr aufwendig
+- Eigener Sampler mit eigenen Sounds
+
+
+ERLEDIGT
+--------
+Gross
+- 28.11.2026 Grundfunktionen: Update (Prüfung, Download, SHA-256), Menü, Tipps, Changelog, Support, Rechtstexte; Texte in Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt
+  Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
+- 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
+Mittel
+- 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
+Klein
+- 28.11.2026 Projektordner von Housi in Drummed umbenannt (F18)
+- 28.11.2026 Regel von Housi: Update-Funktion kommt ab sofort immer in Pre-Alpha
+- 28.11.2026 Reihenfolge: Grundfunktionen (Update, Tipps, Support, Rechtstexte, Changelog) vor dem Grid-Editor
+- 28.11.2026 Freigabe für die Implementierung, Phasenwechsel zu Pre-Alpha
+- 28.11.2026 F12 (Akzent Amber) und F13 (Layout fürs Erste) geklärt
+- 28.11.2026 Layout-Skizze Hauptansicht als Entwurf (Layout-Skizze.html, Carbon-Stil wie RoutedMidi)
+- 28.11.2026 F6 geklärt: live mitlaufen, Ausgabe per Aufnahme, Drag & Drop oder „Ins Projekt schreiben“
+- 28.11.2026 F4 (kein Groove-Browser), F5 (VST3 + Standalone), F7 (Metal-Pinsel) geklärt
+- 28.11.2026 Standard-Style global, Arbeitsablauf und „Ins Projekt schreiben“ festgehalten
+- 28.11.2026 Humanizer: Velocity Style nachbauen, Ursache Fehlbedienung geklärt (F2, F9)
+- 28.11.2026 MT-Power-Mapping erfasst, Hauptnoten festgelegt (F10, F11)
+- 28.11.2026 MT Power PDKmap und Reaper-Wiring ausgewertet
+- 28.11.2026 EZD3 aufgeklappte Snare ausgewertet, Kompakt-Ansicht als Idee aufgenommen
+- 28.11.2026 Mapping EZD3 erfasst (Mapping_EZD3.csv)
+- 28.11.2026 EZD3 Grid Editor ausgewertet: Velocity Style und Instrumenten-Zeilen
+- 28.11.2026 Projektordner Desktop\Claude Plugins\DrumEditor angelegt (F8)
+- 27.11.2026 Name DrumEditor festgelegt (F1)
+- 27.11.2026 Design: Carbon mit allen Regelwerk-Elementen (F3)
+- 27.11.2026 Humanizer-Problem beschrieben: springt auf „Normal“, gewünscht „Blast hard“
+- 27.11.2026 Umfang, Ziel-Plugins und Kritikpunkte an EZD3 festgehalten

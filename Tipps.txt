@@ -1,0 +1,36 @@
+Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+// Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
+
+# Diese Seite: Drummed
+
+## Pre-Alpha: vieles ist noch Platzhalter
+Die Aufteilung des Fensters steht, die meisten Knöpfe haben aber noch keine Funktion: Lanes, Kompakt, Belegte zeigen, Profil, Ziel-Mapping, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“. Drummed reicht im Moment eingehendes MIDI nur unverändert weiter.
+
+## Transport
+Das grüne Display oben zeigt die Position des Hosts als Takt . Schlag . Sechzehntel, dazu Tempo (BPM), Taktart und den Zustand PLAY, STOP oder REC. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“.
+
+## Abspiellinie im Grid
+Die Linie in Akzentfarbe im Grid folgt der Position des Hosts. Das Grid zeigt im Moment immer ein Fenster von 4 Takten.
+
+## Status Aufnahme
+Unten zeigt „Status Aufnahme“, ob Reaper gerade aufnimmt (dann wird das Feld rot). Geplant ist, die Noten mit „Record: output (MIDI)“ als normales MIDI-Item in Reaper aufzunehmen.
+
+## Gross und klein
+Mit dem Mausrad über dem Fenster wird gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.
+
+# Allgemein
+
+## Menü oben rechts
+Der Knopf mit den drei Strichen öffnet das Menü: Update, Tipps, Changelog, Support & Social Media und Rechtstexte. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, „Changelog“ unten rechts direkt den Changelog.
+
+## In Reaper
+Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.
+
+## Updates
+Unter Menü > Update suchst du nach einer neuen Version. Heruntergeladen wird nur auf Knopfdruck, „Installieren“ ist erst klickbar, wenn der Download fertig und mit der Prüfsumme (SHA-256) geprüft ist. Die automatische Prüfung beim Öffnen ist standardmässig aus. Deine Einstellungen bleiben beim Update erhalten.
+
+## Phase: Pre-Alpha
+Drummed ist in der Pre-Alpha-Phase. Funktionen können sich ändern oder fehlen noch.
+
+## Support
+Menü > Support & Social Media öffnet die Links zu Instagram und TikTok (housi_666). Das ist der Support-Kontakt für Fragen, Probleme und Ideen.
