@@ -1,4 +1,4 @@
-// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -593,7 +593,7 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
     // Das Grid selbst zeichnet GridComponent (GridEditor.h). Hier: Lane-Liste nach Gruppen.
     const auto& L = A.lanes;
     for (int gi = 0; gi < (int) groupDefs().size(); ++gi)
-        drawSection (g, { L.getX(), L.getY() + groupHeaderY (gi) + 3.0f, L.getWidth(), groupHeaderH - 6.0f },
+        drawSection (g, { L.getX(), L.getY() + groupHeaderY (gi) + 2.0f, L.getWidth(), groupHeaderH - 4.0f },
                      de (groupDefs()[(size_t) gi].name), juce::Colour (groupDefs()[(size_t) gi].colour));
 
     for (int i = 0; i < numLanes(); ++i)

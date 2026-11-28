@@ -1,4 +1,4 @@
-// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.3 · Build 27 · 2026-11-28 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Bedienung: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Mausrad = waagrecht scrollen, Strg + Mausrad = Grid zoomen (F15, Abweichung vom Regelwerk, siehe RoadMap).
@@ -102,11 +102,12 @@ namespace Drummed
                     g.setColour (laneColour (i).withAlpha (0.07f));
                     g.fillRect (0.0f, y, W, laneRowH);
                 }
-                g.setColour (juce::Colour (0x0dffffff));
+                g.setColour (juce::Colour (0x1cffffff));
                 g.fillRect (0.0f, y + laneRowH - 1.0f, W, 1.0f);
             }
 
-            // Senkrechte Linien: Takt, Schlag, Raster (Rasterlinien nur, wenn sie nicht zu dicht stehen)
+            // Senkrechte Linien: Takt, Schlag, Raster (Rasterlinien nur, wenn sie nicht zu dicht stehen).
+            // Etwas kraeftiger als im ersten Entwurf (Wunsch Housi, 28.11.2026).
             const double r = st.rasterPpq(), bar = st.ppqPerBar(), beat = st.ppqPerBeat();
             const bool showRaster = (r / view) * W >= 4.0;
             const double first = std::floor (st.startPpq / r) * r;
@@ -117,8 +118,8 @@ namespace Drummed
                 const bool isBeat = std::abs (std::fmod (p + 1e-7, beat)) < 1e-6;
                 if (! isBar && ! isBeat && ! showRaster)
                     continue;
-                g.setColour (juce::Colours::white.withAlpha (isBar ? 0.20f : isBeat ? 0.08f : 0.03f));
-                g.fillRect (x, 0.0f, 1.0f, H);
+                g.setColour (juce::Colours::white.withAlpha (isBar ? 0.32f : isBeat ? 0.15f : 0.07f));
+                g.fillRect (x, 0.0f, isBar ? 1.5f : 1.0f, H);
             }
 
             // Taktnummern oben
@@ -253,7 +254,7 @@ namespace Drummed
             const double view = st.viewPpq();
             const auto c = laneColour (st.selectedLane);
 
-            g.setColour (juce::Colour (0x0dffffff));
+            g.setColour (juce::Colour (0x1cffffff));
             for (int i = 1; i < 4; ++i)
                 g.fillRect (0.0f, H * (float) i / 4.0f, W, 1.0f);
 

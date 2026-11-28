@@ -1,10 +1,13 @@
-Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
 
 ## Noten setzen und löschen
 Klick in ein leeres Feld im Grid setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
+
+## Snare-Schläge und andere Artikulationen
+Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Center, Rimshot, Sidestick, Edge und Rim Only. Klick einfach in die Zeile des Schlags, den du willst. Edge und Rim Only spielt nur EZdrummer 3, MT Power Drum Kit 2 hat diese Schläge nicht.
 
 ## Raster
 Der Knopf neben dem + oben rechts am Song-Track öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.

@@ -1,4 +1,4 @@
-// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.3.4 · Build 28 · 2026-11-28 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Noten, Raster und das Pattern,
 // das Editor (Message-Thread) und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -39,6 +39,8 @@ namespace Drummed
             { "snare",       "Center",     38, 1 },
             { "rimshot",     "Rimshot",    40, 1 },
             { "sidestick",   "Sidestick",  37, 1 },
+            { "snare_edge",  "Edge",       33, 1 },   // nur EZD3 (MT Power hat kein Edge)
+            { "snare_rim",   "Rim Only",   71, 1 },   // nur EZD3 (MT Power hat kein Rim Only)
             { "hh_closed",   "Closed Tip", 42, 2 },
             { "hh_open",     "Open",       46, 2 },
             { "hh_pedal",    "Pedal",      44, 2 },
@@ -65,7 +67,8 @@ namespace Drummed
     }
 
     // Senkrechte Aufteilung (Entwurfskoordinaten, relativ zur Oberkante von Lane-Liste und Grid)
-    constexpr float lanesTopPad = 2.0f, groupHeaderH = 17.0f, laneRowH = 21.0f;
+    // 5 Gruppen und 16 Lanes muessen in die Hoehe von 382 passen: 2 + 5 x 15 + 16 x 19 = 381
+    constexpr float lanesTopPad = 2.0f, groupHeaderH = 15.0f, laneRowH = 19.0f;
 
     inline float groupHeaderY (int group)
     {
