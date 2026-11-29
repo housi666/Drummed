@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -128,6 +128,7 @@ namespace Drummed
 
         std::vector<int> order;          // Gruppen von oben nach unten
         std::vector<bool> collapsed;     // je Gruppe (Index = Gruppe)
+        std::vector<int> laneOrder;      // alle Lanes in Anzeige-Reihenfolge (innerhalb ihrer Gruppe verschiebbar)
         std::vector<Row> rows;
 
         LaneLayout()
@@ -135,6 +136,8 @@ namespace Drummed
             for (int g = 0; g < numGroups(); ++g)
                 order.push_back (g);
             collapsed.assign ((size_t) numGroups(), false);
+            for (int l = 0; l < numLanes(); ++l)
+                laneOrder.push_back (l);
             relayout();
         }
 
@@ -148,13 +151,59 @@ namespace Drummed
                 y += groupHeaderH;
                 if (collapsed[(size_t) g])
                     continue;
-                for (int l = 0; l < numLanes(); ++l)
+                for (int l : laneOrder)
                     if (laneDefs()[(size_t) l].group == g)
                     {
                         rows.push_back ({ false, g, l, y, laneRowH });
                         y += laneRowH;
                     }
             }
+        }
+
+        // Lane innerhalb ihrer Gruppe an eine neue Position (0 = oberste Lane der Gruppe) verschieben
+        void moveLane (int lane, int newIndexInGroup)
+        {
+            const int grp = laneDefs()[(size_t) lane].group;
+            std::vector<int> inGroup;
+            for (int l : laneOrder)
+                if (laneDefs()[(size_t) l].group == grp && l != lane)
+                    inGroup.push_back (l);
+            newIndexInGroup = juce::jlimit (0, (int) inGroup.size(), newIndexInGroup);
+            inGroup.insert (inGroup.begin() + newIndexInGroup, lane);
+
+            // Gruppen-Lanes in der neuen Reihenfolge an ihre bisherigen Plaetze in laneOrder schreiben
+            size_t k = 0;
+            for (auto& l : laneOrder)
+                if (laneDefs()[(size_t) l].group == grp)
+                    l = inGroup[k++];
+            relayout();
+        }
+
+        juce::String laneOrderToString() const
+        {
+            juce::StringArray s;
+            for (int l : laneOrder) s.add (laneDefs()[(size_t) l].id);
+            return s.joinIntoString (",");
+        }
+
+        void laneOrderFromString (const juce::String& text)
+        {
+            juce::StringArray s;
+            s.addTokens (text, ",", "");
+            std::vector<int> o;
+            for (auto& t : s)
+            {
+                int l = -1;
+                for (int i = 0; i < numLanes(); ++i)
+                    if (t.trim() == laneDefs()[(size_t) i].id) l = i;
+                if (l >= 0 && std::find (o.begin(), o.end(), l) == o.end())
+                    o.push_back (l);
+            }
+            for (int l = 0; l < numLanes(); ++l)                     // fehlende Lanes (neuere Version) hinten anhaengen
+                if (std::find (o.begin(), o.end(), l) == o.end())
+                    o.push_back (l);
+            laneOrder = o;
+            relayout();
         }
 
         const Row* rowAt (float y) const

@@ -1,4 +1,4 @@
-// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.4 · Build 33 · 2026-11-29 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -90,6 +90,7 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     bool keyPressed (const juce::KeyPress&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;   // Doppelklick auf Lane oder Gruppenkopf: umbenennen
+    void mouseMove (const juce::MouseEvent&) override;          // Mauszeiger ueber der Grenze Lanes/Grid
     juce::String getTooltip() override;                          // Infos fuer gezeichnete Flaechen (Lane-Liste, Displays)
 
 private:
@@ -131,8 +132,7 @@ private:
 
     juce::OwnedArray<Drummed::DisplayButton> buttons;
     Drummed::DisplayButton *bLanes {}, *bKompakt {}, *bBelegte {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
-                           *bPlus {}, *bLock {}, *bAlle {}, *bAuswahl {}, *bSongTeil {}, *bAngleichen {}, *bAB {},
-                           *bZiehen {}, *bSchreiben {}, *bChangelog {}, *bUpdate {};
+                           *bPlus {}, *bLock {}, *bZiehen {}, *bSchreiben {}, *bUpdate {};
 
     void showMenu();
     void showRasterChoice();
@@ -165,7 +165,7 @@ private:
     juce::UndoManager undoManager;
     int seenPatternVersion = -1, seenLayoutVersion = -1;
     juce::uint32 lastNotesOut = 0, midiOutLitUntil = 0;     // Anzeige MIDI Out
-    juce::Path logoPath;                                     // Schriftzug aus "Schriftzug und Icon.svg" (Entwurfskoordinaten)
+    juce::Path logoPath;                                     // Schriftzug aus "Drummed Schriftzug und Icon.svg" (Entwurfskoordinaten)
     Drummed::DisplayButton *bRaster {}, *bUndo {}, *bRedo {}, *bEdit {}, *bSelect {}, *bFollow {};
     int follow = 1;                                          // Bildlauf: 0 = zentriert, 1 = Bild fuer Bild, 2 = aus (global gespeichert)
     void showFollowChoice();
@@ -178,12 +178,39 @@ private:
     void startRename (const Drummed::LaneLayout::Row& r);
     void finishRename (bool save);
 
-    // Velocity Style und Metal-Pinsel: je ein Knopf, der eine eigene Knopf-Tafel oeffnet
-    Drummed::DisplayButton *bStyle {}, *bBrush {};
-    int styleIndex = 11, brushIndex = 0;
-    void showStyleChoice();
+    // Humanizer (Velocity Style, Anwenden, Ausreisser, Lebendig, A/B) und Metal-Pinsel: je ein Knopf mit eigener Knopf-Tafel
+    Drummed::DisplayButton *bStyle {}, *bBrush {}, *bPhase {};
+    int styleIndex = 11, brushIndex = 0, lively = 35;
+    void showHumanizer();
     void showBrushChoice();
     void updateStyleButton();
+
+    // Rueckgaengig fuer alles: Noten, Reihenfolge, Klappen, Hauptnoten, Namen (ganzer Zustand vorher / nachher)
+    struct Snapshot
+    {
+        std::vector<Drummed::Note> notes;
+        std::vector<int> order, laneOrder;
+        std::vector<bool> collapsed;
+        std::vector<int> laneNotes;
+        std::vector<juce::String> laneNames, groupNames;
+        bool operator== (const Snapshot& o) const
+        {
+            // Klapp-Zustand ist nur Ansicht und zaehlt nicht als Aenderung
+            return notes == o.notes && order == o.order && laneOrder == o.laneOrder
+                && laneNotes == o.laneNotes && laneNames == o.laneNames && groupNames == o.groupNames;
+        }
+    };
+    Snapshot takeSnapshot() const;
+    void applySnapshot (const Snapshot& s);
+    void commitSnapshot (const Snapshot& before);               // Schritt abschliessen, wenn sich etwas geaendert hat
+
+    // Lanes verschieben (Ziehen in der Liste) und Grenze Lanes/Grid (Ziehen mit der Maus)
+    int pressedLane = -1;
+    bool laneDragged = false;
+    float laneDragY = 0.0f, lanePressY = 0.0f;
+    float lanesW = 150.0f;
+    bool splitterDrag = false;
+    juce::Rectangle<float> splitterArea() const;
     juce::OwnedArray<Drummed::StatusLamp> lamps;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrummedEditor)

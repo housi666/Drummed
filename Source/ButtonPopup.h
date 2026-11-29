@@ -1,4 +1,4 @@
-// Drummed v0.0.3.2 · Build 26 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
 // Knopf-Tafel im Carbon-Stil (statt Windows-Menue): Karte mit Amber-Streifen, Titel, Abschnitte und Glas-Knoepfe
 // (DisplayButton, gleicher Glanz wie im Hauptfenster). Liegt als Ebene ueber dem Hauptfenster.
 // Schliesst bei Klick daneben, mit Esc oder nach der Wahl eines Knopfs.
@@ -21,6 +21,7 @@ namespace Drummed
             std::function<void()> action;
             bool marked = false;          // aktuelle Wahl: Rand in Akzentfarbe
             juce::String section;         // neuer Abschnitt beginnt, wenn sich der Text aendert (leer = kein Titel)
+            bool enabled = true;          // false: Knopf gesperrt (z. B. Velocity Style bei geschlossenem Schloss)
         };
 
         // anchor = Knopf, unter dem die Tafel erscheint (Entwurfskoordinaten); designW/H = Groesse des Fensters im Entwurf
@@ -72,6 +73,7 @@ namespace Drummed
             {
                 auto* b = buttons.add (new DisplayButton (items[i].text, items[i].colour));
                 b->setMarked (items[i].marked);
+                b->setEnabled (items[i].enabled);
                 b->onClick = [this, i]
                 {
                     auto action = items[i].action;

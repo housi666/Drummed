@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="236.99559mm"
+   height="68.650368mm"
+   viewBox="0 0 236.99559 68.650368"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="Drummed Schriftzug und Icon.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.71891835"
+     inkscape:cx="331.05289"
+     inkscape:cy="284.45511"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="text5" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-25.200302,-73.5874)">
+    <g
+       id="text1"
+       style="font-size:35.2777px;font-family:Hypik;-inkscape-font-specification:Hypik;fill:#1a1a1a;stroke-width:0.264583"
+       aria-label="ROUTEDMIDI&#10;RM">
+      <g
+         id="text3"
+         style="stroke-width:0.0700042"
+         aria-label="SHUTTERED&#10;SH">
+        <g
+           id="text5"
+           style="font-size:35.2777px;stroke-width:0.0185219"
+           aria-label="DRUMMED&#10;DM">
+          <path
+             d="M 61.395247,73.622647 H 49.718328 l -3.52777,3.52777 -20.99023,20.990231 H 50.882492 L 68.415509,80.642909 Z M 42.698066,94.648156 H 40.369738 L 57.867477,77.150417 h 2.363605 z M 86.971609,90.097333 103.30518,73.763758 H 77.587742 L 53.069741,98.281759 h 11.676918 l 5.856098,-5.856098 5.856098,5.856098 h 11.676919 l -8.184427,-8.184426 z m -10.548031,-3.492493 9.34859,-9.34859 h 2.328328 l -9.313313,9.34859 z M 119.03903,73.622647 98.013527,94.648156 H 95.685198 L 116.71071,73.622647 H 105.03379 L 80.515788,98.140648 h 25.682162 l 24.518,-24.518001 z m 13.40554,0 -24.518,24.518001 h 11.67692 L 140.629,77.11514 h 2.32832 l -21.0255,21.025508 h 11.67691 L 154.63424,77.11514 h 2.32833 l -21.02551,21.025508 h 11.67692 l 24.55328,-24.518001 z m 41.80406,0 -24.518,24.518001 h 11.67692 L 182.43306,77.11514 h 2.32833 L 163.73588,98.140648 H 175.4128 L 196.4383,77.11514 h 2.32833 l -21.02551,21.025508 h 11.67692 l 24.55328,-24.518001 z m 51.18792,16.333575 16.33357,-16.333575 h -25.71744 l -24.518,24.518001 h 25.68216 l 3.52777,-3.492492 h -14.04052 l 4.69193,-4.691934 z M 224.2371,77.150417 h 2.32833 l -9.31331,9.313313 h -2.36361 z m 30.93854,-3.52777 h -11.67692 l -3.52777,3.52777 -20.99023,20.990231 h 25.68217 L 262.1959,80.642909 Z m -18.69718,21.025509 h -2.32833 l 17.49774,-17.497739 h 2.36361 z"
+             id="path8" />
+          <path
+             d="M 61.395247,117.71977 H 49.718328 l -3.52777,3.52777 -20.99023,20.99023 h 25.682164 l 17.533017,-17.49774 z m -18.697181,21.02551 h -2.328328 l 17.497739,-17.49774 h 2.363605 z m 34.889676,-21.02551 -24.518001,24.518 h 11.676918 l 21.025509,-21.02551 h 2.328328 l -21.025508,21.02551 h 11.676918 l 21.025508,-21.02551 h 2.328326 l -21.025506,21.02551 h 11.676918 l 24.553278,-24.518 z"
+             id="path9" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

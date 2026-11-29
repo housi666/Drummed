@@ -1,4 +1,4 @@
-Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -13,10 +13,13 @@ Mit dem runden Pfeil-Knopf (Wählen): Klick auf eine Note wählt sie, Strg + Kli
 Ein Klick ins Grid setzt den Cursor (Rahmen in Amber). Pfeiltasten bewegen ihn: links/rechts um einen Rasterschritt, hoch/runter zur nächsten Lane. Enter setzt am Cursor eine Note, Umschalt+Enter setzt sie und geht einen Schritt weiter. Entf oder Rücktaste löscht die gewählten Noten (ohne Auswahl die Note am Cursor). Strg+X schneidet aus, Strg+C kopiert, Strg+V fügt am Cursor ein (Lanes bleiben gleich). In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten.
 
 ## Instrumente links
-Klick auf den Namen einer Lane spielt ihre Note zum Vorhören und wählt die Lane für die Velocity-Lane. Klick auf einen Gruppenkopf (z. B. SNARE) klappt die Gruppe auf oder zu; zugeklappt zeigt der Kopf im Grid kleine Marken für die Noten der Gruppe. Gruppenkopf ziehen verschiebt die Gruppe nach oben oder unten. Doppelklick auf eine Lane oder einen Gruppenkopf benennt sie um: Enter speichert, Esc verwirft, ein leerer Name stellt den Standardnamen wieder her. Reihenfolge, Klapp-Zustand und eigene Namen werden im Projekt gespeichert.
+Klick auf den Namen einer Lane spielt ihre Note zum Vorhören und wählt die Lane für die Velocity-Lane. Klick auf einen Gruppenkopf (z. B. SNARE) klappt die Gruppe auf oder zu; zugeklappt zeigt der Kopf im Grid kleine Marken für die Noten der Gruppe. Gruppenkopf ziehen verschiebt die Gruppe nach oben oder unten, eine Lane ziehen verschiebt sie innerhalb ihrer Gruppe (eine farbige Linie zeigt, wo sie landet). Doppelklick auf eine Lane oder einen Gruppenkopf benennt sie um: Enter speichert, Esc verwirft, ein leerer Name stellt den Standardnamen wieder her. Reihenfolge, Klapp-Zustand und eigene Namen werden im Projekt gespeichert.
 
-## Velocity Style und Metal-Pinsel
-Rechts öffnet der Knopf unter „Velocity Style“ die Auswahl von Art (Normal, Half Time, Double Time, Blast Beat) und Stärke (Soft, Regular, Hard). Solange das Schloss daneben zu ist, fragt Drummed zuerst, ob du entsperren willst. Die Wahl gilt als Standard für alle Projekte. Der Knopf unter „Metal-Pinsel“ öffnet die Auswahl der Pinsel. Beides wählt im Moment nur aus, die Wirkung auf die Noten folgt.
+## Humanizer und Metal-Pinsel
+Rechts öffnet der Knopf unter „Humanizer“ (zeigt den Velocity Style, z. B. Blast · Hard) eine Tafel mit allem zusammen: Velocity Style mit Art (Normal, Half Time, Double Time, Blast Beat) und Stärke (Soft, Regular, Hard), Anwenden auf (Alle, Auswahl, Song-Teil), Ausreisser angleichen, Lebendig (0, 15, 35, 60 %) und A/B-Vergleich. Solange das Schloss daneben zu ist, ist der Velocity Style gesperrt; Klick aufs Schloss öffnet es. Der Style gilt als Standard für alle Projekte. Der Knopf unter „Metal-Pinsel“ öffnet die Auswahl der Pinsel. Im Moment wird nur ausgewählt, die Wirkung auf die Noten folgt.
+
+## Grenze zwischen Instrumenten und Grid
+Die Grenze zwischen der Liste links und dem Grid lässt sich mit der Maus verschieben (Griff mit drei Punkten in der Mitte). Die Breite gilt für alle Projekte.
 
 ## Hauptnote wählen
 Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen in EZdrummer 3 auf mehreren Noten (z. B. Kick auf 34, 35, 36, Ride Bell auf 15 Noten). Klick auf das Feld öffnet die Auswahl aus dem EZD3-Mapping. Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird im Projekt gespeichert.
@@ -37,7 +40,7 @@ Mausrad über dem Grid oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad 
 Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du mit einem Klick auf ihren Namen links oder indem du im Grid in ihr eine Note setzt. In der Velocity-Lane die Höhe einer Note ziehen ändert ihre Velocity (1 bis 127). Helle Noten im Grid sind laut, dunkle leise.
 
 ## Rückgängig
-„Zurück“ und „Wieder“ unter der Velocity-Beschriftung machen den letzten Schritt rückgängig oder wiederholen ihn. Mit Tastatur: Strg+Z und Strg+Y (in Reaper kann Strg+Z auch an Reaper gehen, dann die Knöpfe benutzen).
+„Zurück“ und „Wieder“ unter der Velocity-Beschriftung machen den letzten Schritt rückgängig oder wiederholen ihn: Noten, Velocity, Verschieben von Lanes und Gruppen, Umbenennen und Hauptnote. Auf- und Zuklappen zählt nicht als Schritt. Mit Tastatur: Strg+Z und Strg+Y. In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten, sonst macht Strg+Z den letzten Schritt in Reaper rückgängig.
 
 ## Ausgabe an das Drum-Plugin
 Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI aus, auf Kanal 10 mit den Hauptnoten aus dem EZD3-Layout (die Zahl rechts neben jeder Lane). EZdrummer 3 und MT Power Drum Kit 2 dahinter spielen sie. Eingehendes MIDI wird weiterhin unverändert durchgereicht.
@@ -63,7 +66,7 @@ Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe 
 Die Noten werden im Reaper-Projekt gespeichert. Nach dem Neuladen des Projekts sind sie wieder da.
 
 ## Menü oben rechts
-Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update und Changelog (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, „Changelog“ unten rechts direkt den Changelog.
+Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update und Changelog (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, das Abzeichen „Pre-Alpha“ unten rechts direkt den Changelog.
 
 ## In Reaper
 Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.

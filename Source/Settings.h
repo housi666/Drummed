@@ -1,4 +1,4 @@
-// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -59,6 +59,20 @@ namespace Drummed
     {
         juce::PropertiesFile p (settingsOptions());
         p.setValue ("velocityStyle", juce::jlimit (0, 11, style));
+        p.saveIfNeeded();
+    }
+
+    // Breite der Lane-Liste links (Grenze zum Grid mit der Maus verschiebbar), gilt fuer alle Projekte
+    inline float lanesWidth()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return (float) juce::jlimit (110.0, 320.0, p.getDoubleValue ("lanesWidth", 150.0));
+    }
+
+    inline void setLanesWidth (float w)
+    {
+        juce::PropertiesFile p (settingsOptions());
+        p.setValue ("lanesWidth", juce::jlimit (110.0, 320.0, (double) w));
         p.saveIfNeeded();
     }
 

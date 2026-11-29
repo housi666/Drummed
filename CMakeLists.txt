@@ -1,4 +1,4 @@
-# Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
+# Drummed v0.0.4.4 · Build 33 · 2026-11-29 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.4.2)
-set(DRUMMED_BUILD 31)
+project(Drummed VERSION 0.0.4.4)
+set(DRUMMED_BUILD 33)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")
@@ -40,7 +40,7 @@ juce_add_plugin(Drummed
     PLUGIN_CODE               Drme
     FORMATS                   VST3 Standalone
     PRODUCT_NAME              "Drummed"
-    ICON_BIG                  "Drummed-Icon.svg"         # Programm-Icon (DD aus "Schriftzug und Icon.svg")
+    ICON_BIG                  "Drummed-Icon.svg"         # Programm-Icon (DM aus "Drummed Schriftzug und Icon.svg")
     VERSION                   ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}   # JUCE kennt nur drei Zahlen
     IS_SYNTH                  FALSE
     NEEDS_MIDI_INPUT          TRUE
@@ -59,7 +59,7 @@ juce_add_binary_data(DrummedFonts SOURCES
     Tipps.txt
     Rechtstexte.txt
     ChangelogProgramm.txt
-    "Schriftzug und Icon.svg"
+    "Drummed Schriftzug und Icon.svg"
     Mapping_EZD3.csv                  # Hauptnoten-Wahl je Lane
 )
 

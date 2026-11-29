@@ -1,9 +1,27 @@
-Drummed v0.0.4.2 · Build 31 · 2026-11-28
+Drummed v0.0.4.4 · Build 33 · 2026-11-29
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.4.4 · Build 33 · 29.11.2026 13:55
+- Neuer Schriftzug „DRUMMED“ oben links aus „Drummed Schriftzug und Icon.svg“ (von Housi, Kopie aus Claude Plugins\Logos, Pfad path8)
+- Neues Programm-Icon „DM“ (Pfad path9) statt „DD“, Drummed-Icon.svg neu erzeugt
+- Intern: Schriftzug-Laden nimmt den ersten Pfad der SVG, falls die Pfad-id fehlt (Inkscape vergibt ids neu)
+- Alte „Schriftzug und Icon.svg“ nicht mehr eingebettet (F23), Schrift jetzt „Hypik“ (F19)
+
+v0.0.4.3 · Build 32 · 28.11.2026 18:15
+- Rückgängig/Wiederholen (Knöpfe, Strg+Z/Y) für alles: Noten, Velocity, Gruppen und Lanes verschieben, Umbenennen, Hauptnote.
+  Umgesetzt als ganzer Zustand vorher/nachher (Snapshot). Klappen ist Ansicht und kein Schritt
+- Neu: Lanes innerhalb ihrer Gruppe verschiebbar (Ziehen in der Liste, Einfügelinie); Reihenfolge im Projekt (laneOrder, Lane-Schlüssel)
+- Neu: Grenze Lanes/Grid mit der Maus verschiebbar (110 bis 320, Griff mit drei Punkten), Breite global in %APPDATA%\Drummed
+- Humanizer in einer Tafel: Velocity Style (gesperrt, solange das Schloss zu ist), Anwenden auf, Ausreisser/Angleichen, Lebendig (0/15/35/60 %), A/B
+  (Platzhalter ausser Style und Lebendig-Wahl). Einzelknöpfe Alle/Auswahl/Song-Teil/Angleichen/A-B und Regler entfernt
+- Rechte Spalte 124 statt 170 breit; Phasen-Abzeichen als Knopf (Klick = Changelog), eigener Changelog-Knopf entfällt (bleibt im Menü)
+- Knopf-Tafel: Einträge können gesperrt sein
+- Hinweis zu Strg+Z in Reaper: ohne „Send all keyboard input to plugin“ geht die Taste an Reaper (F21)
+- Getestet: Build ohne Fehler und Warnungen, Layout in der Standalone-App. Nicht getestet: Ziehen, Grenze, Tafel, Rückgängig (Klicks von aussen nicht möglich)
 
 v0.0.4.2 · Build 31 · 28.11.2026 17:16
 - F22 entschieden (Housi): Edge-Konflikt löst Housi selbst, indem er Kick Alt 1 im MT Power stummschaltet. Housis Setup mit
