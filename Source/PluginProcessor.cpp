@@ -1,4 +1,4 @@
-// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -145,6 +145,7 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("format", 3);
     xml.setAttribute ("groupOrder", layout.orderToString());
     xml.setAttribute ("collapsed", layout.collapsedToString());
+    xml.setAttribute ("laneOrder", layout.laneOrderToString());
     auto* lanesXml = xml.createNewChildElement ("Lanes");
     for (int i = 0; i < Drummed::numLanes(); ++i)
     {
@@ -214,6 +215,7 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
         }
 
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
+    layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
     layoutVersion.fetch_add (1);
 }
 
