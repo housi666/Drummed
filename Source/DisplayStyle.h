@@ -1,4 +1,4 @@
-// Drummed v0.0.4.1 · Build 30 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Gemeinsamer Display-Stil (aus RoutedMidi uebernommen): dunkel leuchtendes Glas, schraeges Glanzband,
 // Kohlefaser-Gewebe und DisplayButton (Knopf als animiertes Display). Farben Drummed siehe unten.
 #pragma once
@@ -164,7 +164,7 @@ namespace Drummed
         g.fillRoundedRectangle (r.getX(), r.getY() + 1.0f, 3.0f, r.getHeight() - 2.0f, 1.5f);
         g.setColour (silkCol);
         g.setFont (interFont (r.getHeight() * 0.8f, true));
-        g.drawText (text.toUpperCase(), r.withTrimmedLeft (9.0f), juce::Justification::centredLeft, true);
+        g.drawText (upperDe (text), r.withTrimmedLeft (9.0f), juce::Justification::centredLeft, true);
     }
 
     // Knopf als animiertes Display: Glas in einer Farbe, Text oder Symbol, laufender Glanz.
@@ -245,7 +245,7 @@ namespace Drummed
             else
             {
                 // Schrift verkleinern, bis der Text in den Knopf passt (keine abgeschnittenen Texte)
-                const auto caption = getButtonText().toUpperCase();
+                const auto caption = upperDe (getButtonText());
                 const auto area = r.reduced (6.0f, 0.0f);
                 float fh = juce::jlimit (8.0f, 40.0f, r.getHeight() * 0.42f * fontScale);
                 const float tw = juce::GlyphArrangement::getStringWidth (displayFont (fh), caption);

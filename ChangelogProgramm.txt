@@ -1,6 +1,12 @@
-Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.9.0 · Build 40 · 05.12.2026
+- neu: Eigene Patterns statt Metal-Pinsel: Noten wählen und „Auswahl speichern“, oder im Fenster Patterns selbst schreiben
+- neu: Pattern einsetzen: Pattern wählen, im Grid einen Bereich aufziehen, das Pattern wird darin wiederholt und bleibt frei editierbar
+- neu: Patterns gelten in allen Projekten, Export und Import als .drummedpattern
+- fix: Umlaute auf Knöpfen jetzt auch in Grossschrift (z. B. „WÄHLEN“ statt „WäHLEN“)
 
 # v0.0.8.0 · Build 39 · 05.12.2026
 - neu: Eigene Mappings: im Fenster Mappings neu erstellen, kopieren, umbenennen und je Lane die Note einstellen

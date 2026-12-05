@@ -1,4 +1,4 @@
-Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 
 RoadMap
 =======
@@ -38,7 +38,7 @@ Pre-Alpha
 Alpha
 [ ] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern)
 [ ] Eigener Humanizer mit Presets und Sperre
-[ ] Metal-Pinsel: Blast-Varianten, Double-Bass-Muster, Breakdown-Akzente (Zeichenhilfen, keine fertigen Grooves)
+[x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
 [ ] Song-Track (Teile anordnen)
 
 Beta / Prerelease / Release 1.0.0
@@ -70,7 +70,7 @@ GRUNDIDEE
 DESIGN
 - Carbon-Theme wie bei RoutedMidi
 - Produktakzent Amber #ff9a1f (F12, 28.11.2026)
-- Layout Hauptansicht (F13, 28.11.2026, Layout-Skizze.html): Kopfzeile mit Transport, Ansicht, Profil, Ziel-Mapping; Song-Track; Lanes links, Grid, Velocity-Lane; Humanizer und Metal-Pinsel rechts; Ausgabe unten. Fürs Erste gut, Änderungen im Verlauf erwartet
+- Layout Hauptansicht (F13, 28.11.2026, Layout-Skizze.html): Kopfzeile mit Transport, Ansicht, Profil, Ziel-Mapping; Song-Track; Lanes links, Grid, Velocity-Lane; Humanizer und Metal-Pinsel (seit Build 40: Patterns) rechts; Ausgabe unten. Fürs Erste gut, Änderungen im Verlauf erwartet
 - Gruppen- und Knopffarben aus der Skizze gelten vorerst, solange Housi nichts anderes sagt  (C)
 - Glänzende Display-Knöpfe, Klick-Animation, eigene Knopffarbe je Aufgabe
 - Zoom nach Regelwerk (Mausrad 10 %, Ecke ziehen, Grösse bleibt erhalten)
@@ -87,12 +87,15 @@ INSTRUMENT-DARSTELLUNG (Kernproblem EZD3)  (C)
 - Dritte Ansicht „Kompakt“: eine Zeile pro Instrument, Artikulationen darin per Farbe/Symbol unterschieden (z. B. Rimshot anders als Center)  (C)
 - Grösster Nutzen bei Hi-Hat (über 20 Artikulationen) und Ride  (C)
 
-METAL-PINSEL (F7, 28.11.2026: grundsätzlich ja, Details später)  (C)
-- Zeichenhilfen statt fertiger Grooves: Bereich aufziehen, Muster wird eingesetzt, danach frei editierbar
-- Blast: Kick und Snare im Wechsel, auch gleichzeitig (Hammer-Blast), Gravity-Blast
-- Double Bass: 16tel, 32tel, Triolen, Galopp
-- Breakdown: Kick folgt einem Rhythmus, Akzente auf Crash/China setzen
-- Velocity Style und Regler „Lebendig“ wirken auch hier
+PATTERNS (ersetzen den Metal-Pinsel, Housi 05.12.2026: „anstatt den Metal-Pinsel eine andere Möglichkeit, Patterns zu definieren und abzuspeichern“)
+- Entscheide Housi 05.12.2026: erstellen beides (Auswahl im Grid speichern und eigenes Pattern-Fenster); einsetzen durch Bereich
+  aufziehen (Pattern wird wiederholt, danach frei editierbar); global in %APPDATA%\Drummed\Patterns plus Export/Import
+  (.drummedpattern); Velocity wie gespeichert
+- Umgesetzt in v0.0.9.0 · Build 40. Passt zu „kein Groove-Browser“: es sind nur Housis eigene Patterns, nichts mitgeliefert  (C)
+- Offen  (C): Velocity Style und „Lebendig“ wirken noch nicht auf eingesetzte Patterns (kommt mit dem Humanizer);
+  Ordner/Kategorien für viele Patterns erst bei Bedarf; Pattern-Fenster und Einsetzen im Grid noch nicht angeklickt getestet
+- Früherer Plan Metal-Pinsel (F7, 28.11.2026), abgelöst: feste Zeichenhilfen Blast/Hammer/Gravity, Double Bass 16tel/32tel/
+  Triolen/Galopp, Breakdown-Akzente. Lassen sich jetzt als eigene Patterns speichern
 
 HUMANIZER
 - Problem bei EZD3: springt durch Fehlbedienung immer wieder auf „Normal“, gewünscht ist „Blast hard“
@@ -185,6 +188,8 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 05.12.2026 Eigene Patterns statt Metal-Pinsel (v0.0.9.0 · Build 40): Werkzeug Pattern (Bereich aufziehen, wiederholen),
+  Auswahl speichern, Fenster Patterns (eigenes Grid, Takte, Velocity, Neu, Kopieren, Löschen, Import/Export .drummedpattern)
 - 05.12.2026 Eigene Mappings (v0.0.8.0 · Build 39): Fenster Mappings (Neu, Kopieren, Umbenennen, Note je Lane, Löschen,
   Import/Export .drummedmap). Entscheide Housi: global in %APPDATA%\Drummed\Mappings plus Kopie im Projekt; Format nur
   Drummed-Datei; direkt in der App kopieren, neu erstellen und bearbeiten
@@ -201,6 +206,7 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 05.12.2026 Umlaute in Grossschrift auf Knöpfen und Titeln (vorher „WäHLEN“), Hilfsfunktion upperDe() (Build 40)
 - 29.11.2026 Play/Pause steuern Reaper, Knopf Host an/aus, Noten auf dem Gruppenkopf (oberste Lane), Transport in drei Displays, „Status“ entfernt
 - 29.11.2026 Neuer Schriftzug „DRUMMED“ und Programm-Icon „DM“ aus „Drummed Schriftzug und Icon.svg“ (von Housi, Ordner Logos)
 - 28.11.2026 Rückgängig für alle Änderungen, Lanes verschiebbar, Grenze Lanes/Grid ziehbar, Humanizer in einer Tafel, rechte Spalte schmaler

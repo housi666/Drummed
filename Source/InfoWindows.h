@@ -1,4 +1,4 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Fenster nach Regelwerk (Vorbild StageMate / RoutedMidi):
 //  - Tipps (Hinweis "Dieses Tool wurde mit Claude (KI) erstellt", Kategorien auf-/zuklappbar)
 //  - Changelog im Programm (Typen neu / besser / fix / intern)
@@ -107,7 +107,7 @@ namespace Drummed
                         g.setColour (bc);
                         g.drawRoundedRectangle (pill, 9.0f, 1.0f);
                         g.setFont (interFont (11.0f, true));
-                        g.drawText (e.badge.toUpperCase(), pill, juce::Justification::centred);
+                        g.drawText (upperDe (e.badge), pill, juce::Justification::centred);
                     }
                     else
                     {
@@ -391,7 +391,7 @@ namespace Drummed
 
             juce::String body = sections[(size_t) i].body;
             for (const auto& item : sections[(size_t) i].items)
-                body << (body.isEmpty() ? "" : "\n\n") << item.title.toUpperCase() << "\n" << item.text;
+                body << (body.isEmpty() ? "" : "\n\n") << upperDe (item.title) << "\n" << item.text;
             text.setText (body, false);
             text.moveCaretToTop (false);
         }
