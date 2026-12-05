@@ -1,4 +1,4 @@
-// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -139,6 +139,42 @@ namespace Drummed
             if (id == laneDefs()[(size_t) i].id)
                 return i;
         return -1;
+    }
+
+    // Standard-Reihenfolge der Lanes in ihrer Gruppe (Wunsch Housi 05.12.2026: logisch sortiert statt neue hinten angehaengt):
+    // Hi-Hat geschlossen, offen, Pedal, Trigger; jeder Tom mit Rimshot und Rim Only darunter; Crash 1 bis 4, Splash, China, Ride
+    inline const std::vector<int>& defaultLaneOrder()
+    {
+        static const std::vector<int> order = []
+        {
+            static const char* ids[] = {
+                "kick",
+                "snare", "rimshot", "sidestick", "snare_edge", "snare_rim", "snare_zone",
+                "hh_closed", "hh_closed_edge", "hh_tight_tip", "hh_tight_edge",
+                "hh_open_e0", "hh_open_e1", "hh_open", "hh_open_e3", "hh_open_e4", "hh_open_e5",
+                "hh_open_t0", "hh_open_t1", "hh_open_t2", "hh_open_t3", "hh_open_t4", "hh_open_t5",
+                "hh_pedal", "hh_pedal_open", "hh_tip_trig", "hh_edge_trig",
+                "tom1", "tom1_rimshot", "tom1_rimonly", "tom2", "tom2_rimshot", "tom2_rimonly",
+                "tom3", "tom3_rimshot", "tom3_rimonly", "floor1", "floor1_rimshot", "floor1_rimonly",
+                "floor", "floor2_rimshot", "floor2_rimonly",
+                "crash1", "crash1_bow", "crash1_muted", "c2_crash", "c2_bow", "c2_muted",
+                "crash2", "c3_bow", "c3_muted", "c4_crash", "c4_bow", "c4_muted",
+                "splash", "splash_muted", "china", "china_bow", "china_muted",
+                "ride", "bell", "ride_edge", "ride_muted",
+                "perc_oneshot", "perc_shaker", "perc_tambourine" };
+            std::vector<int> o;
+            for (auto* id : ids)
+            {
+                const int l = laneIndexForId (id);
+                if (l >= 0 && std::find (o.begin(), o.end(), l) == o.end())
+                    o.push_back (l);
+            }
+            for (int l = 0; l < numLanes(); ++l)                     // nicht aufgefuehrte (sollte es nicht geben) hinten
+                if (std::find (o.begin(), o.end(), l) == o.end())
+                    o.push_back (l);
+            return o;
+        }();
+        return order;
     }
 
     // ---------- Mappings ----------
@@ -675,8 +711,7 @@ namespace Drummed
             for (int g = 0; g < numGroups(); ++g)
                 order.push_back (g);
             collapsed.assign ((size_t) numGroups(), false);
-            for (int l = 0; l < numLanes(); ++l)
-                laneOrder.push_back (l);
+            laneOrder = defaultLaneOrder();
             setAllShown();                                            // Standard: alle Lanes ein (Wunsch Housi, Build 42)
         }
 
@@ -811,7 +846,15 @@ namespace Drummed
                 if (l >= 0 && std::find (o.begin(), o.end(), l) == o.end())
                     o.push_back (l);
             }
-            for (int l = 0; l < numLanes(); ++l)                     // fehlende Lanes (neuere Version) hinten anhaengen
+            // Nie von Hand verschoben (gespeicherte Lanes stehen in der alten Index-Reihenfolge, wie bis Build 42):
+            // logische Standard-Reihenfolge (seit Build 43)
+            if (std::is_sorted (o.begin(), o.end()))
+            {
+                laneOrder = defaultLaneOrder();
+                relayout();
+                return;
+            }
+            for (int l : defaultLaneOrder())                         // fehlende Lanes (neuere Version) hinten anhaengen
                 if (std::find (o.begin(), o.end(), l) == o.end())
                     o.push_back (l);
             laneOrder = o;

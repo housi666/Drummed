@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
@@ -26,6 +26,8 @@ namespace Drummed
             std::function<juce::String (int)> laneName;                 // Lane-Name wie im Hauptfenster (umbenannt)
             std::function<std::pair<int, int>()> signature;             // Taktart der Spur fuer neue Patterns
             std::function<std::vector<bool>()> shownLanes;               // eingeblendete Lanes des Projekts (Fenster Instrumente)
+            std::function<std::vector<int>()> laneOrder;                 // Reihenfolge der Lanes und Gruppen wie im Projekt
+            std::function<std::vector<int>()> groupOrder;
         };
 
         explicit PatternPanel (Callbacks callbacks) : cb (std::move (callbacks))
@@ -56,6 +58,10 @@ namespace Drummed
                 const auto s = cb.shownLanes();
                 if (s.size() == layout.shown.size())
                     layout.shown = s;
+                if (cb.laneOrder && cb.laneOrder().size() == layout.laneOrder.size())
+                    layout.laneOrder = cb.laneOrder();
+                if (cb.groupOrder && cb.groupOrder().size() == layout.order.size())
+                    layout.order = cb.groupOrder();
                 layout.relayout();
             }
             st.layout = &layout;

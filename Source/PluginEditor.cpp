@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -513,6 +513,8 @@ void DrummedEditor::openPatterns()
         return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
     };
     cb.shownLanes = [safe, proc] { return safe != nullptr ? proc->layout.shown : std::vector<bool>(); };
+    cb.laneOrder  = [safe, proc] { return safe != nullptr ? proc->layout.laneOrder : std::vector<int>(); };
+    cb.groupOrder = [safe, proc] { return safe != nullptr ? proc->layout.order : std::vector<int>(); };
     cb.signature = [safe] { return safe != nullptr ? std::pair<int, int> { safe->gridState.sigNum, safe->gridState.sigDen }
                                                    : std::pair<int, int> { 4, 4 }; };
     openPatternWindow (std::move (cb));
