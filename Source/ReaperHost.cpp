@@ -1,0 +1,38 @@
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// IReaperHostApplication aus dem REAPER-SDK (sdk/reaper_vst3_interfaces.h, github.com/justinfrankel/reaper-sdk),
+// gleich wie in JUCE examples/Plugins/extern/reaper_vst3_interfaces.h. IID dort geprueft (29.11.2026).
+#include "ReaperHost.h"
+
+#include <pluginterfaces/base/funknown.h>
+
+namespace
+{
+    using namespace Steinberg;
+
+    class IReaperHostApplication : public FUnknown   // available from IHostApplication in REAPER v5.02+
+    {
+    public:
+        virtual void* PLUGIN_API getReaperApi (CStringA funcname) = 0;
+        virtual void* PLUGIN_API getReaperParent (uint32 w) = 0;
+        virtual void* PLUGIN_API reaperExtended (uint32 call, void* parm1, void* parm2, void* parm3) = 0;
+        static const FUID iid;
+    };
+
+    DECLARE_CLASS_IID (IReaperHostApplication, 0x79655E36, 0x77EE4267, 0xA573FEF7, 0x4912C27C)
+    DEF_CLASS_IID (IReaperHostApplication)
+}
+
+void Drummed::ReaperHost::setIHostApplication (Steinberg::FUnknown* host)
+{
+    if (host == nullptr)
+        return;
+
+    void* obj = nullptr;
+    if (host->queryInterface (IReaperHostApplication::iid, &obj) != Steinberg::kResultOk || obj == nullptr)
+        return;                                                   // kein Reaper
+
+    auto* reaper = static_cast<IReaperHostApplication*> (obj);
+    onPlay  = reinterpret_cast<void (*)()> (reaper->getReaperApi ("OnPlayButton"));
+    onPause = reinterpret_cast<void (*)()> (reaper->getReaperApi ("OnPauseButton"));
+    // Kein release(): wie im JUCE-Beispiel (ReaperEmbeddedViewPluginDemo); das Objekt gehoert Reaper und lebt so lange wie Reaper
+}

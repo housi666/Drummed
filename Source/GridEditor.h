@@ -1,4 +1,4 @@
-// Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.5.1 · Build 35 · 2026-12-05 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -189,7 +189,8 @@ namespace Drummed
         // Mausrad: scrollen, mit Strg zoomen (Ankerpunkt = Mausposition, relX 0..1)
         void wheel (const juce::MouseEvent& e, const juce::MouseWheelDetails& w, float relX)
         {
-            const float d = std::abs (w.deltaX) > std::abs (w.deltaY) ? -w.deltaX : w.deltaY;
+            // Seitliches Mausrad (deltaX) ohne Vorzeichenwechsel: nach rechts kippen = nach rechts scrollen (fix Build 35, Housi)
+            const float d = std::abs (w.deltaX) > std::abs (w.deltaY) ? w.deltaX : w.deltaY;
             if (d == 0.0f)
                 return;
 
@@ -218,7 +219,7 @@ namespace Drummed
             setMouseCursor (st.tool == GridState::Tool::edit ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor);
             setTooltip (st.tool == GridState::Tool::edit
                 ? juce::String::fromUTF8 ("Bearbeiten: Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. "
-                                          "Mausrad scrollt, Strg + Mausrad zoomt.")
+                                          "Auf der Kopfzeile einer Gruppe gilt die oberste Lane. Mausrad scrollt, Strg + Mausrad zoomt.")
                 : juce::String::fromUTF8 ("W\xc3\xa4hlen: Klick w\xc3\xa4hlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere. "
                                           "Strg+X/C/V, Entf l\xc3\xb6scht, Pfeile bewegen den Cursor, Enter setzt."));
         }
@@ -346,7 +347,7 @@ namespace Drummed
             if (st.layout == nullptr)
                 return;
 
-            const int lane = st.layout->laneAt (d.y);
+            const int lane = st.layout->editLaneAt (d.y);   // Gruppenkopf = oberste Lane der Gruppe
             const double cell = st.cellAt (ppqAt (d.x));
             if (lane >= 0)
             {
@@ -446,7 +447,7 @@ namespace Drummed
 
         void apply (juce::Point<float> d)
         {
-            const int lane = st.layout->laneAt (d.y);
+            const int lane = st.layout->editLaneAt (d.y);
             if (lane < 0)
                 return;
             const double cell = st.cellAt (ppqAt (d.x));

@@ -1,4 +1,4 @@
-Drummed v0.0.4.4 · Build 33 · 2026-11-29 · CLAUDE.md
+Drummed v0.0.5.0 · Build 34 · 2026-11-29 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -23,6 +23,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   DrumModel.h (Lanes mit festen ids, Noten, Raster, Pattern), GridEditor.h (Grid, Velocity-Lane),
   ButtonPopup.h (Knopf-Tafel für Menü und Auswahlen; Auswahlen immer so, keine Windows-Menüs), DisplayStyle.h (Glas, Glanz, Farben),
   CarbonLookAndFeel.h (Schriften aus ..\Fonts), Settings.h (%APPDATA%\Drummed), Umlaut.h (Umlaute als UTF-8-Escape mit de()),
+  ReaperHost.h/.cpp (Reaper-Transport Play/Pause über IReaperHostApplication, nur VST3 in Reaper),
   UpdateChecker.h + UpdateWindow.h (Update), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.

@@ -1,4 +1,4 @@
-// Drummed v0.0.4.4 · Build 33 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -204,12 +204,27 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     {
         return processor.transport.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
     };
-    lamps.add (new StatusLamp (StatusLamp::play, juce::Colour (0xff3dff7a),
+    // Host an/aus: aus = Drummed spielt beim Abspielen keine Noten aus (Vorhoeren geht weiter)
+    auto* hostLamp = lamps.add (new StatusLamp (StatusLamp::host, juce::Colour (0xffd2d8e4),
+                               [this] { return processor.hostOn.load(); },
+                               de ("Host an/aus: an (leuchtet) = Drummed spielt mit Reaper mit. "
+                                   "Aus = Drummed gibt beim Abspielen keine Noten aus. Im Projekt gespeichert.")));
+    hostLamp->onClick = [this, hostLamp] { processor.hostOn.store (! processor.hostOn.load()); hostLamp->repaint(); };
+
+    const bool inReaper = processor.reaperHost.available();
+    auto* playLamp = lamps.add (new StatusLamp (StatusLamp::play, juce::Colour (0xff3dff7a),
                                [this, hostTime] { return hostTime() && processor.transport.playing.load(); },
-                               de ("Play: leuchtet gr\xc3\xbcn, solange Reaper abspielt")));
-    lamps.add (new StatusLamp (StatusLamp::pause, accent,
+                               inReaper ? de ("Play: Klick startet Reaper (wie der Play-Knopf in Reaper). Leuchtet gr\xc3\xbcn, solange Reaper abspielt")
+                                        : de ("Play: leuchtet gr\xc3\xbcn, solange der Host abspielt (Klick steuert nur Reaper)")));
+    playLamp->onClick = [this] { processor.reaperHost.play(); };
+    playLamp->clickable = [this] { return processor.reaperHost.available(); };
+    auto* pauseLamp = lamps.add (new StatusLamp (StatusLamp::pause, accent,
                                [this, hostTime] { return hostTime() && ! processor.transport.playing.load(); },
-                               de ("Pause: leuchtet, wenn Reaper steht (Pause und Stop meldet Reaper gleich)")));
+                               inReaper ? de ("Pause: Klick h\xc3\xa4lt Reaper an, nochmals Klick spielt weiter (wie der Pause-Knopf in Reaper). "
+                                              "Leuchtet, wenn Reaper steht")
+                                        : de ("Pause: leuchtet, wenn der Host steht (Klick steuert nur Reaper)")));
+    pauseLamp->onClick = [this] { processor.reaperHost.pause(); };
+    pauseLamp->clickable = [this] { return processor.reaperHost.available(); };
     lamps.add (new StatusLamp (StatusLamp::rec, juce::Colour (0xffff4a4a),
                                [this, hostTime] { return hostTime() && processor.transport.recording.load()
                                                          && (juce::Time::getMillisecondCounter() % 1000) < 600; },
@@ -785,8 +800,12 @@ juce::String DrummedEditor::getTooltip()
     }
     if (A.showTitle && A.title.contains (d))
         return "Drummed " + juce::String (DRUMMED_VERSION) + " " + middot() + " Build " + DRUMMED_BUILD + " " + middot() + " Made by Housi";
-    if (A.transport.contains (d))
-        return de ("Transport: Position (Takt . Schlag . Sechzehntel), Tempo, Taktart und Zustand des Hosts");
+    if (A.tPos.contains (d))
+        return de ("Position im Song: Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1). Folgt Reaper.");
+    if (A.tBpm.contains (d))
+        return de ("Tempo von Reaper in BPM (Schl\xc3\xa4ge pro Minute)");
+    if (A.tSig.contains (d))
+        return de ("Taktart von Reaper (z. B. 4/4)");
     if (A.song.contains (d))
         return de ("Song-Track: Song-Teile anordnen (folgt in Alpha)");
     if (A.styleBox.contains (d))
@@ -897,6 +916,15 @@ void DrummedEditor::resized()
     A.viewX = W - 518.0f;
     const float tx = A.showTitle ? 210.0f : 24.0f;
     A.transport = { tx, 16.0f, juce::jmax (150.0f, A.viewX - 16.0f - tx), 40.0f };
+    {
+        // Drei Displays (Wunsch Housi 29.11.2026): Position flexibel, Tempo und Taktart je ein eigenes Display
+        auto t = A.transport;
+        A.tSig = t.removeFromRight (juce::jmin (64.0f, t.getWidth() * 0.22f));
+        t.removeFromRight (8.0f);
+        A.tBpm = t.removeFromRight (juce::jmin (96.0f, t.getWidth() * 0.4f));
+        t.removeFromRight (8.0f);
+        A.tPos = t;
+    }
 
     const float vx = A.viewX;
     place (*bLanes,   { vx,          26.0f, 64.0f, 30.0f });
@@ -943,9 +971,9 @@ void DrummedEditor::resized()
     A.brushAnchor = { rx, 202.0f, rw, 30.0f };
     place (*bBrush, A.brushAnchor);
 
-    // Ausgabe; Status als vier runde Symbole rechts davon
+    // Ausgabe; Status als fuenf runde Symbole rechts davon (Host, Play, Pause, Rec, MIDI Out)
     const float oy = 584.0f;
-    if (gw >= 600.0f)
+    if (gw >= 416.0f + 5.0f * 40.0f + 4.0f * 12.0f)
     {
         place (*bZiehen,    { gx, oy, 200.0f, 40.0f });
         place (*bSchreiben, { gx + 208.0f, oy, 200.0f, 40.0f });
@@ -962,7 +990,7 @@ void DrummedEditor::resized()
     {
         lamps[i]->setVisible (! A.status.isEmpty());
         const float size = 40.0f, gap = 12.0f;
-        const float startX = A.status.getRight() - 4.0f * size - 3.0f * gap;
+        const float startX = A.status.getRight() - (float) lamps.size() * size - (float) (lamps.size() - 1) * gap;
         lamps[i]->setBounds (scaledInt ({ startX + (float) i * (size + gap), oy, size, size }));
     }
     // Phasen-Abzeichen als Knopf (Klick = Changelog)
@@ -1082,18 +1110,12 @@ void DrummedEditor::drawTitle (juce::Graphics& g)
     g.setOpacity (1.0f);
 }
 
-// Transport: folgt Reaper (Position, Tempo, Taktart, Zustand)
+// Transport: drei Displays (Position, Tempo, Taktart), folgen dem Host. Zustand zeigen die runden Symbole unten.
 void DrummedEditor::drawTransport (juce::Graphics& g)
 {
-    const auto r = A.transport;
     auto& t = processor.transport;
-    drawGlass (g, r, 8.0f, colTransport);
-
     const bool known = t.known.load();
-    const bool playing = t.playing.load(), recording = t.recording.load();
     const bool standalone = processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
-    label (g, { r.getX() + 10.0f, r.getY() + 3.0f, r.getWidth() - 20.0f, 13.0f },
-           "Transport " + middot() + (standalone ? " Standalone (ohne Host)" : " folgt dem Host"));
 
     juce::String posText ("-"), bpmText ("-"), sigText ("-");
     if (known)
@@ -1111,27 +1133,24 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
         sigText = juce::String (num) + "/" + juce::String (den);
     }
 
-    auto row = juce::Rectangle<float> (r.getX() + 10.0f, r.getY() + 16.0f, r.getWidth() - 20.0f, 22.0f);
-    g.setColour (textCol);
-    g.setFont (displayFont (17.0f));
-    g.drawText (posText, row.removeFromLeft (110.0f), juce::Justification::centredLeft, false);
-
-    g.setFont (displayFont (15.0f));
-    g.drawText (bpmText, row.removeFromLeft (62.0f), juce::Justification::centredRight, false);
-    g.setColour (dimCol);
-    g.setFont (interFont (10.0f));
-    g.drawText ("BPM", row.removeFromLeft (34.0f).withTrimmedLeft (5.0f), juce::Justification::centredLeft, false);
-    if (row.getWidth() > 50.0f)
-        g.drawText (sigText, row.removeFromLeft (40.0f), juce::Justification::centredLeft, false);
-
-    if (row.getWidth() > 40.0f)
+    // Ein Display: kleine Beschriftung oben links, Wert gross darunter
+    auto display = [&] (juce::Rectangle<float> r, const juce::String& caption, const juce::String& value, float size)
     {
-        g.setFont (displayFont (12.0f));
-        g.setColour (recording ? juce::Colour (0xffff4a4a) : playing ? textCol : dimCol);
-        g.drawText (recording ? "REC" : playing ? "PLAY" : "STOP", row, juce::Justification::centredRight, false);
-    }
+        if (r.getWidth() < 20.0f)
+            return;
+        drawGlass (g, r, 8.0f, colTransport);
+        label (g, { r.getX() + 9.0f, r.getY() + 3.0f, r.getWidth() - 14.0f, 13.0f }, caption);
+        g.setColour (textCol);
+        g.setFont (displayFont (size));
+        g.drawFittedText (value, juce::Rectangle<int> ((int) r.getX() + 9, (int) r.getY() + 15, (int) r.getWidth() - 16, 23),
+                          juce::Justification::centredLeft, 1, 0.7f);
+        drawGloss (g, r, 8.0f, currentSweep());
+    };
 
-    drawGloss (g, r, 8.0f, currentSweep());
+    display (A.tPos, standalone ? juce::String ("Position ") + middot() + " Standalone (ohne Host)"
+                                : juce::String ("Position (Takt . Schlag . 1/16)"), posText, 17.0f);
+    display (A.tBpm, "BPM", bpmText, 17.0f);
+    display (A.tSig, "Takt", sigText, 17.0f);
 }
 
 void DrummedEditor::drawSongTrack (juce::Graphics& g)
@@ -1259,12 +1278,7 @@ void DrummedEditor::drawOutput (juce::Graphics& g)
 {
     drawSection (g, { 22.0f, 593.0f, lanesW - 10.0f, 13.0f }, "Ausgabe", colAusgabe);
 
-    // Status: vier runde Symbole (StatusLamp, eigene Komponenten mit Info), hier nur die Beschriftung links davon
-    if (! A.status.isEmpty())
-    {
-        const float startX = A.status.getRight() - 4.0f * 40.0f - 3.0f * 12.0f;
-        label (g, { juce::jmax (A.status.getX(), startX - 64.0f), A.status.getY(), 56.0f, A.status.getHeight() }, "Status");
-    }
+    // Status: runde Symbole (StatusLamp, eigene Komponenten mit Info), ohne Beschriftung (Wunsch Housi 29.11.2026)
     // Phasen-Abzeichen ist jetzt ein Knopf (bPhase, Klick = Changelog)
 
     // Grenze Lanes/Grid: kleiner Griff in der Mitte (ziehen verschiebt die Grenze)

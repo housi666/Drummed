@@ -1,4 +1,4 @@
-// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -69,8 +69,14 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         flushNoteOffs (midi, 0);
     wasPlaying = playing;
 
+    // Host aus (Knopf R): keine Noten ausgeben, klingende beenden
+    const bool on = hostOn.load();
+    if (wasOn && ! on)
+        flushNoteOffs (midi, 0);
+    wasOn = on;
+
     // Noten des Grid-Editors im Takt ausgeben
-    if (playing && hasPpq && bpm > 0.0 && numSamples > 0)
+    if (on && playing && hasPpq && bpm > 0.0 && numSamples > 0)
     {
         const double ppqPerSample = bpm / 60.0 / sampleRate;
         const double ppqEnd = ppq + (double) numSamples * ppqPerSample;
@@ -146,6 +152,7 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("groupOrder", layout.orderToString());
     xml.setAttribute ("collapsed", layout.collapsedToString());
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
+    xml.setAttribute ("hostOn", hostOn.load());
     auto* lanesXml = xml.createNewChildElement ("Lanes");
     for (int i = 0; i < Drummed::numLanes(); ++i)
     {
@@ -216,6 +223,7 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
 
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
+    hostOn.store (xml->getBoolAttribute ("hostOn", true));
     layoutVersion.fetch_add (1);
 }
 
