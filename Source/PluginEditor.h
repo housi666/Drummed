@@ -1,4 +1,4 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -171,6 +171,9 @@ private:
     void showMenu();
     void showRasterChoice();
     void showNoteChoice (int lane);
+    void showTargetChoice();                                    // Ziel-Mapping: EZD3 oder MT Power
+    void updateTargetButton();
+    juce::Rectangle<float> zielAnchor;
     void showPopup (const juce::String& title, std::vector<Drummed::ButtonPopup::Item> items, int columns,
                     float buttonW, float buttonH, juce::Rectangle<float> anchor);
     std::unique_ptr<Drummed::ButtonPopup> popup;               // Knopf-Tafel (Menue, Raster, Hauptnote), liegt ueber dem Fenster

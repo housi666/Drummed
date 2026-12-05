@@ -1,13 +1,19 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
 DrummedProcessor::DrummedProcessor()
     : AudioProcessor (BusesProperties())
 {
-    for (int i = 0; i < Drummed::numLanes(); ++i)
-        laneNotes[(size_t) i].store (Drummed::laneDefs()[(size_t) i].note);
+    resetLaneNotes();
     previewQueue.reserve (64);
+}
+
+void DrummedProcessor::resetLaneNotes()
+{
+    for (int t = 0; t < Drummed::numTargets; ++t)
+        for (int i = 0; i < Drummed::numLanes(); ++i)
+            setNoteForLane (i, Drummed::defaultNote (i, t), t);
 }
 
 void DrummedProcessor::previewNote (int note, int velocity)
@@ -92,6 +98,8 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
             if (n.lane < 0 || n.lane >= Drummed::numLanes())
                 return;
             const int note = noteForLane (n.lane);
+            if (note < 0)
+                return;                                                  // Schlag gibt es im Ziel-Plugin nicht
             const int offset = juce::jlimit (0, numSamples - 1, (int) ((n.ppq - ppq) / ppqPerSample));
             midi.addEvent (juce::MidiMessage::noteOn (Drummed::outputChannel, note, (juce::uint8) juce::jlimit (1, 127, n.velocity)), offset);
             transport.notesOut.fetch_add (1);
@@ -153,12 +161,14 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("collapsed", layout.collapsedToString());
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
     xml.setAttribute ("hostOn", hostOn.load());
+    xml.setAttribute ("target", target.load() == Drummed::targetMtPower ? "mtpower" : "ezd3");
     auto* lanesXml = xml.createNewChildElement ("Lanes");
     for (int i = 0; i < Drummed::numLanes(); ++i)
     {
         auto* e = lanesXml->createNewChildElement ("L");
         e->setAttribute ("id", Drummed::laneDefs()[(size_t) i].id);
-        e->setAttribute ("note", noteForLane (i));
+        e->setAttribute ("note", noteForLane (i, Drummed::targetEzd3));        // -1 = keine Ausgabe
+        e->setAttribute ("noteMt", noteForLane (i, Drummed::targetMtPower));
         if (laneNames[(size_t) i].isNotEmpty())
             e->setAttribute ("name", laneNames[(size_t) i]);
     }
@@ -199,8 +209,7 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
     pattern.set (std::move (notes));
 
     // Hauptnoten je Lane (aeltere Projekte ohne Eintrag: Standardnote)
-    for (int i = 0; i < Drummed::numLanes(); ++i)
-        laneNotes[(size_t) i].store (Drummed::laneDefs()[(size_t) i].note);
+    resetLaneNotes();
     for (auto& n : laneNames)  n = {};
     for (auto& n : groupNames) n = {};
     if (auto* lanesXml = xml->getChildByName ("Lanes"))
@@ -209,7 +218,8 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
             const int lane = Drummed::laneIndexForId (e->getStringAttribute ("id"));
             if (lane >= 0)
             {
-                setNoteForLane (lane, e->getIntAttribute ("note", Drummed::laneDefs()[(size_t) lane].note));
+                setNoteForLane (lane, e->getIntAttribute ("note", Drummed::defaultNote (lane, Drummed::targetEzd3)), Drummed::targetEzd3);
+                setNoteForLane (lane, e->getIntAttribute ("noteMt", Drummed::defaultNote (lane, Drummed::targetMtPower)), Drummed::targetMtPower);
                 laneNames[(size_t) lane] = e->getStringAttribute ("name").trim();
             }
         }
@@ -224,6 +234,7 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
     hostOn.store (xml->getBoolAttribute ("hostOn", true));
+    target.store (xml->getStringAttribute ("target") == "mtpower" ? Drummed::targetMtPower : Drummed::targetEzd3);
     layoutVersion.fetch_add (1);
 }
 

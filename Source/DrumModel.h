@@ -1,4 +1,4 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -19,7 +19,13 @@ namespace Drummed
     // Gruppen und Lanes. Standard-Ausgabenoten = Hauptnoten aus der RoadMap (MAPPING), gueltig fuer EZD3 und MT Power.
     // Die id ist der Schluessel im gespeicherten Projekt und darf nie geaendert werden (Anzeigename darf sich aendern).
     struct GroupDef { const char* name; juce::uint32 colour; };   // name als UTF-8
-    struct LaneDef  { const char* id; const char* name; int note; int group; };
+    // note = Standardnote EZD3, mtNote = Standardnote MT Power Drum Kit 2 (-1 = gibt es dort nicht, keine Ausgabe)
+    struct LaneDef  { const char* id; const char* name; int note; int group; int mtNote; };
+
+    // Ziel-Mapping je Drummed-Instanz (im Projekt gespeichert): fuer welches Drum-Plugin die Noten ausgegeben werden
+    enum Target { targetEzd3 = 0, targetMtPower = 1, numTargets = 2 };
+    inline const char* targetShort (int t) { return t == targetMtPower ? "MT Power" : "EZD3"; }
+    inline const char* targetName (int t)  { return t == targetMtPower ? "MT Power Drum Kit 2" : "EZdrummer 3"; }
 
     inline const std::vector<GroupDef>& groupDefs()
     {
@@ -36,22 +42,23 @@ namespace Drummed
     inline const std::vector<LaneDef>& laneDefs()
     {
         static const std::vector<LaneDef> l {
-            { "kick",        "Kick",       36, 0 },
-            { "snare",       "Center",     38, 1 },
-            { "rimshot",     "Rimshot",    40, 1 },
-            { "sidestick",   "Sidestick",  37, 1 },
-            { "snare_edge",  "Edge",       33, 1 },   // nur EZD3 (MT Power hat kein Edge)
-            { "snare_rim",   "Rim Only",   71, 1 },   // nur EZD3 (MT Power hat kein Rim Only)
-            { "hh_closed",   "Closed Tip", 42, 2 },
-            { "hh_open",     "Open",       46, 2 },
-            { "hh_pedal",    "Pedal",      44, 2 },
-            { "tom1",        "Tom 1",      48, 3 },
-            { "tom3",        "Tom 3",      45, 3 },
-            { "floor",       "Floor",      41, 3 },
-            { "crash2",      "Crash 3",    57, 4 },   // id bleibt "crash2"; Note 57 ist laut EZD3-Mapping Crash 3 (MT Power: Crash R)
-            { "china",       "China",      52, 4 },
-            { "ride",        "Ride",       51, 4 },
-            { "bell",        "Bell",       53, 4 },
+            // MT-Power-Noten aus Mapping_MTPower.csv; nur dort abweichend, wo die EZD3-Note in MT Power etwas anderes spielt
+            { "kick",        "Kick",       36, 0, 36 },
+            { "snare",       "Center",     38, 1, 38 },
+            { "rimshot",     "Rimshot",    40, 1, 40 },   // MT Power: 40 = Snare Alt 2 (wie bisher, F24)
+            { "sidestick",   "Sidestick",  37, 1, 37 },
+            { "snare_edge",  "Edge",       33, 1, -1 },   // nur EZD3 (MT Power: 33 = Kick Alt 1)
+            { "snare_rim",   "Rim Only",   71, 1, -1 },   // nur EZD3 (MT Power hat kein Rim Only)
+            { "hh_closed",   "Closed Tip", 42, 2, 42 },
+            { "hh_open",     "Open",       46, 2, 46 },
+            { "hh_pedal",    "Pedal",      44, 2, 65 },   // MT Power: 44 = Hi-Hat half open, Pedal chick = 65
+            { "tom1",        "Tom 1",      48, 3, 48 },   // MT Power: Tom Hi
+            { "tom3",        "Tom 3",      45, 3, 45 },   // MT Power: Tom Mid
+            { "floor",       "Floor",      41, 3, 41 },   // MT Power: Tom Low
+            { "crash2",      "Crash 3",    57, 4, 57 },   // id bleibt "crash2"; Note 57 ist laut EZD3-Mapping Crash 3 (MT Power: Crash R)
+            { "china",       "China",      52, 4, 52 },
+            { "ride",        "Ride",       51, 4, 51 },
+            { "bell",        "Bell",       53, 4, 53 },
         };
         return l;
     }
@@ -69,52 +76,74 @@ namespace Drummed
         return -1;
     }
 
-    // ---------- EZD3-Mapping (Mapping_EZD3.csv, eingebettet) ----------
+    // ---------- Mappings (Mapping_EZD3.csv und Mapping_MTPower.csv, eingebettet) ----------
+    // EZD3: Note;Name;Instrument;Artikulation. MT Power: Note;Name;Instrument;Rolle (Main, Alt 1, Alt 2) -> articulation = Rolle
     struct MappingEntry { int note; juce::String name, instrument, articulation; };
+
+    inline std::vector<MappingEntry> parseMapping (const char* data, int size)
+    {
+        std::vector<MappingEntry> out;
+        for (auto line : juce::StringArray::fromLines (juce::String::fromUTF8 (data, size)))
+        {
+            line = line.trim();
+            if (line.isEmpty() || line.startsWith ("#") || line.startsWith ("Note"))
+                continue;
+            juce::StringArray f;
+            f.addTokens (line, ";", "");
+            if (f.size() >= 4 && f[0].containsOnly ("0123456789"))
+                out.push_back ({ f[0].getIntValue(), f[1].trim(), f[2].trim(), f[3].trim() });
+        }
+        return out;
+    }
 
     inline const std::vector<MappingEntry>& ezd3Mapping()
     {
-        static const std::vector<MappingEntry> m = []
-        {
-            std::vector<MappingEntry> out;
-            for (auto line : juce::StringArray::fromLines (juce::String::fromUTF8 (BinaryData::Mapping_EZD3_csv, BinaryData::Mapping_EZD3_csvSize)))
-            {
-                line = line.trim();
-                if (line.isEmpty() || line.startsWith ("#") || line.startsWith ("Note"))
-                    continue;
-                juce::StringArray f;
-                f.addTokens (line, ";", "");
-                if (f.size() >= 4 && f[0].containsOnly ("0123456789"))
-                    out.push_back ({ f[0].getIntValue(), f[1].trim(), f[2].trim(), f[3].trim() });
-            }
-            return out;
-        }();
+        static const auto m = parseMapping (BinaryData::Mapping_EZD3_csv, BinaryData::Mapping_EZD3_csvSize);
         return m;
     }
 
-    // Alle Noten, die im EZD3-Mapping dasselbe Instrument und dieselbe Artikulation haben wie die Standardnote der Lane
-    // (z. B. Kick: 34, 35, 36; Ride Bell: 15 Noten). Daraus waehlt man die Hauptnote der Lane.
-    inline std::vector<MappingEntry> noteChoices (int lane)
+    inline const std::vector<MappingEntry>& mtPowerMapping()
     {
-        const int def = laneDefs()[(size_t) lane].note;
-        std::vector<MappingEntry> out;
+        static const auto m = parseMapping (BinaryData::Mapping_MTPower_csv, BinaryData::Mapping_MTPower_csvSize);
+        return m;
+    }
+
+    inline const std::vector<MappingEntry>& mappingFor (int target) { return target == targetMtPower ? mtPowerMapping() : ezd3Mapping(); }
+
+    inline int defaultNote (int lane, int target)
+    {
+        const auto& d = laneDefs()[(size_t) lane];
+        return target == targetMtPower ? d.mtNote : d.note;
+    }
+
+    // Waehlbare Hauptnoten einer Lane im Mapping des Ziels:
+    // EZD3: gleiches Instrument und gleiche Artikulation wie die Standardnote (z. B. Kick: 34, 35, 36; Ride Bell: 15 Noten).
+    // MT Power: gleiches Instrument (Main, Alt 1, Alt 2; z. B. Kick: 33, 35, 36). Leer, wenn es den Schlag im Ziel nicht gibt.
+    inline std::vector<MappingEntry> noteChoices (int lane, int target)
+    {
+        const int def = defaultNote (lane, target);
+        if (def < 0)
+            return {};
+        const auto& map = mappingFor (target);
         const MappingEntry* base = nullptr;
-        for (const auto& e : ezd3Mapping())
+        for (const auto& e : map)
             if (e.note == def)
                 base = &e;
         if (base == nullptr)
             return { { def, {}, {}, {} } };
-        for (const auto& e : ezd3Mapping())
-            if (e.instrument == base->instrument && e.articulation == base->articulation)
+        std::vector<MappingEntry> out;
+        for (const auto& e : map)
+            if (e.instrument == base->instrument && (target == targetMtPower || e.articulation == base->articulation))
                 out.push_back (e);
         return out;
     }
 
-    inline juce::String noteName (int note)
+    // Name einer Note im Mapping des Ziels (EZD3: Notenname wie C1, MT Power: Instrument und Rolle)
+    inline juce::String noteName (int note, int target = targetEzd3)
     {
-        for (const auto& e : ezd3Mapping())
+        for (const auto& e : mappingFor (target))
             if (e.note == note)
-                return e.name;
+                return target == targetMtPower ? e.instrument + " " + e.articulation : e.name;
         return {};
     }
 

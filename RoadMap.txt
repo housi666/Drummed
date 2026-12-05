@@ -1,4 +1,4 @@
-Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 
 RoadMap
 =======
@@ -32,7 +32,7 @@ Pre-Alpha
 [x] Grid-Editor, erster Schritt (v0.0.3.0 · Build 24): 14 Lanes, Raster, Velocity-Lane, MIDI-Ausgabe im Takt, Speichern im Projekt,
     Rückgängig. Test in Reaper durch Housi offen
 [ ] Lanes pro Artikulation vollständig (alle Artikulationen aus dem Mapping), Ein-/Ausblenden und Profile folgen in Alpha
-[ ] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper
+[x] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper (Ziel-Mapping wählbar je Spur, v0.0.6.0 · Build 37, 05.12.2026)
 [ ] „Ins Projekt schreiben“, MIDI-Export und Drag & Drop in Reaper
 
 Alpha
@@ -157,6 +157,7 @@ F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz
 F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
 F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf und Strg+X/C/V im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten. Prüfen, ob das reicht  (C)
 F19 Schriftzug und Icon nutzen seit Build 33 die Schrift „Hypik“ (laut neuer SVG, vorher „Over There“). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
+F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
 F23 „Schriftzug und Icon.svg“ (alter Schriftzug, DD) wird seit Build 33 nicht mehr verwendet: ersetzt durch „Drummed Schriftzug und Icon.svg“ (Kopie aus Claude Plugins\Logos). Housi löscht die alte Datei, falls nicht mehr gebraucht  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 

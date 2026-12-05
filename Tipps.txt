@@ -1,4 +1,4 @@
-Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -21,14 +21,17 @@ Rechts öffnet der Knopf unter „Humanizer“ (zeigt den Velocity Style, z. B. 
 ## Grenze zwischen Instrumenten und Grid
 Die Grenze zwischen der Liste links und dem Grid lässt sich mit der Maus verschieben (Griff mit drei Punkten in der Mitte). Die Breite gilt für alle Projekte.
 
+## Ziel-Mapping: EZdrummer 3 oder MT Power
+Der Knopf unter „Ziel-Mapping“ oben rechts wählt, für welches Drum-Plugin diese Drummed-Spur die Noten ausgibt: EZdrummer 3 oder MT Power Drum Kit 2. Die Noten im Grid bleiben gleich, nur die ausgegebenen Notennummern folgen dem Mapping. Beispiel: Hi-Hat Pedal ist in EZD3 die 44, in MT Power die 65. Edge und Rim Only gibt es in MT Power nicht, dort steht „-“ und es wird nichts ausgegeben. Die Wahl gilt für diese Spur und wird im Projekt gespeichert.
+
 ## Hauptnote wählen
-Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen in EZdrummer 3 auf mehreren Noten (z. B. Kick auf 34, 35, 36, Ride Bell auf 15 Noten). Klick auf das Feld öffnet die Auswahl aus dem EZD3-Mapping. Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird im Projekt gespeichert.
+Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen auf mehreren Noten (z. B. Kick in EZD3 auf 34, 35, 36, in MT Power auf 33, 35, 36). Klick auf das Feld öffnet die Auswahl aus dem Mapping des gewählten Ziels, dazu „Aus“ (keine Ausgabe für diese Lane). Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird je Ziel im Projekt gespeichert.
 
 ## Infos
 Fährst du mit der Maus über einen Knopf, ein Display oder eine Fläche, erscheint nach kurzer Zeit eine Info dazu.
 
 ## Snare-Schläge und andere Artikulationen
-Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Center, Rimshot, Sidestick, Edge und Rim Only. Klick einfach in die Zeile des Schlags, den du willst. Edge und Rim Only spielt nur EZdrummer 3. Achtung: Note 33 (Edge) ist in MT Power Drum Kit 2 eine Kick (Alt 1). Bekommt eine MT-Power-Spur die Noten auch, dort die Kick Alt 1 stummschalten.
+Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Center, Rimshot, Sidestick, Edge und Rim Only. Klick einfach in die Zeile des Schlags, den du willst. Edge und Rim Only spielt nur EZdrummer 3. Achtung: Note 33 (Edge) ist in MT Power Drum Kit 2 eine Kick (Alt 1). Bekommt eine MT-Power-Spur dieselben Noten wie EZD3, dort die Kick Alt 1 stummschalten. Hat die Drummed-Spur das Ziel-Mapping MT Power, gibt sie Edge gar nicht aus.
 
 ## Raster
 Der Raster-Knopf (z. B. 1/16) links neben dem + oben rechts öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
@@ -43,7 +46,7 @@ Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du
 „Zurück“ und „Wieder“ unter der Velocity-Beschriftung machen den letzten Schritt rückgängig oder wiederholen ihn: Noten, Velocity, Verschieben von Lanes und Gruppen, Umbenennen und Hauptnote. Auf- und Zuklappen zählt nicht als Schritt. Mit Tastatur: Strg+Z und Strg+Y. In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten, sonst macht Strg+Z den letzten Schritt in Reaper rückgängig.
 
 ## Ausgabe an das Drum-Plugin
-Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI aus, auf Kanal 10 mit den Hauptnoten aus dem EZD3-Layout (die Zahl rechts neben jeder Lane). EZdrummer 3 und MT Power Drum Kit 2 dahinter spielen sie. Eingehendes MIDI wird weiterhin unverändert durchgereicht.
+Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI aus, auf Kanal 10 mit den Hauptnoten des gewählten Ziel-Mappings (die Zahl rechts neben jeder Lane). EZdrummer 3 und MT Power Drum Kit 2 dahinter spielen sie. Eingehendes MIDI wird weiterhin unverändert durchgereicht.
 
 ## Ins Reaper-Projekt aufnehmen
 Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das runde Rec-Symbol unten blinkt dabei rot.
@@ -55,7 +58,7 @@ Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leu
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
 ## Noch Platzhalter (Pre-Alpha)
-Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Profil, Ziel-Mapping, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
+Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Profil, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
 
 ## Gross und klein
 Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.
