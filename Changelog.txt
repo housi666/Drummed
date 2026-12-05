@@ -1,9 +1,18 @@
-Drummed v0.0.10.1 · Build 42 · 2026-12-05
+Drummed v0.0.10.2 · Build 43 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.2 · Build 43 · 05.12.2026 15:45
+- Besser (Housi 05.12.2026: „nicht richtig sortiert“, z. B. Closed Edge weit weg von Closed Tip): logische Standard-Reihenfolge
+  der Lanes (defaultLaneOrder in DrumModel.h): Hi-Hat geschlossen (Tip, Edge, Tight), offen (Edge 0 bis 5, Tip 0 bis 5), Pedal,
+  Trigger; jeder Tom mit Rimshot und Rim Only darunter; Crash 1 bis 4 je mit Bow und Muted, Splash, China, Ride (Bow, Bell, Edge, Muted)
+- Projekte und Vorlagen, deren Lane-Reihenfolge nie von Hand geändert wurde (noch in der alten Index-Reihenfolge), bekommen die
+  neue Reihenfolge; von Hand verschobene bleiben, neue Lanes kommen in Standard-Reihenfolge dahinter
+- Folge: Klick auf den Gruppenkopf Becken setzt jetzt Crash 1 (oberste Lane), vorher Crash 3. Lane ziehen ändert das
+- Fenster Mappings in derselben Reihenfolge; Pattern-Fenster übernimmt Lane- und Gruppenreihenfolge des Projekts
 
 v0.0.10.1 · Build 42 · 05.12.2026 15:30
 - Fix (Housi, Screenshot 05.12.2026: „es fehlen links die Instrumente“): Build 41 hatte nur die 16 bisherigen Lanes eingeschaltet,

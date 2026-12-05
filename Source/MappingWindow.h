@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -92,7 +92,7 @@ namespace Drummed
             rowsView.setViewedComponent (&rowsContent, false);          // 66 Lanes (seit Build 41): mit Bildlauf
             rowsView.setScrollBarsShown (true, false);
 
-            for (int l = 0; l < numLanes(); ++l)
+            for (int l : defaultLaneOrder())                             // logisch sortiert wie im Hauptfenster (Build 43)
             {
                 auto* row = rows.add (new Row());
                 row->lane = l;
