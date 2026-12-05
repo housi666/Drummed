@@ -1,9 +1,42 @@
-Drummed v0.0.6.0 · Build 37 · 2026-12-05
+Drummed v0.0.8.0 · Build 39 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.8.0 · Build 39 · 05.12.2026 13:58
+- Neu: MappingRegistry (DrumModel.h) statt fester Liste: mitgelieferte (EZD3, MT Power, DrumMaps.json) und eigene Mappings,
+  Arten geprüft / ungeprüft / eigen. Indizes bleiben in der Sitzung fest (Löschen blendet aus), höchstens 64 Ziele
+- Eigene Mappings als JSON-Datei .drummedmap (format "Drummed-Mapping", version 1: key, name, source, lanes, notes) in
+  %APPDATA%\Drummed\Mappings; jede Änderung sofort gespeichert. Schlüssel "eigen-" + 12 Zeichen Uuid
+- Hauptnoten eigener Mappings liegen im Mapping (global, atomar für den Audio-Thread), nicht im Projekt; die Hauptnoten-Wahl
+  im Hauptfenster ändert das eigene Mapping. Zurücksetzen beim Laden eines Projekts lässt eigene Mappings in Ruhe
+- Projekt: bei eigenem Ziel zusätzlich Kind-Element UserMap mit dem Mapping als JSON. Fehlt der Schlüssel beim Laden, wird die
+  Kopie übernommen und global gespeichert; gibt es ihn schon, gilt das globale Mapping (Entscheid Housi: global + Kopie)
+- Neu: MappingWindow.h, Fenster Mappings: Liste (Eigene, geprüft, ungeprüft), Name, 16 Lanes mit Notenfeld (Mausrad, Ziehen,
+  -/+, Umschalt = Oktave), Aus, Spielen; Neu, Kopieren, Löschen (Nachfrage), Importieren, Exportieren, Für diese Spur verwenden
+- Ziel-Tafel: Abschnitt Eigene zuoberst, Knopf „Mappings verwalten …“; Menü: Eintrag Mappings
+- Notenbezeichnung: DrumMaps-Einträge ohne Instrument (Bezeichnung vollständig), EZD3 und MT Power mit Instrument („Kick Hit“)
+- MappingEntry hat neu group (Kick, Snare, Hi-Hat, Toms, Becken, Percussion), aus dem Instrument abgeleitet
+- Getestet in der Standalone-App: Ziel-Tafel, Fenster Mappings, Kopieren, Note per Mausrad, Speichern in %APPDATA%,
+  Neustart lädt das Mapping, Für diese Spur verwenden (Hauptfenster übernimmt die Note). Nicht getestet: Import/Export
+  (Windows-Dateidialog), Löschen, Projekt-Kopie in Reaper
+- Test-Mapping „EZdrummer 3 Kopie“ liegt in %APPDATA%\Drummed\Mappings (Kick auf 36 zurückgesetzt), Housi löscht es bei Bedarf
+- v0.0.7.0 wurde nicht veröffentlicht, das nächste Release enthält beide Versionen
+
+v0.0.7.0 · Build 38 · 05.12.2026 13:30
+- Neu: DrumMaps.json (von Housi, 23 Mappings) eingebettet. Ziele jetzt aus einer Liste: 0 EZD3, 1 MT Power (eigene CSV, unverändert),
+  danach GM und 20 ungeprüfte aus drumverter.com (EZD3 und MT Power aus der JSON werden übersprungen)
+- Standard-Hauptnoten der neuen Ziele aus den Bezeichnungen abgeleitet, bei gleicher Bezeichnung auf mehreren Noten die Note
+  nächst der GM-Note (z. B. Kick 36 statt 35, Snare 38 statt 6 in SD3); nicht gefunden = -1
+- Hauptnoten-Auswahl der neuen Ziele: alle Noten der Gruppe, Knöpfe breiter, bis 6 Spalten
+- Ziel-Tafel: 3 Spalten, Abschnitte „Geprüft“ und „Ungeprüft (drumverter.com)“, Namen ohne Klammerzusatz; Infos nennen „ungeprüft“
+- Gespeichert: target = Schlüssel ("ezd3", "mtpower" oder Schlüssel aus DrumMaps.json); Hauptnoten der neuen Ziele als
+  Attribut n_<Schlüssel>, nur wenn von Hand geändert. Alte Projekte laden unverändert
+- Rechtstexte: Abschnitt Drum-Mappings (drumverter.com, MIT, Marken)
+- Getestet in der Standalone-App: Ziel-Tafel, Wechsel auf SSD 5, Hauptnoten links, Hi-Hat-Auswahl. In Reaper ungetestet
+- RoadMap: F25 (ungeprüfte Mappings nachhören), F26 (build.bat meldet Erfolg trotz Kompilierfehler)
 
 v0.0.6.0 · Build 37 · 05.12.2026 12:16
 - Neu: Ziel-Mapping (Knopf oben rechts, Tafel): EZdrummer 3 oder MT Power Drum Kit 2, je Instanz im Projekt (Attribut target)

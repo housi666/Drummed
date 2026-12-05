@@ -1,4 +1,4 @@
-// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -12,6 +12,7 @@
 #include "UpdateChecker.h"
 #include "GridEditor.h"
 #include "ButtonPopup.h"
+#include "MappingWindow.h"
 
 namespace Drummed
 {
@@ -171,7 +172,8 @@ private:
     void showMenu();
     void showRasterChoice();
     void showNoteChoice (int lane);
-    void showTargetChoice();                                    // Ziel-Mapping: EZD3 oder MT Power
+    void showTargetChoice();                                    // Ziel-Mapping: mitgelieferte und eigene
+    void openMappings();                                        // Fenster Mappings (eigene erstellen, bearbeiten, Import/Export)
     void updateTargetButton();
     juce::Rectangle<float> zielAnchor;
     void showPopup (const juce::String& title, std::vector<Drummed::ButtonPopup::Item> items, int columns,
@@ -204,6 +206,7 @@ private:
     juce::uint32 lastNotesOut = 0, midiOutLitUntil = 0;     // Anzeige MIDI Out
     juce::Path logoPath;                                     // Schriftzug aus "Drummed Schriftzug und Icon.svg" (Entwurfskoordinaten)
     Drummed::DisplayButton *bRaster {}, *bUndo {}, *bRedo {}, *bEdit {}, *bSelect {}, *bFollow {};
+    int seenMappingVersion = -1;                             // Mapping-Register geaendert: Ziel-Knopf und Lanes neu zeichnen
     int follow = 1;                                          // Bildlauf: 0 = zentriert, 1 = Bild fuer Bild, 2 = aus (global gespeichert)
     void showFollowChoice();
     void setFollow (int mode);

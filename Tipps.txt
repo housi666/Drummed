@@ -1,4 +1,4 @@
-Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -21,11 +21,14 @@ Rechts öffnet der Knopf unter „Humanizer“ (zeigt den Velocity Style, z. B. 
 ## Grenze zwischen Instrumenten und Grid
 Die Grenze zwischen der Liste links und dem Grid lässt sich mit der Maus verschieben (Griff mit drei Punkten in der Mitte). Die Breite gilt für alle Projekte.
 
-## Ziel-Mapping: EZdrummer 3 oder MT Power
-Der Knopf unter „Ziel-Mapping“ oben rechts wählt, für welches Drum-Plugin diese Drummed-Spur die Noten ausgibt: EZdrummer 3 oder MT Power Drum Kit 2. Die Noten im Grid bleiben gleich, nur die ausgegebenen Notennummern folgen dem Mapping. Beispiel: Hi-Hat Pedal ist in EZD3 die 44, in MT Power die 65. Edge und Rim Only gibt es in MT Power nicht, dort steht „-“ und es wird nichts ausgegeben. Die Wahl gilt für diese Spur und wird im Projekt gespeichert.
+## Ziel-Mapping: für welches Drum-Plugin
+Der Knopf unter „Ziel-Mapping“ oben rechts wählt, für welches Drum-Plugin diese Drummed-Spur die Noten ausgibt. Geprüft sind EZdrummer 3, MT Power Drum Kit 2 und General MIDI. Darunter stehen 20 weitere (z. B. Superior Drummer 3, Steven Slate Drums 5, GetGood Drums, BFD3, Addictive Drums 2). Diese sind ungeprüft: Bevor du dich darauf verlässt, im Drum-Plugin nachhören. Die Noten im Grid bleiben gleich, nur die ausgegebenen Notennummern folgen dem Mapping. Beispiel: Hi-Hat Pedal ist in EZD3 die 44, in MT Power die 65. Gibt es einen Schlag im Ziel nicht (z. B. Edge in MT Power), steht „-“ und es wird nichts ausgegeben. Die Wahl gilt für diese Spur und wird im Projekt gespeichert. Ganz oben in der Tafel stehen deine eigenen Mappings.
+
+## Eigene Mappings
+In der Ziel-Tafel öffnet „Mappings verwalten …“ das Fenster Mappings (auch über Menü > Mappings). Links stehen deine eigenen und die mitgelieferten Mappings. „Kopieren“ macht aus dem gewählten Mapping ein eigenes, „Neu“ legt ein leeres an (alle Lanes Aus). Bei eigenen Mappings änderst du oben den Namen und rechts die Note jeder Lane: Mausrad, Ziehen oder - und + (Umschalt + Mausrad springt eine Oktave), „Aus“ schaltet die Lane stumm, „Spielen“ hört die Note vor. Alles wird sofort gespeichert und gilt in allen Projekten. Mitgelieferte Mappings lassen sich nicht ändern, nur kopieren. „Für diese Spur verwenden“ macht das Mapping zum Ziel dieser Drummed-Spur. Das Projekt speichert eine Kopie deines Mappings, so spielt es auch auf einem anderen Rechner richtig. „Exportieren“ und „Importieren“ speichern und laden Mappings als .drummedmap-Datei, zum Sichern oder Weitergeben. „Löschen“ entfernt ein eigenes Mapping (mit Nachfrage).
 
 ## Hauptnote wählen
-Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen auf mehreren Noten (z. B. Kick in EZD3 auf 34, 35, 36, in MT Power auf 33, 35, 36). Klick auf das Feld öffnet die Auswahl aus dem Mapping des gewählten Ziels, dazu „Aus“ (keine Ausgabe für diese Lane). Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird je Ziel im Projekt gespeichert.
+Rechts neben jeder Lane steht die Note, die Drummed ausgibt. Viele Schläge liegen auf mehreren Noten (z. B. Kick in EZD3 auf 34, 35, 36, in MT Power auf 33, 35, 36). Klick auf das Feld öffnet die Auswahl aus dem Mapping des gewählten Ziels, dazu „Aus“ (keine Ausgabe für diese Lane). Bei den weiteren Zielen (nicht EZD3 oder MT Power) stehen alle Noten der Gruppe zur Wahl, z. B. alle Hi-Hat-Noten. So kannst du auch einer Lane mit „-“ eine Note geben. Bei einem eigenen Mapping ändert die Wahl das Mapping selbst, also in allen Projekten. Ist nicht die Standardnote gewählt, ist das Feld amber. Die Wahl wird je Ziel im Projekt gespeichert.
 
 ## Infos
 Fährst du mit der Maus über einen Knopf, ein Display oder eine Fläche, erscheint nach kurzer Zeit eine Info dazu.
@@ -69,7 +72,7 @@ Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe 
 Die Noten werden im Reaper-Projekt gespeichert. Nach dem Neuladen des Projekts sind sie wieder da.
 
 ## Menü oben rechts
-Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update und Changelog (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, das Abzeichen „Pre-Alpha“ unten rechts direkt den Changelog.
+Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update, Changelog und Mappings (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, das Abzeichen „Pre-Alpha“ unten rechts direkt den Changelog.
 
 ## In Reaper
 Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.
