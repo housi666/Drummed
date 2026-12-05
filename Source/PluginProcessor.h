@@ -1,4 +1,4 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -92,11 +92,12 @@ public:
         const auto& n = groupNames[(size_t) juce::jlimit (0, Drummed::numGroups() - 1, group)];
         return n.isNotEmpty() ? n : juce::String::fromUTF8 (Drummed::groupDefs()[(size_t) group].name);
     }
-    std::array<juce::String, 64> laneNames;
+    std::array<juce::String, Drummed::maxLanes> laneNames;
     std::array<juce::String, 16> groupNames;
 
     // Ansicht (Reihenfolge, zugeklappte Gruppen); nur Message-Thread, im Projekt gespeichert
     Drummed::LaneLayout layout;
+    juce::String laneProfile;                   // Name der zuletzt geladenen Instrument-Vorlage (nur Anzeige), im Projekt gespeichert
     std::atomic<int> layoutVersion { 0 };       // erhoeht, wenn der Host einen Zustand geladen hat
 
     // Host an/aus (runder Knopf mit R): aus = Drummed spielt beim Abspielen keine Noten aus. Im Projekt gespeichert
@@ -109,7 +110,7 @@ public:
 private:
     void flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset);
 
-    std::array<std::array<std::atomic<int>, 64>, Drummed::maxTargets> laneNotes {};
+    std::array<std::array<std::atomic<int>, Drummed::maxLanes>, Drummed::maxTargets> laneNotes {};
     void resetLaneNotes();
     juce::SpinLock previewLock;
     std::vector<std::pair<int, int>> previewQueue;   // Note, Velocity (unter previewLock)

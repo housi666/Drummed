@@ -1,4 +1,4 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -161,6 +161,9 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("groupOrder", layout.orderToString());
     xml.setAttribute ("collapsed", layout.collapsedToString());
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
+    xml.setAttribute ("shownLanes", layout.shownToString());               // eingeblendete Lanes (seit Build 41)
+    if (laneProfile.isNotEmpty())
+        xml.setAttribute ("laneProfile", laneProfile);                    // Name der zuletzt geladenen Instrument-Vorlage
     xml.setAttribute ("hostOn", hostOn.load());
     xml.setAttribute ("target", Drummed::targetDef (target.load()).key);   // "ezd3", "mtpower" oder Schluessel aus DrumMaps.json
     if (Drummed::targetCustom (target.load()))                              // Kopie des eigenen Mappings (fuer andere Rechner)
@@ -242,6 +245,9 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
 
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
+    layout.shownFromString (xml->getStringAttribute ("shownLanes"));      // fehlt (vor Build 41): die bisherigen 16 Lanes
+    layout.showLanesWithNotes (pattern.get());                             // Lanes mit Noten immer sichtbar
+    laneProfile = xml->getStringAttribute ("laneProfile");
     hostOn.store (xml->getBoolAttribute ("hostOn", true));
     // Eigenes Mapping: fehlt es hier (anderer Rechner, geloescht), wird die Kopie aus dem Projekt uebernommen und global
     // gespeichert. Gibt es den Schluessel schon, gilt das globale Mapping.

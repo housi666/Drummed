@@ -1,4 +1,4 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -89,6 +89,8 @@ namespace Drummed
 
             listView.setViewedComponent (&listContent, false);
             listView.setScrollBarsShown (true, false);
+            rowsView.setViewedComponent (&rowsContent, false);          // 66 Lanes (seit Build 41): mit Bildlauf
+            rowsView.setScrollBarsShown (true, false);
 
             for (int l = 0; l < numLanes(); ++l)
             {
@@ -109,7 +111,7 @@ namespace Drummed
                         hear (n);
                 };
                 for (auto* c : std::initializer_list<juce::Component*> { &row->name, &row->field, &row->minus, &row->plus, &row->off, &row->play })
-                    addAndMakeVisible (c);
+                    rowsContent.addAndMakeVisible (c);
             }
 
             bNew.onClick    = [this] { select (MappingRegistry::get().createCustom (uniqueName ("Eigenes Mapping"), -1)); };
@@ -119,7 +121,7 @@ namespace Drummed
             bExport.onClick = [this] { exportFile(); };
             bUse.onClick    = [this] { if (use) use (selected); rebuildList(); refresh(); };
 
-            for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &nameEdit, &info, &hint,
+            for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &rowsView, &nameEdit, &info, &hint,
                                                                       &bNew, &bCopy, &bDelete, &bImport, &bExport, &bUse })
                 addAndMakeVisible (c);
 
@@ -157,10 +159,13 @@ namespace Drummed
             hint.setBounds (a.removeFromTop (18));
             a.removeFromTop (6);
 
-            const int rowH = juce::jmin (28, a.getHeight() / juce::jmax (1, rows.size()));
+            rowsView.setBounds (a);
+            const int rowH = 28;
+            rowsContent.setSize (a.getWidth() - rowsView.getScrollBarThickness() - 4, rows.size() * rowH);
+            auto inner = rowsContent.getLocalBounds();
             for (auto* r : rows)
             {
-                auto row = a.removeFromTop (rowH).reduced (0, 2);
+                auto row = inner.removeFromTop (rowH).reduced (0, 2);
                 r->name.setBounds (row.removeFromLeft (110));
                 r->play.setBounds (row.removeFromRight (44));
                 row.removeFromRight (6);
@@ -442,6 +447,8 @@ namespace Drummed
         std::vector<std::pair<int, int>> listIndex;   // Ziel, y
         int listHeight = 0;
         juce::OwnedArray<Row> rows;
+        juce::Viewport rowsView;
+        juce::Component rowsContent;
         std::unique_ptr<juce::FileChooser> chooser;
 
         DisplayButton bNew { "Neu", colAusgabe }, bCopy { "Kopieren", colAusgabe }, bDelete { de ("L\xc3\xb6schen"), colPinsel },

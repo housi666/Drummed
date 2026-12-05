@@ -1,10 +1,10 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
 // Tastatur (ueber das Hauptfenster): Pfeile bewegen den Cursor, Enter setzt eine Note (Umschalt+Enter setzt und geht weiter),
 // Entf/Ruecktaste loescht, Strg+X/C/V schneidet aus, kopiert, fuegt am Cursor ein, Strg+A waehlt alles, Esc hebt die Auswahl auf.
-// Mausrad = waagrecht scrollen, Strg + Mausrad = Grid zoomen (F15, Abweichung vom Regelwerk, siehe RoadMap).
+// Mausrad = waagrecht scrollen, Umschalt + Mausrad = Lanes senkrecht, Strg + Mausrad = Grid zoomen (F15, Abweichung vom Regelwerk, siehe RoadMap).
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -102,6 +102,7 @@ namespace Drummed
                     idx = juce::jlimit (0, (int) vis.size() - 1, idx + laneSteps);
                     cursorLane = vis[(size_t) idx];
                     selectedLane = cursorLane;
+                    layout->ensureLaneVisible (cursorLane);
                 }
             }
             if (timeSteps != 0)
@@ -113,7 +114,7 @@ namespace Drummed
         // Enter: Note am Cursor setzen (bleibt, wenn schon eine da ist)
         void setAtCursor (bool advance)
         {
-            if (layout != nullptr && layout->laneY (cursorLane) < 0.0f)
+            if (layout != nullptr && ! layout->hasLane (cursorLane))
                 return;                                              // Lane zugeklappt
             const auto before = notes;
             const double cell = cellAt (cursorPpq);
@@ -226,6 +227,14 @@ namespace Drummed
             if (d == 0.0f)
                 return;
 
+            // Umschalt + Mausrad: Lanes senkrecht scrollen (wenn nicht alle Platz haben)
+            if (e.mods.isShiftDown() && layout != nullptr)
+            {
+                layout->scrollBy (-d * 80.0f);
+                view();
+                return;
+            }
+
             if (e.mods.isCtrlDown() || e.mods.isCommandDown())
             {
                 const double anchor = startPpq + (double) relX * viewPpq();
@@ -321,8 +330,10 @@ namespace Drummed
                     continue;
                 const auto c = laneColour (n.lane);
                 const float ly = lay.laneY (n.lane);
-                if (ly < 0.0f)
+                if (! lay.hasLane (n.lane))
                 {
+                    if (! lay.hasHeader (laneDefs()[(size_t) n.lane].group))
+                        continue;
                     const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
                     g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
                     const float mw = juce::jmax (2.0f, noteW * 0.6f);
@@ -343,7 +354,7 @@ namespace Drummed
 
             // Tastatur-Cursor: Rasterzelle mit Rand in Akzentfarbe
             const float cy = lay.laneY (st.cursorLane);
-            if (cy >= 0.0f && hasKeyboardContext())
+            if (lay.hasLane (st.cursorLane) && hasKeyboardContext())
             {
                 const double cell = st.cellAt (st.cursorPpq);
                 const auto cr = juce::Rectangle<float> (xOf (cell), cy + 1.0f, juce::jmax (4.0f, (float) (r / view) * W), laneRowH - 2.0f);
@@ -518,7 +529,7 @@ namespace Drummed
             for (const auto& n : st.notes)
             {
                 const float ly = st.layout->laneY (n.lane);
-                if (ly < 0.0f)
+                if (! st.layout->hasLane (n.lane))
                     continue;
                 const float cellW = (float) (st.rasterPpq() / st.viewPpq()) * W;
                 const float noteW = juce::jlimit (3.0f, 14.0f, cellW - 2.0f);

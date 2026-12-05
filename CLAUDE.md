@@ -1,4 +1,4 @@
-Drummed v0.0.9.0 · Build 40 · 2026-12-05 · CLAUDE.md
+Drummed v0.0.10.0 · Build 41 · 2026-12-05 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -34,6 +34,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   MappingWindow.h (Fenster Mappings: eigene Mappings erstellen, bearbeiten, Import/Export .drummedmap; gespeichert in %APPDATA%\Drummed\Mappings),
   PatternLibrary.h (eigene Patterns, %APPDATA%\Drummed\Patterns, .drummedpattern; ersetzen den Metal-Pinsel seit Build 40),
   PatternWindow.h (Fenster Patterns: eigenes Grid, Neu, Kopieren, Löschen, Import/Export),
+  LaneWindow.h (Fenster Instrumente: 66 EZD3-Lanes ein/aus pro Projekt, Vorlagen .drummedlanes in %APPDATA%\Drummed\Instrumente; seit Build 41),
   DrumMaps.json (eingebettet, von Housi: GM und 20 ungeprüfte Ziel-Mappings aus drumverter.com; Schlüssel nie ändern, sie stehen in Projekten)
 
 ## Versionsregel

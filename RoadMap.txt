@@ -1,4 +1,4 @@
-Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 
 RoadMap
 =======
@@ -31,12 +31,12 @@ Pre-Alpha
 [x] Erstes GitHub-Release housi666/Drummed durch Housi (v0.0.4.2), danach v0.0.4.4; Reaper zeigt v0.0.4.4 · Build 33 (29.11.2026)
 [x] Grid-Editor, erster Schritt (v0.0.3.0 · Build 24): 14 Lanes, Raster, Velocity-Lane, MIDI-Ausgabe im Takt, Speichern im Projekt,
     Rückgängig. Test in Reaper durch Housi offen
-[ ] Lanes pro Artikulation vollständig (alle Artikulationen aus dem Mapping), Ein-/Ausblenden und Profile folgen in Alpha
+[x] Lanes pro Artikulation vollständig: alle 66 Schläge aus EZD3, ein-/ausblendbar pro Projekt, Vorlagen (v0.0.10.0 · Build 41, 05.12.2026)
 [x] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper (Ziel-Mapping wählbar je Spur, v0.0.6.0 · Build 37, 05.12.2026)
 [ ] „Ins Projekt schreiben“, MIDI-Export und Drag & Drop in Reaper
 
 Alpha
-[ ] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern)
+[x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
 [ ] Eigener Humanizer mit Presets und Sperre
 [x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
 [ ] Song-Track (Teile anordnen)
@@ -175,6 +175,9 @@ F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor
     Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
 F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren gescheitert ist (05.12.2026: build_log.txt war
     gesperrt, Setup enthielt alten Code mit neuer Versionsnummer). build.bat sollte den Fehlercode prüfen und abbrechen  (C)
+F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
+    sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
+F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
@@ -188,6 +191,9 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 05.12.2026 Alle EZD3-Instrumente (v0.0.10.0 · Build 41): 66 Lanes, Gruppe Percussion, Fenster Instrumente (ein/aus pro Projekt),
+  Vorlagen .drummedlanes in %APPDATA%\Drummed\Instrumente, Lane-Liste scrollt. Entscheide Housi: EZD3 als Vorlage, Mischung mit
+  MT Power macht Housi im Reaper-Routing, Auswahl pro Projekt plus speicher-/ladbare Vorlagen
 - 05.12.2026 Eigene Patterns statt Metal-Pinsel (v0.0.9.0 · Build 40): Werkzeug Pattern (Bereich aufziehen, wiederholen),
   Auswahl speichern, Fenster Patterns (eigenes Grid, Takte, Velocity, Neu, Kopieren, Löschen, Import/Export .drummedpattern)
 - 05.12.2026 Eigene Mappings (v0.0.8.0 · Build 39): Fenster Mappings (Neu, Kopieren, Umbenennen, Note je Lane, Löschen,

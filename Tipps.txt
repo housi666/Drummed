@@ -1,4 +1,4 @@
-Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -23,6 +23,15 @@ Ein Pattern ist ein Stück, das du selbst geschrieben hast, z. B. ein Blast übe
 
 ## Pattern einsetzen
 Rechts unter „Patterns“ den Knopf klicken und ein Pattern wählen: Damit ist das Werkzeug Pattern aktiv. Jetzt im Grid einen Bereich aufziehen (z. B. über vier Takte): Das Pattern wird darin wiederholt, die letzte Wiederholung wird am Ende abgeschnitten. Ein Klick ohne Ziehen setzt es genau einmal. In den Lanes, die das Pattern benutzt, ersetzt es die Noten im Bereich, alle anderen Lanes bleiben unberührt. Die eingesetzten Noten sind danach gewählt und frei editierbar, Zurück macht das Einsetzen rückgängig. Mit dem Stift oder dem Pfeil kommst du zurück zum normalen Bearbeiten.
+
+## Instrumente ein- und ausschalten
+Drummed kennt alle 66 Schläge aus dem EZdrummer-3-Mapping, z. B. Crash 1 bis 4, Splash, China Muted, Ride Edge, Rimshots der Toms, alle Hi-Hat-Öffnungen und Percussion. Links stehen nur die eingeschalteten. Der Knopf unter „Profil“ oben öffnet eine Tafel: gespeicherte Vorlagen direkt laden, „Standard (16)“ oder „Instrumente …“. Im Fenster Instrumente schaltest du jede Lane einzeln ein oder aus (heller Knopf mit Amber-Rand = ein), je Gruppe mit „Alle“ und „Keine“, unten mit „Standard (16)“, „Alle einschalten“ und „Nur belegte“. Die Auswahl gilt für dieses Projekt und wird darin gespeichert. Lanes mit Noten bleiben immer eingeschaltet, damit keine unsichtbaren Noten gespielt werden.
+
+## Instrument-Vorlagen
+Im Fenster Instrumente speichert „Als Vorlage speichern“ die aktuelle Auswahl samt Reihenfolge der Lanes und Gruppen unter einem Namen (gleicher Name ersetzt die Vorlage). In jedem Projekt lädst du sie wieder: in der Tafel unter „Profil“ direkt oder im Fenster mit Vorlage wählen und „Laden“. Der Profil-Knopf zeigt den Namen der geladenen Vorlage; änderst du danach etwas von Hand, steht dort wieder „Instrumente“.
+
+## Lanes scrollen
+Haben nicht alle eingeschalteten Lanes Platz, scrollt das Mausrad über der Liste links die Lanes nach oben und unten (rechts in der Liste zeigt ein schmaler Balken, wo du bist). Im Grid scrollt Umschalt + Mausrad die Lanes. Mit den Pfeiltasten hoch und runter kommt die Lane des Cursors automatisch ins Bild.
 
 ## Grenze zwischen Instrumenten und Grid
 Die Grenze zwischen der Liste links und dem Grid lässt sich mit der Maus verschieben (Griff mit drei Punkten in der Mitte). Die Breite gilt für alle Projekte.
@@ -67,7 +76,7 @@ Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leu
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
 ## Noch Platzhalter (Pre-Alpha)
-Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Profil, Song-Track, Humanizer, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
+Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Song-Track, Humanizer, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
 
 ## Gross und klein
 Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.

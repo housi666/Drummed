@@ -1,6 +1,13 @@
-Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.10.0 · Build 41 · 05.12.2026
+- neu: Alle 66 Schläge aus EZdrummer 3 als Lanes, z. B. Crash 1 bis 4, Splash, Tom-Rimshots, alle Hi-Hat-Öffnungen, Percussion
+- neu: Fenster Instrumente (Knopf Profil oder Menü): Lanes einzeln oder je Gruppe ein- und ausschalten, gilt für das Projekt
+- neu: Auswahl als Vorlage speichern und in anderen Projekten laden
+- neu: Lane-Liste scrollt, wenn nicht alles Platz hat (Mausrad über der Liste, Umschalt + Mausrad im Grid)
+- besser: Lanes mit Noten bleiben immer eingeblendet
 
 # v0.0.9.0 · Build 40 · 05.12.2026
 - neu: Eigene Patterns statt Metal-Pinsel: Noten wählen und „Auswahl speichern“, oder im Fenster Patterns selbst schreiben
