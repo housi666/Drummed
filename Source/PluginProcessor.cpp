@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -162,6 +162,7 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("collapsed", layout.collapsedToString());
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
     xml.setAttribute ("shownLanes", layout.shownToString());               // eingeblendete Lanes (seit Build 41)
+    xml.setAttribute ("shownVer", 2);                                       // 2 = ab Build 42 (Standard: alle Lanes)
     if (laneProfile.isNotEmpty())
         xml.setAttribute ("laneProfile", laneProfile);                    // Name der zuletzt geladenen Instrument-Vorlage
     xml.setAttribute ("hostOn", hostOn.load());
@@ -245,7 +246,14 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
 
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
-    layout.shownFromString (xml->getStringAttribute ("shownLanes"));      // fehlt (vor Build 41): die bisherigen 16 Lanes
+    layout.shownFromString (xml->getStringAttribute ("shownLanes"));      // fehlt (vor Build 41): alle Lanes
+    {
+        // Build 41 hat ungewollt nur die 16 Standard-Lanes eingeschaltet gespeichert: dann alle einschalten (fix Build 42)
+        Drummed::LaneLayout standard;
+        standard.setStandardShown();
+        if (xml->getIntAttribute ("shownVer", 1) < 2 && layout.shownToString() == standard.shownToString())
+            layout.setAllShown();
+    }
     layout.showLanesWithNotes (pattern.get());                             // Lanes mit Noten immer sichtbar
     laneProfile = xml->getStringAttribute ("laneProfile");
     hostOn.store (xml->getBoolAttribute ("hostOn", true));

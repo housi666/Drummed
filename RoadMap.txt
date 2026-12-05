@@ -1,4 +1,4 @@
-Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
 
 RoadMap
 =======
@@ -191,6 +191,7 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 05.12.2026 Fix Build 42: Standard alle 66 Lanes eingeschaltet (Build 41 hatte nur 16, Housi: „es fehlen links die Instrumente“)
 - 05.12.2026 Alle EZD3-Instrumente (v0.0.10.0 · Build 41): 66 Lanes, Gruppe Percussion, Fenster Instrumente (ein/aus pro Projekt),
   Vorlagen .drummedlanes in %APPDATA%\Drummed\Instrumente, Lane-Liste scrollt. Entscheide Housi: EZD3 als Vorlage, Mischung mit
   MT Power macht Housi im Reaper-Routing, Auswahl pro Projekt plus speicher-/ladbare Vorlagen

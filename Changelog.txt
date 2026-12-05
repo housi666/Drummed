@@ -1,9 +1,16 @@
-Drummed v0.0.10.0 · Build 41 · 2026-12-05
+Drummed v0.0.10.1 · Build 42 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.1 · Build 42 · 05.12.2026 15:30
+- Fix (Housi, Screenshot 05.12.2026: „es fehlen links die Instrumente“): Build 41 hatte nur die 16 bisherigen Lanes eingeschaltet,
+  gewünscht war alle links und über die Einstellungen ausschalten. Standard jetzt: alle 66 Lanes eingeschaltet
+- Projekte ohne Auswahl (vor Build 41) und Build-41-Projekte mit genau den 16 Standard-Lanes laden mit allen Lanes;
+  neues Attribut shownVer = 2 unterscheidet ab Build 42 eine bewusste Auswahl
+- Knopf „Standard (16)“ im Fenster Instrumente bleibt (nur die 16 bisherigen)
 
 v0.0.10.0 · Build 41 · 05.12.2026 15:05
 - Wunsch Housi 05.12.2026: alle Instrumente aus dem EZD3-Mapping links verfügbar, ein- und ausschaltbar. Entscheide: EZD3 als

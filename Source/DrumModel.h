@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -44,7 +44,7 @@ namespace Drummed
 
     // Hoechstzahl Lanes (Platz in den Notentabellen fuer Audio-Thread und Mappings)
     constexpr int maxLanes = 128;
-    // Die ersten 16 Lanes sind die bisherigen (bis Build 40): in neuen Projekten standardmaessig eingeblendet
+    // Die ersten 16 Lanes sind die bisherigen (bis Build 40): Knopf "Standard (16)" im Fenster Instrumente
     constexpr int numStandardLanes = 16;
 
     // Alle Schlaege aus dem EZD3-Mapping (Mapping_EZD3.csv, 66 verschiedene Instrument + Artikulation; Wunsch Housi 05.12.2026:
@@ -677,10 +677,16 @@ namespace Drummed
             collapsed.assign ((size_t) numGroups(), false);
             for (int l = 0; l < numLanes(); ++l)
                 laneOrder.push_back (l);
-            setStandardShown();
+            setAllShown();                                            // Standard: alle Lanes ein (Wunsch Housi, Build 42)
         }
 
-        // Standard: die bisherigen 16 Lanes eingeblendet, alle weiteren aus
+        void setAllShown()
+        {
+            shown.assign ((size_t) numLanes(), true);
+            relayout();
+        }
+
+        // Knopf Standard (16): die bisherigen 16 Lanes eingeblendet, alle weiteren aus
         void setStandardShown()
         {
             shown.assign ((size_t) numLanes(), false);
@@ -821,12 +827,12 @@ namespace Drummed
             return s.joinIntoString (",");
         }
 
-        // Leer oder fehlend (Projekt vor Build 41): Standard (die bisherigen 16 Lanes)
+        // Leer oder fehlend (Projekt vor Build 41): alle Lanes eingeschaltet (seit Build 42, vorher die 16 Standard-Lanes)
         void shownFromString (const juce::String& text)
         {
             if (text.trim().isEmpty())
             {
-                setStandardShown();
+                setAllShown();
                 return;
             }
             shown.assign ((size_t) numLanes(), false);
