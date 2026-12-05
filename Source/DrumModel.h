@@ -1,4 +1,4 @@
-// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -216,6 +216,24 @@ namespace Drummed
 
         int laneAt (float y) const          { auto* r = rowAt (y); return (r != nullptr && ! r->header) ? r->lane : -1; }
         int headerAt (float y) const        { auto* r = rowAt (y); return (r != nullptr && r->header) ? r->group : -1; }
+
+        // Oberste Lane einer Gruppe (Hauptklang, Wunsch Housi 29.11.2026)
+        int topLane (int group) const
+        {
+            for (int l : laneOrder)
+                if (laneDefs()[(size_t) l].group == group)
+                    return l;
+            return -1;
+        }
+
+        // Lane zum Setzen und Loeschen im Grid: auf einer Lane diese, auf dem Gruppenkopf die oberste Lane der Gruppe
+        int editLaneAt (float y) const
+        {
+            auto* r = rowAt (y);
+            if (r == nullptr)
+                return -1;
+            return r->header ? topLane (r->group) : r->lane;
+        }
 
         float laneY (int lane) const        // -1: Lane ist zugeklappt
         {

@@ -1,9 +1,25 @@
-Drummed v0.0.4.4 · Build 33 · 2026-11-29
+Drummed v0.0.5.1 · Build 35 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.5.1 · Build 35 · 05.12.2026 11:48
+- Fix: Seitliches Mausrad (Kippen) im Grid und in der Velocity-Lane scrollte verkehrt herum (Meldung Housi)
+
+v0.0.5.0 · Build 34 · 29.11.2026 15:55
+- Reaper zeigt v0.0.4.4 · Build 33 (Bildschirmfoto Housi, 29.11.2026). Ob der Weg über Menü > Update lief, ist nicht ausdrücklich bestätigt
+- Neu: Play und Pause (runde Symbole) bedienbar: rufen in Reaper OnPlayButton / OnPauseButton auf
+  (IReaperHostApplication über VST3ClientExtensions::setIHostApplication, Source\ReaperHost.h/.cpp, IID aus dem REAPER-SDK geprüft).
+  Andere Hosts und Standalone: ohne Klick-Funktion
+- Neu: Runder Knopf Host (R im Ring, eigenes Symbol statt Reaper-Logo wegen Markenrecht) links neben Play:
+  an/aus, aus = keine Notenausgabe beim Abspielen (klingende Noten werden beendet), im Projekt gespeichert (Attribut hostOn)
+- Neu: Gruppenkopf im Grid: Setzen/Löschen/Malen gilt für die oberste Lane der Gruppe (LaneLayout::topLane, editLaneAt)
+- Transport in drei Displays (Position, BPM, Takt); Beschriftung „Transport · folgt dem Host“ und PLAY/STOP-Text entfernt
+- Beschriftung „Status“ unten entfernt
+- Runde Symbole sind jetzt Knöpfe nach Regelwerk (Rand und Symbol in Akzentfarbe, 1 px tiefer, Auslösen beim Loslassen)
+- CMake: VST3-SDK-Pfad aus JUCE für ReaperHost.cpp
 
 v0.0.4.4 · Build 33 · 29.11.2026 13:55
 - Neuer Schriftzug „DRUMMED“ oben links aus „Drummed Schriftzug und Icon.svg“ (von Housi, Kopie aus Claude Plugins\Logos, Pfad path8)

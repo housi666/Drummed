@@ -1,4 +1,4 @@
-// Drummed v0.0.4.2 · Build 31 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -7,6 +7,7 @@
 #include <array>
 #include <atomic>
 #include "DrumModel.h"
+#include "ReaperHost.h"
 
 class DrummedProcessor : public juce::AudioProcessor
 {
@@ -78,6 +79,13 @@ public:
     Drummed::LaneLayout layout;
     std::atomic<int> layoutVersion { 0 };       // erhoeht, wenn der Host einen Zustand geladen hat
 
+    // Host an/aus (runder Knopf mit R): aus = Drummed spielt beim Abspielen keine Noten aus. Im Projekt gespeichert
+    std::atomic<bool> hostOn { true };
+
+    // Reaper-Transport (Play, Pause) fuer die runden Knoepfe unten; nur in Reaper (VST3) verfuegbar
+    Drummed::ReaperHost reaperHost;
+    juce::VST3ClientExtensions* getVST3ClientExtensions() override { return &reaperHost; }
+
 private:
     void flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset);
 
@@ -86,7 +94,7 @@ private:
     std::vector<std::pair<int, int>> previewQueue;   // Note, Velocity (unter previewLock)
 
     double sampleRate = 44100.0;
-    bool wasPlaying = false;
+    bool wasPlaying = false, wasOn = true;
     double expectedPpq = -1.0;                    // erwartete Position am Anfang des naechsten Blocks (Sprung erkennen)
 
     // Noch auszugebende Note-Offs (nur Audio-Thread)

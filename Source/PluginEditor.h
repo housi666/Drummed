@@ -1,4 +1,4 @@
-// Drummed v0.0.4.4 · Build 33 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -15,11 +15,12 @@
 
 namespace Drummed
 {
-    // Rundes Status-Symbol (Play, Pause, Rec, MIDI Out) als Glas-Knopf mit Leuchten; Info beim Darueberfahren
+    // Rundes Status-Symbol (Host, Play, Pause, Rec, MIDI Out) als Glas-Knopf mit Leuchten; Info beim Darueberfahren.
+    // Mit onClick ist es ein Knopf: Rand in Akzentfarbe beim Druecken, Symbol 1 px tiefer, Ausloesen beim Loslassen.
     class StatusLamp : public juce::Component, public juce::SettableTooltipClient
     {
     public:
-        enum Kind { play, pause, rec, midiOut };
+        enum Kind { host, play, pause, rec, midiOut };
 
         StatusLamp (Kind k, juce::Colour c, std::function<bool()> isOn, const juce::String& tip)
             : kind (k), colour (c), on (std::move (isOn))
@@ -28,12 +29,33 @@ namespace Drummed
             setInterceptsMouseClicks (true, false);
         }
 
+        std::function<void()> onClick;
+        std::function<bool()> clickable;     // leer = klickbar, sobald onClick gesetzt ist
+
+        bool canClick() const { return onClick != nullptr && (clickable == nullptr || clickable()); }
+
+        void mouseEnter (const juce::MouseEvent&) override
+        {
+            setMouseCursor (canClick() ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+        }
+        void mouseDown (const juce::MouseEvent&) override  { if (canClick()) { pressed = true; repaint(); } }
+        void mouseUp (const juce::MouseEvent& e) override
+        {
+            const bool fire = pressed && getLocalBounds().contains (e.getPosition());
+            pressed = false;
+            repaint();
+            if (fire && canClick())
+                onClick();
+        }
+
         void paint (juce::Graphics& g) override
         {
             const bool lit = on && on();
             auto r = getLocalBounds().toFloat().reduced (3.0f);
             r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()));
             const float rad = r.getWidth() * 0.5f;
+            if (pressed)
+                r = r.translated (0.0f, 1.0f);
 
             if (lit)
             {
@@ -44,12 +66,22 @@ namespace Drummed
             drawGlass (g, r, rad, lit ? colour : colour.withMultipliedBrightness (0.45f).withMultipliedSaturation (0.8f));
             if (lit)
                 drawGloss (g, r, rad, localSweep (r.getRight(), r.getBottom()));
+            if (pressed)
+            {
+                g.setColour (accent);
+                g.drawEllipse (r.reduced (0.5f), 1.5f);
+            }
 
             const auto ic = r.reduced (r.getWidth() * 0.30f);
-            g.setColour (lit ? juce::Colours::white : colour.withMultipliedBrightness (0.75f).withAlpha (0.85f));
+            g.setColour (pressed ? accent : lit ? juce::Colours::white : colour.withMultipliedBrightness (0.75f).withAlpha (0.85f));
             juce::Path p;
             switch (kind)
             {
+                case host:  // eigenes Symbol (kein Reaper-Logo, Markenrecht): R in einem Ring
+                    g.drawEllipse (ic.expanded (ic.getWidth() * 0.12f), 1.4f);
+                    g.setFont (interFont (ic.getHeight() * 0.95f, true));
+                    g.drawText ("R", ic, juce::Justification::centred, false);
+                    break;
                 case play:  p.addTriangle (ic.getX() + ic.getWidth() * 0.15f, ic.getY(), ic.getX() + ic.getWidth() * 0.15f, ic.getBottom(),
                                            ic.getRight(), ic.getCentreY()); g.fillPath (p); break;
                 case pause: g.fillRoundedRectangle (ic.getX() + ic.getWidth() * 0.1f, ic.getY(), ic.getWidth() * 0.28f, ic.getHeight(), 1.0f);
@@ -71,6 +103,7 @@ namespace Drummed
         Kind kind;
         juce::Colour colour;
         std::function<bool()> on;
+        bool pressed = false;
     };
 }
 
@@ -122,6 +155,7 @@ private:
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
         juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, brushAnchor;
+        juce::Rectangle<float> tPos, tBpm, tSig;   // drei Displays im Bereich transport (Position, Tempo, Taktart)
     } A;
 
     Drummed::CarbonLookAndFeel carbonLnf;

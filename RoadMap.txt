@@ -1,4 +1,4 @@
-Drummed v0.0.4.4 · Build 33 · 2026-11-29 · Pre-Alpha
+Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
 
 RoadMap
 =======
@@ -28,7 +28,7 @@ Pre-Alpha
     Update-Funktion (GitHub housi666/Drummed, SHA-256, nie automatisch laden), Tipps-Fenster, Support-Fenster,
     Rechtstexte-Fenster, Changelog im Programm (neu/besser/fix/intern)
     Gebaut in v0.0.2.0 · Build 18. Die Fenster sind noch nicht angeklickt getestet (siehe F17)
-[ ] Erstes GitHub-Release housi666/Drummed durch Housi (sonst meldet die Update-Suche „Noch kein Release auf GitHub“)
+[x] Erstes GitHub-Release housi666/Drummed durch Housi (v0.0.4.2), danach v0.0.4.4; Reaper zeigt v0.0.4.4 · Build 33 (29.11.2026)
 [x] Grid-Editor, erster Schritt (v0.0.3.0 · Build 24): 14 Lanes, Raster, Velocity-Lane, MIDI-Ausgabe im Takt, Speichern im Projekt,
     Rückgängig. Test in Reaper durch Housi offen
 [ ] Lanes pro Artikulation vollständig (alle Artikulationen aus dem Mapping), Ein-/Ausblenden und Profile folgen in Alpha
@@ -182,6 +182,7 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 29.11.2026 Play/Pause steuern Reaper, Knopf Host an/aus, Noten auf dem Gruppenkopf (oberste Lane), Transport in drei Displays, „Status“ entfernt
 - 29.11.2026 Neuer Schriftzug „DRUMMED“ und Programm-Icon „DM“ aus „Drummed Schriftzug und Icon.svg“ (von Housi, Ordner Logos)
 - 28.11.2026 Rückgängig für alle Änderungen, Lanes verschiebbar, Grenze Lanes/Grid ziehbar, Humanizer in einer Tafel, rechte Spalte schmaler
 - 28.11.2026 F22 entschieden: Edge-Konflikt (MT Power 33 = Kick Alt 1) löst Housi durch Stummschalten im MT Power, kein Umbau

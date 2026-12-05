@@ -1,10 +1,10 @@
-Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
 
 ## Noten setzen und löschen (Werkzeug Bearbeiten)
-Mit dem runden Stift-Knopf (Bearbeiten, oben links neben dem Raster): Klick in ein leeres Feld setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100.
+Mit dem runden Stift-Knopf (Bearbeiten, oben links neben dem Raster): Klick in ein leeres Feld setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100. Auf der Kopfzeile einer Gruppe (z. B. SNARE) setzt und löscht ein Klick die Note der obersten Lane dieser Gruppe, auch wenn die Gruppe zugeklappt ist. Welche Lane zuoberst steht, bestimmst du durch Verschieben in der Liste links.
 
 ## Noten wählen (Werkzeug Wählen)
 Mit dem runden Pfeil-Knopf (Wählen): Klick auf eine Note wählt sie, Strg + Klick nimmt sie dazu oder wieder weg. Rahmen ziehen markiert alle Noten darin. Gewählte Noten haben einen weissen Rand. Esc hebt die Auswahl auf, Strg+A wählt alles.
@@ -48,11 +48,11 @@ Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI au
 ## Ins Reaper-Projekt aufnehmen
 Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das runde Rec-Symbol unten blinkt dabei rot.
 
-## Status: Play, Pause, Rec, MIDI Out
-Die vier runden Symbole unten bei „Status“ sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info): Play (grün) während Reaper abspielt, Pause (Amber) wenn Reaper steht (Pause und Stop meldet Reaper gleich), Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
+## Runde Symbole unten: Host, Play, Pause, Rec, MIDI Out
+Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info). Host (R im Ring): Klick schaltet Drummed an oder aus. Aus heisst: Drummed gibt beim Abspielen keine Noten aus, Vorhören geht weiter. Die Einstellung wird im Projekt gespeichert. Play (grün): Klick startet Reaper, leuchtet während Reaper abspielt. Pause (Amber): Klick hält Reaper an, nochmals Klick spielt weiter; leuchtet, wenn Reaper steht. Play und Pause steuern nur Reaper (nicht andere Hosts, nicht die Standalone-App). Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
 
 ## Transport
-Das grüne Display oben zeigt die Position des Hosts als Takt . Schlag . Sechzehntel, dazu Tempo (BPM), Taktart und den Zustand PLAY, STOP oder REC. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
+Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
 ## Noch Platzhalter (Pre-Alpha)
 Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Profil, Ziel-Mapping, Song-Track, Humanizer, Metal-Pinsel, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
