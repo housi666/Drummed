@@ -1,4 +1,4 @@
-Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
+Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
 
 RoadMap
 =======
@@ -42,7 +42,8 @@ Alpha
 [ ] Song-Track (Teile anordnen)
 
 Beta / Prerelease / Release 1.0.0
-[ ] Mapping-Editor für weitere Plugins (Tipps, Support, Changelog, Update-Funktion vorgezogen in Pre-Alpha)
+[x] Mapping-Editor (eigene Mappings, Import/Export .drummedmap) vorgezogen in Pre-Alpha (v0.0.8.0 · Build 39, 05.12.2026, Wunsch Housi)
+[ ] Mapping-Editor ausbauen: Notennamen bearbeiten, weitere Formate (CSV, Reaper-Notennamen, MT Power .PDKmap) nur bei Bedarf (Tipps, Support, Changelog, Update-Funktion vorgezogen in Pre-Alpha)
 
 
 EIGENE EINTRÄGE
@@ -124,6 +125,13 @@ MAPPING
 - Hauptnoten (Ausgabe) = die GM-Noten im EZD3-Layout: Kick 36, Snare Center 38, Rimshot 40, Sidestick 37, HH zu 42, HH offen 46, Toms 48/47/45/43/41, Crash 49 und 57, Ride 51, Bell 53, China 52, Splash 55  (C)
 - Abgleich EZD3 / MT Power: Kick, Snare, Rimshot, Sidestick, Toms, Becken passen; Abweichung nur Hi-Hat: 44 = Pedal Closed in EZD3, aber Half Open in MT Power; Pedal in MT Power = 65 (in EZD3 Closed Edge); Crash 1, Crash 4, Ride Edge gibt es in MT Power nicht
 - Für Housis Nutzung (MT Power nur Kick, Snare, Snare Hall) passt alles ohne Umweg
+- Weitere Ziele seit v0.0.7.0 (05.12.2026): DrumMaps.json von Housi eingebettet. GM (Standard) und 20 ungeprüfte Mappings
+  (Quelle drumverter.com, MIT): SD3, EZD2, AD2, SSD 5, BFD3, GGD Invasion, GGD M&M 2, KVLT 2, Perfect Drums, Duplantier,
+  Archey, Krimh, Odeholm, Mjölnir, ML Drums, Studio Drummer, Logic Drummer, Guitar Pro, TD-27, Alesis. EZD3 und MT Power
+  bleiben aus den eigenen CSV  (C)
+- Standard-Hauptnoten der neuen Ziele: aus den Bezeichnungen abgeleitet (z. B. Tom 1 = „Rack Tom 1“, Floor = „Floor Tom 2“,
+  sonst „Floor Tom 1“), bei mehreren Noten mit gleicher Bezeichnung die Note nächst der GM-Note. Nicht gefunden: „-“.
+  Hauptnoten-Auswahl dort: alle Noten der Gruppe (z. B. alle Hi-Hat-Noten)  (C)
 
 ARBEITSABLAUF VON HOUSI (28.11.2026)
 - Der Drum-Editor wird nur gebraucht, bis der Song gebaut und produziert ist
@@ -159,6 +167,11 @@ F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf 
 F19 Schriftzug und Icon nutzen seit Build 33 die Schrift „Hypik“ (laut neuer SVG, vorher „Over There“). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
 F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
 F23 „Schriftzug und Icon.svg“ (alter Schriftzug, DD) wird seit Build 33 nicht mehr verwendet: ersetzt durch „Drummed Schriftzug und Icon.svg“ (Kopie aus Claude Plugins\Logos). Housi löscht die alte Datei, falls nicht mehr gebraucht  (C)
+F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor dem Gebrauch im jeweiligen Drum-Plugin
+    nachhören. Bezeichnungen sind normalisiert, nicht die Originalnamen. Becken-Slots in SD3 sind je Kit anders. Geprüfte
+    Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
+F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren gescheitert ist (05.12.2026: build_log.txt war
+    gesperrt, Setup enthielt alten Code mit neuer Versionsnummer). build.bat sollte den Fehlercode prüfen und abbrechen  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
@@ -172,6 +185,11 @@ ZUKUNFT
 ERLEDIGT
 --------
 Gross
+- 05.12.2026 Eigene Mappings (v0.0.8.0 · Build 39): Fenster Mappings (Neu, Kopieren, Umbenennen, Note je Lane, Löschen,
+  Import/Export .drummedmap). Entscheide Housi: global in %APPDATA%\Drummed\Mappings plus Kopie im Projekt; Format nur
+  Drummed-Datei; direkt in der App kopieren, neu erstellen und bearbeiten
+- 05.12.2026 Weitere Ziel-Mappings (v0.0.7.0 · Build 38): GM und 20 ungeprüfte aus DrumMaps.json, Tafel geprüft/ungeprüft,
+  Hauptnoten je Ziel im Projekt gespeichert (Attribut n_<Schlüssel>, nur wenn geändert)
 - 28.11.2026 Lane-Liste (Vorhören, Gruppen klappen/verschieben, Hauptnote aus EZD3-Mapping), Werkzeuge Bearbeiten/Wählen,
   Auswahl, Rahmen, Tastatur (Pfeile, Enter, Entf, Strg+X/C/V/A), runde Status-Symbole, Infos überall, Regelwerk-Vorschlag.txt
 - 28.11.2026 Grid-Editor erster Schritt: Noten setzen/löschen/malen, Raster, Velocity-Lane, MIDI-Ausgabe Kanal 10, Speichern, Rückgängig

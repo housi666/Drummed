@@ -1,4 +1,4 @@
-// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -311,6 +311,7 @@ void DrummedEditor::showMenu()
     std::vector<ButtonPopup::Item> items {
         { "Update",                  colAusgabe, [] { openUpdateWindow(); },    false, "Programm" },
         { "Changelog",               colInfo,    [] { openChangelogWindow(); }, false, "Programm" },
+        { "Mappings",                colZiel,    [this] { openMappings(); },    false, "Programm" },
         { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
         { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
@@ -415,16 +416,46 @@ void DrummedEditor::setFollow (int mode)
 // Ziel-Mapping waehlen (je Drummed-Spur, im Projekt gespeichert): fuer welches Drum-Plugin die Noten ausgegeben werden
 void DrummedEditor::showTargetChoice()
 {
+    // Zuerst die eigenen, dann die geprueften (EZD3, MT Power, GM), dann die ungeprueften aus DrumMaps.json
     std::vector<ButtonPopup::Item> items;
-    for (int t = 0; t < numTargets; ++t)
-        items.push_back ({ targetName (t), colZiel, [this, t]
-                           {
-                               processor.target.store (t);
-                               updateTargetButton();
-                               repaint();
-                           },
-                           t == processor.target.load(), "Ziel-Mapping" });
-    showPopup ("Ziel-Mapping", std::move (items), 1, 190.0f, 30.0f, zielAnchor);
+    const int kinds[] = { kindCustom, kindVerified, kindUnverified };
+    const char* sections[] = { "Eigene", "Gepr\xc3\xbc" "ft", "Ungepr\xc3\xbc" "ft (drumverter.com): vor Gebrauch nachh\xc3\xb6ren" };
+    for (int pass = 0; pass < 3; ++pass)
+        for (int t = 0; t < numTargets(); ++t)
+        {
+            if (targetDef (t).kind != kinds[pass] || targetDef (t).hidden)
+                continue;
+            // Name ohne Klammerzusatz, z. B. "Superior Drummer 3" statt "... (Toontrack GM Extended)"; ganz steht er im Info-Text
+            const auto full = targetName (t);
+            const auto text = full.contains (" (") ? full.upToFirstOccurrenceOf (" (", false, false) : full;
+            items.push_back ({ text, colZiel, [this, t]
+                               {
+                                   processor.target.store (t);
+                                   updateTargetButton();
+                                   repaint();
+                               },
+                               t == processor.target.load(), de (sections[pass]) });
+        }
+    items.push_back ({ de ("Mappings verwalten \xe2\x80\xa6"), colAusgabe, [this] { openMappings(); }, false,
+                       de ("Eigene erstellen, kopieren, bearbeiten, Import / Export") });
+    showPopup ("Ziel-Mapping", std::move (items), 3, 190.0f, 28.0f, zielAnchor);
+}
+
+// Fenster Mappings; Rueckrufe ueber SafePointer, weil das Fenster offen bleiben kann, wenn das Plugin-Fenster schliesst
+void DrummedEditor::openMappings()
+{
+    juce::Component::SafePointer<DrummedEditor> safe (this);
+    auto* proc = &processor;
+    openMappingWindow ([safe, proc] { return safe != nullptr ? proc->target.load() : -1; },
+                       [safe, proc] (int t)
+                       {
+                           if (safe == nullptr)
+                               return;
+                           proc->target.store (t);
+                           safe->updateTargetButton();
+                           safe->repaint();
+                       },
+                       [safe, proc] (int note) { if (safe != nullptr) proc->previewNote (note); });
 }
 
 void DrummedEditor::updateTargetButton()
@@ -432,8 +463,9 @@ void DrummedEditor::updateTargetButton()
     const int t = processor.target.load();
     bZiel->setButtonText (targetShort (t));
     bZiel->setTooltip (de ("Ziel-Mapping: ") + targetName (t)
+                       + (targetVerified (t) ? juce::String() : de (" (ungepr\xc3\xbc" "ft, Quelle drumverter.com: Noten im Drum-Plugin nachh\xc3\xb6ren)"))
                        + de (". Drummed gibt die Noten f\xc3\xbcr dieses Drum-Plugin aus, die Hauptnoten links folgen dem Mapping. "
-                             "Klick w\xc3\xa4hlt EZdrummer 3 oder MT Power Drum Kit 2. Gilt f\xc3\xbcr diese Spur, im Projekt gespeichert."));
+                             "Klick w\xc3\xa4hlt das Drum-Plugin. Gilt f\xc3\xbcr diese Spur, im Projekt gespeichert."));
 }
 
 // Hauptnote einer Lane waehlen: Noten im Mapping des Ziels (EZD3: gleiche Artikulation, MT Power: gleiches Instrument), dazu Aus
@@ -456,18 +488,22 @@ void DrummedEditor::showNoteChoice (int lane)
     for (const auto& c : choices)
     {
         const int note = c.note;
-        const juce::String label = t == targetMtPower ? juce::String (note) + "  " + c.articulation : juce::String (note) + "  " + c.name;
+        const juce::String label = juce::String (note) + "  " + choiceLabel (c, t);
         items.push_back ({ label, laneColour (lane), [choose, note] { choose (note); }, note == current, section });
     }
     items.push_back ({ "Aus", colInfo, [choose] { choose (-1); }, current < 0,
                        choices.empty() ? juce::String ("Gibt es in ") + targetShort (t) + " nicht" : de ("Keine Ausgabe") });
 
-    // Tafel rechts neben der Lane-Liste, Oberkante auf Hoehe der Lane (die Tafel liegt rechtsbuendig unter dem Anker)
-    const int cols = juce::jmax (1, juce::jmin (4, (int) choices.size()));
-    const float w = 24.0f + (float) cols * 86.0f + (float) (cols - 1) * 6.0f;
+    // Tafel rechts neben der Lane-Liste, Oberkante auf Hoehe der Lane (die Tafel liegt rechtsbuendig unter dem Anker).
+    // Ziele aus DrumMaps.json: laengere Bezeichnungen (breitere Knoepfe), bei vielen Noten mehr Spalten
+    const bool longLabels = t != targetEzd3 && t != targetMtPower;
+    const float bw = longLabels ? 132.0f : 86.0f, bh = longLabels ? 24.0f : 28.0f;
+    const int n = (int) choices.size();
+    const int cols = juce::jmax (1, juce::jmin (n > 40 ? 6 : n > 20 ? 5 : 4, n));
+    const float w = 24.0f + (float) cols * bw + (float) (cols - 1) * 6.0f;
     const float y = A.lanes.getY() + processor.layout.laneY (lane);
     const auto anchor = juce::Rectangle<float> (A.lanes.getRight() + 6.0f + w - 1.0f, y - 6.0f - 1.0f, 1.0f, 1.0f);
-    showPopup (de ("Hauptnote \xc2\xb7 ") + processor.laneName (lane), std::move (items), cols, 86.0f, 28.0f, anchor);
+    showPopup (de ("Hauptnote \xc2\xb7 ") + processor.laneName (lane), std::move (items), cols, bw, bh, anchor);
 }
 
 // ---------- Grid-Editor ----------
@@ -495,7 +531,7 @@ DrummedEditor::Snapshot DrummedEditor::takeSnapshot() const
     s.order = processor.layout.order;
     s.laneOrder = processor.layout.laneOrder;
     s.collapsed = processor.layout.collapsed;
-    for (int t = 0; t < numTargets; ++t)                                  // Hauptnoten beider Ziele
+    for (int t = 0; t < numTargets(); ++t)                                // Hauptnoten aller Ziele
         for (int i = 0; i < numLanes(); ++i)
             s.laneNotes.push_back (processor.noteForLane (i, t));
     for (int i = 0; i < numLanes(); ++i)
@@ -517,7 +553,7 @@ void DrummedEditor::applySnapshot (const Snapshot& s)
     lay.order = s.order;
     lay.laneOrder = s.laneOrder;                                        // Klapp-Zustand bleibt, wie er gerade ist
     lay.relayout();
-    for (int t = 0; t < numTargets; ++t)
+    for (int t = 0; t < numTargets(); ++t)
         for (int i = 0; i < numLanes(); ++i)
             if ((size_t) (t * numLanes() + i) < s.laneNotes.size())
                 processor.setNoteForLane (i, s.laneNotes[(size_t) (t * numLanes() + i)], t);
@@ -829,12 +865,14 @@ juce::String DrummedEditor::getTooltip()
         const juce::String mapName = targetShort (t);
         if (note < 0)
             return processor.laneName (r->lane) + de (": keine Ausgabe f\xc3\xbcr ") + targetName (t)
-                 + (defaultNote (r->lane, t) < 0 ? de (" (diesen Schlag gibt es dort nicht)") : juce::String (" (Aus)"))
+                 + (defaultNote (r->lane, t) >= 0 ? juce::String (" (Aus)")
+                    : targetVerified (t) ? de (" (diesen Schlag gibt es dort nicht)") : de (" (im ungepr\xc3\xbc" "ften Mapping nicht gefunden)"))
                  + de (". Klick aufs Feld w\xc3\xa4hlt eine Note.");
         if (noteBoxFor (*r).contains (d))
             return de ("Hauptnote von ") + processor.laneName (r->lane) + " (" + mapName + "): " + juce::String (note) + " " + noteName (note, t)
                  + de (". Klick w\xc3\xa4hlt aus ") + juce::String ((int) noteChoices (r->lane, t).size())
-                 + de (" Noten im ") + mapName + de ("-Mapping oder Aus.");
+                 + de (" Noten im ") + mapName + de ("-Mapping oder Aus.")
+                 + (targetVerified (t) ? juce::String() : de (" Mapping ungepr\xc3\xbc" "ft: im Drum-Plugin nachh\xc3\xb6ren."));
         return processor.laneName (r->lane) + de (": Klick spielt die Note ") + juce::String (note)
              + de (" zum Vorh\xc3\xb6ren und w\xc3\xa4hlt die Lane f\xc3\xbcr die Velocity-Lane. Doppelklick benennt um.");
     }
@@ -863,6 +901,14 @@ juce::String DrummedEditor::getTooltip()
 
 void DrummedEditor::timerCallback()
 {
+    // Mapping-Register geaendert (Fenster Mappings, anderes Drummed): Ziel-Knopf und Hauptnoten neu zeichnen
+    if (MappingRegistry::get().getVersion() != seenMappingVersion)
+    {
+        seenMappingVersion = MappingRegistry::get().getVersion();
+        updateTargetButton();
+        repaint();
+    }
+
     // Noten neu laden, wenn der Host den Zustand gesetzt hat (Projekt geladen)
     if (processor.pattern.getVersion() != seenPatternVersion)
     {

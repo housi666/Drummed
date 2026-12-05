@@ -1,4 +1,4 @@
-Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Rechtstexte im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.7.0 · Build 38 · 2026-12-05 · Rechtstexte im Programm (UTF-8, wird beim Build eingebettet)
 // ENTWURF von Claude, kein Rechtsrat. Housi prüft vor der ersten öffentlichen Veröffentlichung.
 // Aufbau: "# " = Reiter (Reihenfolge fest: Nutzungsbedingungen, Datenschutz, Lizenzen), "## " = Abschnitt.
 
@@ -42,3 +42,6 @@ VST ist eine Marke der Steinberg Media Technologies GmbH, eingetragen in Europa 
 
 ## Schriften
 Inter (The Inter Project Authors) und Russo One (Jovanny Lemonad) stehen unter der SIL Open Font License 1.1.
+
+## Drum-Mappings
+Die Mappings ausser EZdrummer 3, MT Power Drum Kit 2 und General MIDI stammen von drumverter.com (Projekt remidi von nullcrimson, MIT-Lizenz). Sie sind ungeprüft. Alle Produktnamen sind Marken ihrer Inhaber. Drummed ist mit keinem dieser Hersteller verbunden.

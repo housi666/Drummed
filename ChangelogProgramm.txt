@@ -1,6 +1,18 @@
-Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.8.0 · Build 39 · 05.12.2026
+- neu: Eigene Mappings: im Fenster Mappings neu erstellen, kopieren, umbenennen und je Lane die Note einstellen
+- neu: Mappings exportieren und importieren (.drummedmap), auch die mitgelieferten exportierbar
+- neu: Eigene Mappings gelten in allen Projekten, das Projekt speichert eine Kopie (für andere Rechner)
+- neu: Fenster Mappings über die Ziel-Tafel („Mappings verwalten …“) und Menü > Mappings
+- besser: Notennamen mit Instrument, z. B. „Kick Hit“ statt „Hit“
+
+# v0.0.7.0 · Build 38 · 05.12.2026
+- neu: 21 weitere Ziel-Mappings: General MIDI und 20 ungeprüfte (u. a. Superior Drummer 3, SSD 5, GetGood Drums, BFD3, Addictive Drums 2)
+- neu: Ziel-Tafel getrennt in geprüft und ungeprüft, Hauptnoten je Ziel im Projekt gespeichert
+- neu: Bei den weiteren Zielen alle Noten der Gruppe als Hauptnote wählbar
 
 # v0.0.6.0 · Build 37 · 05.12.2026
 - neu: Ziel-Mapping wählbar: EZdrummer 3 oder MT Power Drum Kit 2, je Spur im Projekt gespeichert

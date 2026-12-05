@@ -1,0 +1,9443 @@
+{
+ "_header": "Drummed v0.0.7.0 · Build 38 · 2026-12-05 · DrumMaps (Quelle: DrumMaps v0.0.1 · Build 1 von Housi; eingebettet)",
+ "_info": {
+  "noteNames": "note_c3 = Yamaha/Toontrack/Cubase (60=C3), note_c4 = Reaper-Standard (60=C4)",
+  "labels": "normalisierte Rollen-Bezeichnungen (drumverter.com), nicht die Original-Artikulationsnamen der Hersteller",
+  "status": "GM = Standard; EZD3 und MT Power = echte Exporte; alle anderen ungeprüft (drumverter.com), vor Verwendung im Plugin gegenprüfen"
+ },
+ "maps": {
+  "general-midi": {
+   "name": "General MIDI (GM Level 1)",
+   "maker": "MIDI Association",
+   "source": "GM-Standard / drumverter.com",
+   "status": "Standard",
+   "count": 49,
+   "notes": [
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Percussion",
+     "label": "Sticks"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare 2"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 4"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Percussion",
+     "label": "Vibraslap"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride 2"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Percussion",
+     "label": "Bongo High"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Percussion",
+     "label": "Bongo Low"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Percussion",
+     "label": "Conga High (Mute)"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Percussion",
+     "label": "Conga High"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Percussion",
+     "label": "Conga Low"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Percussion",
+     "label": "Timbale High"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Percussion",
+     "label": "Timbale Low"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Percussion",
+     "label": "Agogo High"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Percussion",
+     "label": "Agogo Low"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Percussion",
+     "label": "Whistle Short"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Percussion",
+     "label": "Whistle Long"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Percussion",
+     "label": "Guiro Short"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Percussion",
+     "label": "Guiro Long"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Percussion",
+     "label": "Claves"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Percussion",
+     "label": "Wood Block High"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Percussion",
+     "label": "Wood Block Low"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Percussion",
+     "label": "Cuica (Mute)"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Percussion",
+     "label": "Cuica"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Percussion",
+     "label": "Triangle (Mute)"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Percussion",
+     "label": "Triangle"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Percussion",
+     "label": "Shaker"
+    }
+   ]
+  },
+  "mt-power-drum-kit-2": {
+   "name": "MT Power Drum Kit 2 (echtes Mapping)",
+   "maker": "Manda Audio",
+   "source": "Mapping_MTPower.csv im Projekt Drummed (Screenshot Settings > Mapping, 28.11.2026)",
+   "status": "geprüft – aus dem Plugin abgelesen",
+   "count": 28,
+   "notes": [
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Kick",
+     "label": "Kick – Alt 1"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick – Alt 2"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick – Main"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side-Stick – Main"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare – Main"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare – Alt 1"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare – Alt 2"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Tom Low – Main"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat closed – Main"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Tom Low – Alt 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat half open – Main"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Tom Mid – Main"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat open – Main"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Tom Mid – Alt 1"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Tom Hi – Main"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash L – Main"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Tom Hi – Alt 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride – Main"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China – Main"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Bell – Main"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash – Main"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash R – Main"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash R choked – Main"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat open – Alt 1"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat half open – Alt 1"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat closed – Alt 1"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat closed – Alt 2"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Hi-Hat",
+     "label": "HH - Pedal chick – Main"
+    }
+   ]
+  },
+  "ezdrummer-3": {
+   "name": "EZdrummer 3 (Kit Bright Room, echter Export)",
+   "maker": "Toontrack",
+   "source": "Mapping_EZD3.csv im Projekt Drummed (aus EZD3 Mapping.pdf, 28.11.2026)",
+   "status": "geprüft – echter Export aus EZD3",
+   "count": 125,
+   "notes": [
+    {
+     "note": 1,
+     "note_c3": "C#-2",
+     "note_c4": "C#-1",
+     "group": "Percussion",
+     "label": "One Shot – Hit"
+    },
+    {
+     "note": 2,
+     "note_c3": "D-2",
+     "note_c4": "D-1",
+     "group": "Percussion",
+     "label": "Shaker – Shake Hit Immediate"
+    },
+    {
+     "note": 3,
+     "note_c3": "D#-2",
+     "note_c4": "D#-1",
+     "group": "Percussion",
+     "label": "Tambourine – Shake Hit Immediate"
+    },
+    {
+     "note": 6,
+     "note_c3": "F#-2",
+     "note_c4": "F#-1",
+     "group": "Snare",
+     "label": "Snare – Zone Trigger"
+    },
+    {
+     "note": 7,
+     "note_c3": "G-2",
+     "note_c4": "G-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Edge Trigger"
+    },
+    {
+     "note": 8,
+     "note_c3": "G#-2",
+     "note_c4": "G#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Tip Trigger"
+    },
+    {
+     "note": 9,
+     "note_c3": "A-2",
+     "note_c4": "A-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Tip Trigger"
+    },
+    {
+     "note": 10,
+     "note_c3": "A#-2",
+     "note_c4": "A#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Pedal Closed"
+    },
+    {
+     "note": 11,
+     "note_c3": "B-2",
+     "note_c4": "B-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Tip"
+    },
+    {
+     "note": 12,
+     "note_c3": "C-1",
+     "note_c4": "C0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 0"
+    },
+    {
+     "note": 13,
+     "note_c3": "C#-1",
+     "note_c4": "C#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 1"
+    },
+    {
+     "note": 14,
+     "note_c3": "D-1",
+     "note_c4": "D0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 2"
+    },
+    {
+     "note": 15,
+     "note_c3": "D#-1",
+     "note_c4": "D#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 3"
+    },
+    {
+     "note": 16,
+     "note_c3": "E-1",
+     "note_c4": "E0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 4"
+    },
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Tip 5"
+    },
+    {
+     "note": 18,
+     "note_c3": "F#-1",
+     "note_c4": "F#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Edge Trigger"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Tip Trigger"
+    },
+    {
+     "note": 20,
+     "note_c3": "G#-1",
+     "note_c4": "G#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Edge Trigger"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Pedal Closed"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Edge"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Pedal Open"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 1"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 2"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 3"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Becken",
+     "label": "Crash 2 – Bow"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "Crash 2 – Crash"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Ride – Bow"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Becken",
+     "label": "Crash 3 – Bow"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Becken",
+     "label": "Crash 3 – Crash"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Snare",
+     "label": "Snare – Edge"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Kick",
+     "label": "Kick – Hit"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick – Hit"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick – Hit"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Snare – Sidestick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare – Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floortom 2 – Center"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floortom 1 – Center"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Pedal Closed"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Racktom 3 – Center"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 2"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Racktom 2 – Center"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Racktom 1 – Center"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 2 – Crash"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 2 – Muted Hit"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride – Bow"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China – Crash"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "China – Muted Hit"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash – Crash"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Splash – Muted Hit"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 3 – Crash"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 3 – Muted Hit"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride – Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 4"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Tip"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Tight Edge"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Tight Tip"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 0"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Edge"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Snare",
+     "label": "Snare – Sidestick"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Snare",
+     "label": "Snare – Rim Only"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Toms",
+     "label": "Floortom 2 – Rim Only"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Toms",
+     "label": "Floortom 2 – Rimshot"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Toms",
+     "label": "Floortom 1 – Rim Only"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Toms",
+     "label": "Floortom 1 – Rimshot"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Snare",
+     "label": "Snare – Rim Only"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Toms",
+     "label": "Racktom 3 – Rim Only"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Toms",
+     "label": "Racktom 3 – Rimshot"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Toms",
+     "label": "Racktom 2 – Rim Only"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Toms",
+     "label": "Racktom 2 – Rimshot"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Toms",
+     "label": "Racktom 1 – Rim Only"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Toms",
+     "label": "Racktom 1 – Rimshot"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Becken",
+     "label": "Crash 1 – Muted Hit"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Becken",
+     "label": "Crash 1 – Bow"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Becken",
+     "label": "Crash 1 – Crash"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Becken",
+     "label": "Crash 1 – Bow"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Becken",
+     "label": "Crash 2 – Bow"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Crash 2 – Crash"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 2 – Muted Hit"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Crash 4 – Muted Hit"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Becken",
+     "label": "Crash 4 – Bow"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Crash 4 – Crash"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Becken",
+     "label": "Crash 4 – Muted Hit"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Becken",
+     "label": "Crash 3 – Bow"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Becken",
+     "label": "Crash 3 – Crash"
+    },
+    {
+     "note": 104,
+     "note_c3": "G#6",
+     "note_c4": "G#7",
+     "group": "Becken",
+     "label": "Ride – Bow"
+    },
+    {
+     "note": 105,
+     "note_c3": "A6",
+     "note_c4": "A7",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 106,
+     "note_c3": "A#6",
+     "note_c4": "A#7",
+     "group": "Becken",
+     "label": "Crash 3 – Muted Hit"
+    },
+    {
+     "note": 107,
+     "note_c3": "B6",
+     "note_c4": "B7",
+     "group": "Becken",
+     "label": "China – Muted Hit"
+    },
+    {
+     "note": 108,
+     "note_c3": "C7",
+     "note_c4": "C8",
+     "group": "Becken",
+     "label": "China – Bow"
+    },
+    {
+     "note": 109,
+     "note_c3": "C#7",
+     "note_c4": "C#8",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 110,
+     "note_c3": "D7",
+     "note_c4": "D8",
+     "group": "Becken",
+     "label": "China – Crash"
+    },
+    {
+     "note": 111,
+     "note_c3": "D#7",
+     "note_c4": "D#8",
+     "group": "Becken",
+     "label": "China – Bow"
+    },
+    {
+     "note": 112,
+     "note_c3": "E7",
+     "note_c4": "E8",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 113,
+     "note_c3": "F7",
+     "note_c4": "F8",
+     "group": "Becken",
+     "label": "Ride – Bow"
+    },
+    {
+     "note": 114,
+     "note_c3": "F#7",
+     "note_c4": "F#8",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 115,
+     "note_c3": "G7",
+     "note_c4": "G8",
+     "group": "Becken",
+     "label": "Ride – Edge"
+    },
+    {
+     "note": 116,
+     "note_c3": "G#7",
+     "note_c4": "G#8",
+     "group": "Becken",
+     "label": "Ride – Bow"
+    },
+    {
+     "note": 117,
+     "note_c3": "A7",
+     "note_c4": "A8",
+     "group": "Becken",
+     "label": "Ride – Bell"
+    },
+    {
+     "note": 118,
+     "note_c3": "A#7",
+     "note_c4": "A#8",
+     "group": "Becken",
+     "label": "Ride – Muted Hit"
+    },
+    {
+     "note": 119,
+     "note_c3": "B7",
+     "note_c4": "B8",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Tip"
+    },
+    {
+     "note": 120,
+     "note_c3": "C8",
+     "note_c4": "C9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 0"
+    },
+    {
+     "note": 121,
+     "note_c3": "C#8",
+     "note_c4": "C#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 4"
+    },
+    {
+     "note": 122,
+     "note_c3": "D8",
+     "note_c4": "D9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Closed Edge"
+    },
+    {
+     "note": 123,
+     "note_c3": "D#8",
+     "note_c4": "D#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 2"
+    },
+    {
+     "note": 124,
+     "note_c3": "E8",
+     "note_c4": "E9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat – Open Edge 5"
+    },
+    {
+     "note": 125,
+     "note_c3": "F8",
+     "note_c4": "F9",
+     "group": "Snare",
+     "label": "Snare – Center"
+    },
+    {
+     "note": 126,
+     "note_c3": "F#8",
+     "note_c4": "F#9",
+     "group": "Snare",
+     "label": "Snare – Rimshot"
+    },
+    {
+     "note": 127,
+     "note_c3": "G8",
+     "note_c4": "G9",
+     "group": "Snare",
+     "label": "Snare – Sidestick"
+    }
+   ]
+  },
+  "superior-drummer-3": {
+   "name": "Superior Drummer 3 (Toontrack GM Extended)",
+   "maker": "Toontrack",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft – Toontrack-Grundlayout; Becken-Slots ab Note 83 sind je Kit anders (Vergleich mit EZD3 Bright Room zeigt starke Abweichungen)",
+   "count": 125,
+   "notes": [
+    {
+     "note": 1,
+     "note_c3": "C#-2",
+     "note_c4": "C#-1",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 2,
+     "note_c3": "D-2",
+     "note_c4": "D-1",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 3,
+     "note_c3": "D#-2",
+     "note_c4": "D#-1",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 6,
+     "note_c3": "F#-2",
+     "note_c4": "F#-1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 7,
+     "note_c3": "G-2",
+     "note_c4": "G-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 8,
+     "note_c3": "G#-2",
+     "note_c4": "G#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 9,
+     "note_c3": "A-2",
+     "note_c4": "A-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Bell"
+    },
+    {
+     "note": 10,
+     "note_c3": "A#-2",
+     "note_c4": "A#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 11,
+     "note_c3": "B-2",
+     "note_c4": "B-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 12,
+     "note_c3": "C-1",
+     "note_c4": "C0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Tip"
+    },
+    {
+     "note": 13,
+     "note_c3": "C#-1",
+     "note_c4": "C#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Tip"
+    },
+    {
+     "note": 14,
+     "note_c3": "D-1",
+     "note_c4": "D0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Tip"
+    },
+    {
+     "note": 15,
+     "note_c3": "D#-1",
+     "note_c4": "D#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Tip"
+    },
+    {
+     "note": 16,
+     "note_c3": "E-1",
+     "note_c4": "E0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4 Tip"
+    },
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 5 Tip"
+    },
+    {
+     "note": 18,
+     "note_c3": "F#-1",
+     "note_c4": "F#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 20,
+     "note_c3": "G#-1",
+     "note_c4": "G#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Bell"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Edge"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Edge"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Edge"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Becken",
+     "label": "Crash 2 Bow Tip"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "Crash 2 Bell"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Becken",
+     "label": "Ride Bell Tip"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Becken",
+     "label": "Crash 4 Bow Tip"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Becken",
+     "label": "Crash 4 Bell"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Edge"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride Bow Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4 Edge"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Edge"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Snare",
+     "label": "Snare Rim"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rim"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rimshot"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Toms",
+     "label": "Rack Tom 3 Rim"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Toms",
+     "label": "Rack Tom 3 Rimshot"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Becken",
+     "label": "Crash 1 Bow Tip"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Becken",
+     "label": "Crash 1 Bell"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Becken",
+     "label": "Crash 1 Bow"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Becken",
+     "label": "Crash 1 Bell Tip"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Becken",
+     "label": "Crash 2 Bow Tip"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Crash 2 Bell"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Crash 2 Bow"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Crash 2 Bell Tip"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Becken",
+     "label": "Crash 3 Bow Tip"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Becken",
+     "label": "Crash 3 Bell"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Becken",
+     "label": "Crash 3 Bow"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Becken",
+     "label": "Crash 3 Bell Tip"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Becken",
+     "label": "Crash 4 Bow Tip"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Becken",
+     "label": "Crash 4 Bell"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 104,
+     "note_c3": "G#6",
+     "note_c4": "G#7",
+     "group": "Becken",
+     "label": "Crash 4 Bow"
+    },
+    {
+     "note": 105,
+     "note_c3": "A6",
+     "note_c4": "A7",
+     "group": "Becken",
+     "label": "Crash 4 Bell Tip"
+    },
+    {
+     "note": 106,
+     "note_c3": "A#6",
+     "note_c4": "A#7",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 107,
+     "note_c3": "B6",
+     "note_c4": "B7",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 108,
+     "note_c3": "C7",
+     "note_c4": "C8",
+     "group": "Becken",
+     "label": "China 1 Bow Tip"
+    },
+    {
+     "note": 109,
+     "note_c3": "C#7",
+     "note_c4": "C#8",
+     "group": "Becken",
+     "label": "China 1 Bell"
+    },
+    {
+     "note": 110,
+     "note_c3": "D7",
+     "note_c4": "D8",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 111,
+     "note_c3": "D#7",
+     "note_c4": "D#8",
+     "group": "Becken",
+     "label": "China 1 Bow"
+    },
+    {
+     "note": 112,
+     "note_c3": "E7",
+     "note_c4": "E8",
+     "group": "Becken",
+     "label": "China 1 Bell Tip"
+    },
+    {
+     "note": 113,
+     "note_c3": "F7",
+     "note_c4": "F8",
+     "group": "Becken",
+     "label": "Ride Bow Tip"
+    },
+    {
+     "note": 114,
+     "note_c3": "F#7",
+     "note_c4": "F#8",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 115,
+     "note_c3": "G7",
+     "note_c4": "G8",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 116,
+     "note_c3": "G#7",
+     "note_c4": "G#8",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 117,
+     "note_c3": "A7",
+     "note_c4": "A8",
+     "group": "Becken",
+     "label": "Ride Bell Tip"
+    },
+    {
+     "note": 118,
+     "note_c3": "A#7",
+     "note_c4": "A#8",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 119,
+     "note_c3": "B7",
+     "note_c4": "B8",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Bell"
+    },
+    {
+     "note": 120,
+     "note_c3": "C8",
+     "note_c4": "C9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Bell"
+    },
+    {
+     "note": 121,
+     "note_c3": "C#8",
+     "note_c4": "C#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Bell"
+    },
+    {
+     "note": 122,
+     "note_c3": "D8",
+     "note_c4": "D9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Bell"
+    },
+    {
+     "note": 123,
+     "note_c3": "D#8",
+     "note_c4": "D#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Bell"
+    },
+    {
+     "note": 124,
+     "note_c3": "E8",
+     "note_c4": "E9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4 Bell"
+    },
+    {
+     "note": 125,
+     "note_c3": "F8",
+     "note_c4": "F9",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 126,
+     "note_c3": "F#8",
+     "note_c4": "F#9",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 127,
+     "note_c3": "G8",
+     "note_c4": "G9",
+     "group": "Snare",
+     "label": "Side Stick"
+    }
+   ]
+  },
+  "ezdrummer-2": {
+   "name": "EZdrummer 2",
+   "maker": "Toontrack",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft – Layout wie EZD3, Bezeichnungen gröber",
+   "count": 127,
+   "notes": [
+    {
+     "note": 1,
+     "note_c3": "C#-2",
+     "note_c4": "C#-1",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 2,
+     "note_c3": "D-2",
+     "note_c4": "D-1",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 3,
+     "note_c3": "D#-2",
+     "note_c4": "D#-1",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 4,
+     "note_c3": "E-2",
+     "note_c4": "E-1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 5,
+     "note_c3": "F-2",
+     "note_c4": "F-1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 6,
+     "note_c3": "F#-2",
+     "note_c4": "F#-1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 7,
+     "note_c3": "G-2",
+     "note_c4": "G-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 8,
+     "note_c3": "G#-2",
+     "note_c4": "G#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 9,
+     "note_c3": "A-2",
+     "note_c4": "A-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 10,
+     "note_c3": "A#-2",
+     "note_c4": "A#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 11,
+     "note_c3": "B-2",
+     "note_c4": "B-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 12,
+     "note_c3": "C-1",
+     "note_c4": "C0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 13,
+     "note_c3": "C#-1",
+     "note_c4": "C#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 14,
+     "note_c3": "D-1",
+     "note_c4": "D0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 15,
+     "note_c3": "D#-1",
+     "note_c4": "D#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 16,
+     "note_c3": "E-1",
+     "note_c4": "E0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 18,
+     "note_c3": "F#-1",
+     "note_c4": "F#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 20,
+     "note_c3": "G#-1",
+     "note_c4": "G#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rimshot"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Toms",
+     "label": "Rack Tom 3 Rimshot"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 104,
+     "note_c3": "G#6",
+     "note_c4": "G#7",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 105,
+     "note_c3": "A6",
+     "note_c4": "A7",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 106,
+     "note_c3": "A#6",
+     "note_c4": "A#7",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 107,
+     "note_c3": "B6",
+     "note_c4": "B7",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 108,
+     "note_c3": "C7",
+     "note_c4": "C8",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 109,
+     "note_c3": "C#7",
+     "note_c4": "C#8",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 110,
+     "note_c3": "D7",
+     "note_c4": "D8",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 111,
+     "note_c3": "D#7",
+     "note_c4": "D#8",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 112,
+     "note_c3": "E7",
+     "note_c4": "E8",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 113,
+     "note_c3": "F7",
+     "note_c4": "F8",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 114,
+     "note_c3": "F#7",
+     "note_c4": "F#8",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 115,
+     "note_c3": "G7",
+     "note_c4": "G8",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 116,
+     "note_c3": "G#7",
+     "note_c4": "G#8",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 117,
+     "note_c3": "A7",
+     "note_c4": "A8",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 118,
+     "note_c3": "A#7",
+     "note_c4": "A#8",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 119,
+     "note_c3": "B7",
+     "note_c4": "B8",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 120,
+     "note_c3": "C8",
+     "note_c4": "C9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 121,
+     "note_c3": "C#8",
+     "note_c4": "C#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 122,
+     "note_c3": "D8",
+     "note_c4": "D9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 123,
+     "note_c3": "D#8",
+     "note_c4": "D#9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 124,
+     "note_c3": "E8",
+     "note_c4": "E9",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 125,
+     "note_c3": "F8",
+     "note_c4": "F9",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 126,
+     "note_c3": "F#8",
+     "note_c4": "F#9",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 127,
+     "note_c3": "G8",
+     "note_c4": "G9",
+     "group": "Snare",
+     "label": "Side Stick"
+    }
+   ]
+  },
+  "addictive-drums-2": {
+   "name": "Addictive Drums 2",
+   "maker": "XLN Audio",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen; Basis: offizielle XLN-Keymap-PDF",
+   "status": "ungeprüft",
+   "count": 70,
+   "notes": [
+    {
+     "note": 3,
+     "note_c3": "D#-2",
+     "note_c4": "D#-1",
+     "group": "Becken",
+     "label": "Ride 2"
+    },
+    {
+     "note": 4,
+     "note_c3": "E-2",
+     "note_c4": "E-1",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 6,
+     "note_c3": "F#-2",
+     "note_c4": "F#-1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 7,
+     "note_c3": "G-2",
+     "note_c4": "G-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 8,
+     "note_c3": "G#-2",
+     "note_c4": "G#-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 9,
+     "note_c3": "A-2",
+     "note_c4": "A-1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Bell"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Snare",
+     "label": "Snare Rim"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Bell"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rimshot"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Percussion",
+     "label": "Sticks"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Becken",
+     "label": "Ride 2"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Becken",
+     "label": "Ride 2 Bell"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Becken",
+     "label": "Ride 2 Edge"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Becken",
+     "label": "Ride 2 (Mute)"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Crash 6"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 6 (Mute)"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 104,
+     "note_c3": "G#6",
+     "note_c4": "G#7",
+     "group": "Percussion",
+     "label": "Percussion"
+    }
+   ]
+  },
+  "ssd-5": {
+   "name": "Steven Slate Drums 5 / 5.5",
+   "maker": "Steven Slate Audio",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 72,
+   "notes": [
+    {
+     "note": 12,
+     "note_c3": "C-1",
+     "note_c4": "C0",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rim"
+    },
+    {
+     "note": 14,
+     "note_c3": "D-1",
+     "note_c4": "D0",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 16,
+     "note_c3": "E-1",
+     "note_c4": "E0",
+     "group": "Toms",
+     "label": "Rack Tom 3 Rim"
+    },
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick (Left)"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Rim"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride Bow Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Tip"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Tip"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Tip"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Tip"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Becken",
+     "label": "Bell 1"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Becken",
+     "label": "Bell 2"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Splash 1 Bow Tip"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Crash 1 Bow Tip"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Crash 2 Bow Tip"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "China 1 Bow Tip"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 4 Bow Tip"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Crash 3 Bow Tip"
+    }
+   ]
+  },
+  "bfd-3": {
+   "name": "BFD3",
+   "maker": "inMusic / FXpansion",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen; liegt eine Oktave tiefer als die meisten",
+   "status": "ungeprüft",
+   "count": 75,
+   "notes": [
+    {
+     "note": 18,
+     "note_c3": "F#-1",
+     "note_c4": "F#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 20,
+     "note_c3": "G#-1",
+     "note_c4": "G#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Bell"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Tip"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Edge"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose Edge"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Tip"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Becken",
+     "label": "Crash 5"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Edge"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Crash 1 Bow"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Crash 3 Bow"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Edge"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 2 Bow"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 4 Bow"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Bell"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Crash 5 Bow"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Crash 1 Bell"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "Crash 3 Bell"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "Crash 2 Bell"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "Crash 4 Bell"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Crash 5 Bell"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Becken",
+     "label": "Crash 5"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Becken",
+     "label": "Crash 5 (Mute)"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Snare",
+     "label": "Snare Rim"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Percussion",
+     "label": "Percussion"
+    }
+   ]
+  },
+  "ggd-invasion": {
+   "name": "GetGood Drums Invasion (auch One Kit Wonder, Standard 'Invasion')",
+   "maker": "GetGood Drums",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 47,
+   "notes": [
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Kick",
+     "label": "Kick (Alt)"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Kick",
+     "label": "Kick (Left)"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Snare",
+     "label": "Snare (Off)"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Toms",
+     "label": "Floor Tom 3"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Closed"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 1"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Becken",
+     "label": "Splash 2 (Mute)"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Becken",
+     "label": "Bell 1"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Becken",
+     "label": "Bell 2"
+    }
+   ]
+  },
+  "ggd-modern-massive-2": {
+   "name": "GetGood Drums Modern & Massive 2",
+   "maker": "GetGood Drums",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 34,
+   "notes": [
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare (Off)"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    }
+   ]
+  },
+  "ugritone-kvlt-2": {
+   "name": "Ugritone KVLT Drums II",
+   "maker": "Ugritone",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 23,
+   "notes": [
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Rack Tom 4"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "China 2"
+    }
+   ]
+  },
+  "perfect-drums": {
+   "name": "Perfect Drums",
+   "maker": "Naughty Seal Audio",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 33,
+   "notes": [
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Ghost Note"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Splash 1 Bow Tip"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Bell 1"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    }
+   ]
+  },
+  "mixwave-duplantier": {
+   "name": "MixWave Gojira – Mario Duplantier",
+   "maker": "MixWave",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 64,
+   "notes": [
+    {
+     "note": 12,
+     "note_c3": "C-1",
+     "note_c4": "C0",
+     "group": "Percussion",
+     "label": "Timbale High"
+    },
+    {
+     "note": 13,
+     "note_c3": "C#-1",
+     "note_c4": "C#0",
+     "group": "Percussion",
+     "label": "Timbale High"
+    },
+    {
+     "note": 14,
+     "note_c3": "D-1",
+     "note_c4": "D0",
+     "group": "Percussion",
+     "label": "Timbale Low"
+    },
+    {
+     "note": 15,
+     "note_c3": "D#-1",
+     "note_c4": "D#0",
+     "group": "Percussion",
+     "label": "Timbale Low"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Snare",
+     "label": "Snare (Off)"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Percussion",
+     "label": "Sticks"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Stack 2 Bow Tip"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Ride Bell Tip"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Stack 2"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "Stack 2"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Becken",
+     "label": "Stack 2 (Mute)"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 5"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 6"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    }
+   ]
+  },
+  "mixwave-archey": {
+   "name": "MixWave Lorna Shore – Austin Archey",
+   "maker": "MixWave",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 67,
+   "notes": [
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rim"
+    },
+    {
+     "note": 19,
+     "note_c3": "G-1",
+     "note_c4": "G0",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Percussion",
+     "label": "Sticks"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Edge"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC Tip"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick (Left)"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Edge"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Splash 3"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Becken",
+     "label": "Splash 3 (Mute)"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Becken",
+     "label": "Splash 2 (Mute)"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Edge"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Edge"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Edge"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Edge"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Tip"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2 Tip"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3 Tip"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Splash 3 (Mute)"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Becken",
+     "label": "Splash 2 (Mute)"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 107,
+     "note_c3": "B6",
+     "note_c4": "B7",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    }
+   ]
+  },
+  "bogren-krimh": {
+   "name": "Bogren Digital Krimh Drums",
+   "maker": "Bogren Digital",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 52,
+   "notes": [
+    {
+     "note": 17,
+     "note_c3": "F-1",
+     "note_c4": "F0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC"
+    },
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Kick",
+     "label": "Kick (Left)"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Snare",
+     "label": "Snare (Off)"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Toms",
+     "label": "Floor Tom 3"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 5"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1 Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 4"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Crash 4 (Mute)"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Closed"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 5"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Becken",
+     "label": "Splash 2 (Mute)"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Closed"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 1"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 2"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 3"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 4"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 5"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Hi-Hat",
+     "label": "Aux Hat 1 Open 6"
+    }
+   ]
+  },
+  "odeholm": {
+   "name": "Odeholm Drums",
+   "maker": "Odeholm Audio",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 34,
+   "notes": [
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick (Left)"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Ride Bow Tip"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Becken",
+     "label": "Splash 2 (Mute)"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Becken",
+     "label": "Bell 1"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Becken",
+     "label": "Bell 1 (Mute)"
+    }
+   ]
+  },
+  "solemn-tones-mjolnir": {
+   "name": "Solemn Tones Mjölnir Drums",
+   "maker": "Solemn Tones",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 21,
+   "notes": [
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Ghost Note"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    }
+   ]
+  },
+  "ml-drums": {
+   "name": "ML Drums",
+   "maker": "ML Sound Lab",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 35,
+   "notes": [
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Crash 3"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Splash 2"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "China 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "China 3"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Becken",
+     "label": "Crash 3 (Mute)"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Becken",
+     "label": "China 2 (Mute)"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Becken",
+     "label": "Bell 1"
+    }
+   ]
+  },
+  "ni-studio-drummer": {
+   "name": "Native Instruments Studio Drummer",
+   "maker": "Native Instruments",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 77,
+   "notes": [
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 24,
+     "note_c3": "C0",
+     "note_c4": "C1",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 25,
+     "note_c3": "C#0",
+     "note_c4": "C#1",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Percussion",
+     "label": "Percussion"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Percussion",
+     "label": "Sticks"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat CC"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Becken",
+     "label": "Crash 1 Bow Tip"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Becken",
+     "label": "Crash 1 Bell"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Becken",
+     "label": "Crash 2 Bow Tip"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Becken",
+     "label": "Crash 2 Bell"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Becken",
+     "label": "China 1 Bow Tip"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Snare",
+     "label": "Snare Rim"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Snare",
+     "label": "Snare Flam"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Snare",
+     "label": "Snare Ruff"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Snare",
+     "label": "Snare (Off)"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rimshot"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rim"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rim"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rim"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rim"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 3"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 83,
+     "note_c3": "B4",
+     "note_c4": "B5",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 84,
+     "note_c3": "C5",
+     "note_c4": "C6",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 85,
+     "note_c3": "C#5",
+     "note_c4": "C#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 86,
+     "note_c3": "D5",
+     "note_c4": "D6",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 87,
+     "note_c3": "D#5",
+     "note_c4": "D#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Tight Tip"
+    },
+    {
+     "note": 88,
+     "note_c3": "E5",
+     "note_c4": "E6",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 89,
+     "note_c3": "F5",
+     "note_c4": "F6",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 90,
+     "note_c3": "F#5",
+     "note_c4": "F#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    }
+   ]
+  },
+  "logic-pro-drummer": {
+   "name": "Logic Pro Drummer / Drum Kit Designer",
+   "maker": "Apple",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 31,
+   "notes": [
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Snare",
+     "label": "Snare (Side)"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 2"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Percussion",
+     "label": "Sticks"
+    }
+   ]
+  },
+  "guitar-pro": {
+   "name": "Guitar Pro (Drum-Export)",
+   "maker": "Arobas Music",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft – wichtig, falls Drums aus Guitar-Pro-Tabs kommen",
+   "count": 82,
+   "notes": [
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 33,
+     "note_c3": "A0",
+     "note_c4": "A1",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 34,
+     "note_c3": "A#0",
+     "note_c4": "A#1",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 35,
+     "note_c3": "B0",
+     "note_c4": "B1",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Percussion",
+     "label": "Clap"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 4"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 1"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 3"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 54,
+     "note_c3": "F#2",
+     "note_c4": "F#3",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 56,
+     "note_c3": "G#2",
+     "note_c4": "G#3",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Percussion",
+     "label": "Vibraslap"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 60,
+     "note_c3": "C3",
+     "note_c4": "C4",
+     "group": "Percussion",
+     "label": "Bongo High"
+    },
+    {
+     "note": 61,
+     "note_c3": "C#3",
+     "note_c4": "C#4",
+     "group": "Percussion",
+     "label": "Bongo Low"
+    },
+    {
+     "note": 62,
+     "note_c3": "D3",
+     "note_c4": "D4",
+     "group": "Percussion",
+     "label": "Conga High (Mute)"
+    },
+    {
+     "note": 63,
+     "note_c3": "D#3",
+     "note_c4": "D#4",
+     "group": "Percussion",
+     "label": "Conga High"
+    },
+    {
+     "note": 64,
+     "note_c3": "E3",
+     "note_c4": "E4",
+     "group": "Percussion",
+     "label": "Conga Low"
+    },
+    {
+     "note": 65,
+     "note_c3": "F3",
+     "note_c4": "F4",
+     "group": "Percussion",
+     "label": "Timbale High"
+    },
+    {
+     "note": 66,
+     "note_c3": "F#3",
+     "note_c4": "F#4",
+     "group": "Percussion",
+     "label": "Timbale Low"
+    },
+    {
+     "note": 67,
+     "note_c3": "G3",
+     "note_c4": "G4",
+     "group": "Percussion",
+     "label": "Agogo High"
+    },
+    {
+     "note": 68,
+     "note_c3": "G#3",
+     "note_c4": "G#4",
+     "group": "Percussion",
+     "label": "Agogo Low"
+    },
+    {
+     "note": 69,
+     "note_c3": "A3",
+     "note_c4": "A4",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 70,
+     "note_c3": "A#3",
+     "note_c4": "A#4",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 71,
+     "note_c3": "B3",
+     "note_c4": "B4",
+     "group": "Percussion",
+     "label": "Whistle Short"
+    },
+    {
+     "note": 72,
+     "note_c3": "C4",
+     "note_c4": "C5",
+     "group": "Percussion",
+     "label": "Whistle Long"
+    },
+    {
+     "note": 73,
+     "note_c3": "C#4",
+     "note_c4": "C#5",
+     "group": "Percussion",
+     "label": "Guiro Short"
+    },
+    {
+     "note": 74,
+     "note_c3": "D4",
+     "note_c4": "D5",
+     "group": "Percussion",
+     "label": "Guiro Long"
+    },
+    {
+     "note": 75,
+     "note_c3": "D#4",
+     "note_c4": "D#5",
+     "group": "Percussion",
+     "label": "Claves"
+    },
+    {
+     "note": 76,
+     "note_c3": "E4",
+     "note_c4": "E5",
+     "group": "Percussion",
+     "label": "Wood Block High"
+    },
+    {
+     "note": 77,
+     "note_c3": "F4",
+     "note_c4": "F5",
+     "group": "Percussion",
+     "label": "Wood Block Low"
+    },
+    {
+     "note": 78,
+     "note_c3": "F#4",
+     "note_c4": "F#5",
+     "group": "Percussion",
+     "label": "Cuica (Mute)"
+    },
+    {
+     "note": 79,
+     "note_c3": "G4",
+     "note_c4": "G5",
+     "group": "Percussion",
+     "label": "Cuica"
+    },
+    {
+     "note": 80,
+     "note_c3": "G#4",
+     "note_c4": "G#5",
+     "group": "Percussion",
+     "label": "Triangle (Mute)"
+    },
+    {
+     "note": 81,
+     "note_c3": "A4",
+     "note_c4": "A5",
+     "group": "Percussion",
+     "label": "Triangle"
+    },
+    {
+     "note": 82,
+     "note_c3": "A#4",
+     "note_c4": "A#5",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 91,
+     "note_c3": "G5",
+     "note_c4": "G6",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 92,
+     "note_c3": "G#5",
+     "note_c4": "G#6",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 93,
+     "note_c3": "A5",
+     "note_c4": "A6",
+     "group": "Becken",
+     "label": "Ride Edge"
+    },
+    {
+     "note": 94,
+     "note_c3": "A#5",
+     "note_c4": "A#6",
+     "group": "Becken",
+     "label": "Ride (Mute)"
+    },
+    {
+     "note": 95,
+     "note_c3": "B5",
+     "note_c4": "B6",
+     "group": "Becken",
+     "label": "Splash 1 (Mute)"
+    },
+    {
+     "note": 96,
+     "note_c3": "C6",
+     "note_c4": "C7",
+     "group": "Becken",
+     "label": "China 1 (Mute)"
+    },
+    {
+     "note": 97,
+     "note_c3": "C#6",
+     "note_c4": "C#7",
+     "group": "Becken",
+     "label": "Crash 1 (Mute)"
+    },
+    {
+     "note": 98,
+     "note_c3": "D6",
+     "note_c4": "D7",
+     "group": "Becken",
+     "label": "Crash 2 (Mute)"
+    },
+    {
+     "note": 99,
+     "note_c3": "D#6",
+     "note_c4": "D#7",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 100,
+     "note_c3": "E6",
+     "note_c4": "E7",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 101,
+     "note_c3": "F6",
+     "note_c4": "F7",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 102,
+     "note_c3": "F#6",
+     "note_c4": "F#7",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 103,
+     "note_c3": "G6",
+     "note_c4": "G7",
+     "group": "Percussion",
+     "label": "Cowbell"
+    },
+    {
+     "note": 104,
+     "note_c3": "G#6",
+     "note_c4": "G#7",
+     "group": "Percussion",
+     "label": "Bongo High"
+    },
+    {
+     "note": 105,
+     "note_c3": "A6",
+     "note_c4": "A7",
+     "group": "Percussion",
+     "label": "Bongo High"
+    },
+    {
+     "note": 106,
+     "note_c3": "A#6",
+     "note_c4": "A#7",
+     "group": "Percussion",
+     "label": "Bongo Low"
+    },
+    {
+     "note": 107,
+     "note_c3": "B6",
+     "note_c4": "B7",
+     "group": "Percussion",
+     "label": "Bongo Low"
+    },
+    {
+     "note": 108,
+     "note_c3": "C7",
+     "note_c4": "C8",
+     "group": "Percussion",
+     "label": "Conga Low"
+    },
+    {
+     "note": 109,
+     "note_c3": "C#7",
+     "note_c4": "C#8",
+     "group": "Percussion",
+     "label": "Conga Low"
+    },
+    {
+     "note": 110,
+     "note_c3": "D7",
+     "note_c4": "D8",
+     "group": "Percussion",
+     "label": "Conga High"
+    },
+    {
+     "note": 111,
+     "note_c3": "D#7",
+     "note_c4": "D#8",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 112,
+     "note_c3": "E7",
+     "note_c4": "E8",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 113,
+     "note_c3": "F7",
+     "note_c4": "F8",
+     "group": "Percussion",
+     "label": "Tambourine"
+    },
+    {
+     "note": 117,
+     "note_c3": "A7",
+     "note_c4": "A8",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 118,
+     "note_c3": "A#7",
+     "note_c4": "A#8",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 119,
+     "note_c3": "B7",
+     "note_c4": "B8",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 120,
+     "note_c3": "C8",
+     "note_c4": "C9",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 122,
+     "note_c3": "D8",
+     "note_c4": "D9",
+     "group": "Percussion",
+     "label": "Shaker"
+    },
+    {
+     "note": 126,
+     "note_c3": "F#8",
+     "note_c4": "F#9",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 127,
+     "note_c3": "G8",
+     "note_c4": "G9",
+     "group": "Becken",
+     "label": "Ride Bell"
+    }
+   ]
+  },
+  "roland-td-27": {
+   "name": "Roland TD-27 (E-Drum-Modul)",
+   "maker": "Roland",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 28,
+   "notes": [
+    {
+     "note": 22,
+     "note_c3": "A#-1",
+     "note_c4": "A#0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Edge"
+    },
+    {
+     "note": 26,
+     "note_c3": "D0",
+     "note_c4": "D1",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 27,
+     "note_c3": "D#0",
+     "note_c4": "D#1",
+     "group": "Becken",
+     "label": "China 1 Bow"
+    },
+    {
+     "note": 28,
+     "note_c3": "E0",
+     "note_c4": "E1",
+     "group": "Becken",
+     "label": "China 1"
+    },
+    {
+     "note": 29,
+     "note_c3": "F0",
+     "note_c4": "F1",
+     "group": "Becken",
+     "label": "Splash 1 Bow Tip"
+    },
+    {
+     "note": 30,
+     "note_c3": "F#0",
+     "note_c4": "F#1",
+     "group": "Becken",
+     "label": "Splash 1"
+    },
+    {
+     "note": 31,
+     "note_c3": "G0",
+     "note_c4": "G1",
+     "group": "Becken",
+     "label": "Stack 1 Bow Tip"
+    },
+    {
+     "note": 32,
+     "note_c3": "G#0",
+     "note_c4": "G#1",
+     "group": "Becken",
+     "label": "Stack 1"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 37,
+     "note_c3": "C#1",
+     "note_c4": "C#2",
+     "group": "Snare",
+     "label": "Side Stick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed Tip"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4 Tip"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1 Bow"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 52,
+     "note_c3": "E2",
+     "note_c4": "E3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 53,
+     "note_c3": "F2",
+     "note_c4": "F3",
+     "group": "Becken",
+     "label": "Ride Bell"
+    },
+    {
+     "note": 55,
+     "note_c3": "G2",
+     "note_c4": "G3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2 Bow"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    },
+    {
+     "note": 59,
+     "note_c3": "B2",
+     "note_c4": "B3",
+     "group": "Becken",
+     "label": "Ride Edge"
+    }
+   ]
+  },
+  "alesis-nitro": {
+   "name": "Alesis Nitro / Surge (E-Drum)",
+   "maker": "Alesis",
+   "source": "drumverter.com (MIT, nullcrimson/remidi), normalisierte Bezeichnungen",
+   "status": "ungeprüft",
+   "count": 19,
+   "notes": [
+    {
+     "note": 21,
+     "note_c3": "A-1",
+     "note_c4": "A0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal Splash"
+    },
+    {
+     "note": 23,
+     "note_c3": "B-1",
+     "note_c4": "B0",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Loose"
+    },
+    {
+     "note": 36,
+     "note_c3": "C1",
+     "note_c4": "C2",
+     "group": "Kick",
+     "label": "Kick"
+    },
+    {
+     "note": 38,
+     "note_c3": "D1",
+     "note_c4": "D2",
+     "group": "Snare",
+     "label": "Snare"
+    },
+    {
+     "note": 39,
+     "note_c3": "D#1",
+     "note_c4": "D#2",
+     "group": "Toms",
+     "label": "Floor Tom 2 Rimshot"
+    },
+    {
+     "note": 40,
+     "note_c3": "E1",
+     "note_c4": "E2",
+     "group": "Snare",
+     "label": "Snare Rimshot"
+    },
+    {
+     "note": 41,
+     "note_c3": "F1",
+     "note_c4": "F2",
+     "group": "Toms",
+     "label": "Floor Tom 2"
+    },
+    {
+     "note": 42,
+     "note_c3": "F#1",
+     "note_c4": "F#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Closed"
+    },
+    {
+     "note": 43,
+     "note_c3": "G1",
+     "note_c4": "G2",
+     "group": "Toms",
+     "label": "Floor Tom 1"
+    },
+    {
+     "note": 44,
+     "note_c3": "G#1",
+     "note_c4": "G#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Pedal"
+    },
+    {
+     "note": 45,
+     "note_c3": "A1",
+     "note_c4": "A2",
+     "group": "Toms",
+     "label": "Rack Tom 2"
+    },
+    {
+     "note": 46,
+     "note_c3": "A#1",
+     "note_c4": "A#2",
+     "group": "Hi-Hat",
+     "label": "Hi-Hat Open 4"
+    },
+    {
+     "note": 47,
+     "note_c3": "B1",
+     "note_c4": "B2",
+     "group": "Toms",
+     "label": "Rack Tom 2 Rimshot"
+    },
+    {
+     "note": 48,
+     "note_c3": "C2",
+     "note_c4": "C3",
+     "group": "Toms",
+     "label": "Rack Tom 1"
+    },
+    {
+     "note": 49,
+     "note_c3": "C#2",
+     "note_c4": "C#3",
+     "group": "Becken",
+     "label": "Crash 1"
+    },
+    {
+     "note": 50,
+     "note_c3": "D2",
+     "note_c4": "D3",
+     "group": "Toms",
+     "label": "Rack Tom 1 Rimshot"
+    },
+    {
+     "note": 51,
+     "note_c3": "D#2",
+     "note_c4": "D#3",
+     "group": "Becken",
+     "label": "Ride"
+    },
+    {
+     "note": 57,
+     "note_c3": "A2",
+     "note_c4": "A3",
+     "group": "Becken",
+     "label": "Crash 2"
+    },
+    {
+     "note": 58,
+     "note_c3": "A#2",
+     "note_c4": "A#3",
+     "group": "Toms",
+     "label": "Floor Tom 1 Rimshot"
+    }
+   ]
+  }
+ }
+}

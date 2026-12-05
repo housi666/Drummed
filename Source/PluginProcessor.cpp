@@ -1,4 +1,4 @@
-// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -11,9 +11,10 @@ DrummedProcessor::DrummedProcessor()
 
 void DrummedProcessor::resetLaneNotes()
 {
-    for (int t = 0; t < Drummed::numTargets; ++t)
-        for (int i = 0; i < Drummed::numLanes(); ++i)
-            setNoteForLane (i, Drummed::defaultNote (i, t), t);
+    for (int t = 0; t < Drummed::numTargets(); ++t)
+        if (! Drummed::targetCustom (t))                                   // eigene Mappings nie zuruecksetzen
+            for (int i = 0; i < Drummed::numLanes(); ++i)
+                setNoteForLane (i, Drummed::defaultNote (i, t), t);
 }
 
 void DrummedProcessor::previewNote (int note, int velocity)
@@ -161,7 +162,9 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("collapsed", layout.collapsedToString());
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
     xml.setAttribute ("hostOn", hostOn.load());
-    xml.setAttribute ("target", target.load() == Drummed::targetMtPower ? "mtpower" : "ezd3");
+    xml.setAttribute ("target", Drummed::targetDef (target.load()).key);   // "ezd3", "mtpower" oder Schluessel aus DrumMaps.json
+    if (Drummed::targetCustom (target.load()))                              // Kopie des eigenen Mappings (fuer andere Rechner)
+        xml.createNewChildElement ("UserMap")->addTextElement (Drummed::MappingRegistry::get().toJson (target.load()));
     auto* lanesXml = xml.createNewChildElement ("Lanes");
     for (int i = 0; i < Drummed::numLanes(); ++i)
     {
@@ -169,6 +172,9 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
         e->setAttribute ("id", Drummed::laneDefs()[(size_t) i].id);
         e->setAttribute ("note", noteForLane (i, Drummed::targetEzd3));        // -1 = keine Ausgabe
         e->setAttribute ("noteMt", noteForLane (i, Drummed::targetMtPower));
+        for (int t = 2; t < Drummed::numTargets(); ++t)                       // weitere Ziele nur, wenn von Hand geaendert
+            if (noteForLane (i, t) != Drummed::defaultNote (i, t))
+                e->setAttribute ("n_" + Drummed::targetDef (t).key, noteForLane (i, t));
         if (laneNames[(size_t) i].isNotEmpty())
             e->setAttribute ("name", laneNames[(size_t) i]);
     }
@@ -220,6 +226,9 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
             {
                 setNoteForLane (lane, e->getIntAttribute ("note", Drummed::defaultNote (lane, Drummed::targetEzd3)), Drummed::targetEzd3);
                 setNoteForLane (lane, e->getIntAttribute ("noteMt", Drummed::defaultNote (lane, Drummed::targetMtPower)), Drummed::targetMtPower);
+                for (int t = 2; t < Drummed::numTargets(); ++t)
+                    if (! Drummed::targetCustom (t))
+                        setNoteForLane (lane, e->getIntAttribute ("n_" + Drummed::targetDef (t).key, Drummed::defaultNote (lane, t)), t);
                 laneNames[(size_t) lane] = e->getStringAttribute ("name").trim();
             }
         }
@@ -234,7 +243,24 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
     hostOn.store (xml->getBoolAttribute ("hostOn", true));
-    target.store (xml->getStringAttribute ("target") == "mtpower" ? Drummed::targetMtPower : Drummed::targetEzd3);
+    // Eigenes Mapping: fehlt es hier (anderer Rechner, geloescht), wird die Kopie aus dem Projekt uebernommen und global
+    // gespeichert. Gibt es den Schluessel schon, gilt das globale Mapping.
+    const auto targetKey = xml->getStringAttribute ("target", "ezd3");
+    if (auto* um = xml->getChildByName ("UserMap"))
+        if (Drummed::MappingRegistry::get().indexForKey (targetKey) < 0)
+        {
+            const auto json = um->getAllSubText();
+            if (juce::MessageManager::getInstanceWithoutCreating() != nullptr
+                && juce::MessageManager::getInstance()->isThisTheMessageThread())
+                Drummed::MappingRegistry::get().addFromJson (json, true);
+            else
+                juce::MessageManager::callAsync ([this, json, targetKey]
+                {
+                    if (Drummed::MappingRegistry::get().addFromJson (json, true) >= 0)
+                        target.store (Drummed::targetIndexForKey (targetKey));
+                });
+        }
+    target.store (Drummed::targetIndexForKey (targetKey));
     layoutVersion.fetch_add (1);
 }
 
