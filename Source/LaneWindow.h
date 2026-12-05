@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
 // Fenster "Instrumente" (Wunsch Housi 05.12.2026): alle Schlaege aus dem EZD3-Mapping als Lanes, einzeln ein- und ausblendbar.
 // Die Auswahl gilt fuer das Projekt (im Projekt gespeichert). Als Vorlage speicherbar und in jedem Projekt ladbar:
 // %APPDATA%\Drummed\Instrumente\*.drummedlanes (JSON: eingeblendete Lanes, Reihenfolge der Lanes und Gruppen).
@@ -92,7 +92,7 @@ namespace Drummed
             styleText (status, 12.0f);
             info.setJustificationType (juce::Justification::centredLeft);
             status.setJustificationType (juce::Justification::centredLeft);
-            info.setText (de ("Alle Schl\xc3\xa4ge aus dem EZdrummer-3-Mapping. Eingeschaltete Lanes stehen links im Hauptfenster. "
+            info.setText (de ("Alle Schl\xc3\xa4ge aus dem EZdrummer-3-Mapping. Eingeschaltete Lanes stehen links im Hauptfenster (Standard: alle). "
                               "Gilt f\xc3\xbcr dieses Projekt, als Vorlage f\xc3\xbcr andere Projekte speicherbar. Lanes mit Noten bleiben eingeschaltet."),
                           juce::dontSendNotification);
 
