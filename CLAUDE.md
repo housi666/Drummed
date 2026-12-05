@@ -44,6 +44,8 @@ Gemeinsame Regeln: ..\CLAUDE.md
   Standard-Style global in %APPDATA%\Drummed (nicht pro Projekt). Housi will „Blast hard“, nicht ständig „Normal“.
 - Ergebnis soll am Ende als normales MIDI-Item in Reaper landen (1 MIDI-Drum-Spur für Mastering und Release), danach braucht das Projekt das Plugin nicht mehr.
   Drei Wege (F6): Aufnahme der MIDI-Ausgabe (bisheriger Weg von Housi), Drag & Drop, Knopf „Ins Projekt schreiben“ (nur Reaper, Machbarkeit prüfen).
-- Repo: github.com/housi666/Drummed (GitHub Desktop). Housi committet und pusht selbst.
+- Repo: github.com/housi666/Drummed (GitHub Desktop). Claude darf committen, pushen und GitHub-Releases anlegen
+  (GitHub CLI, Konto housi666): Abweichung von Regel P25 auf Anweisung von Housi, 05.12.2026 (Regelwerk-Tabelle X21).
+  Release: Tag vX.Y.Z.R, nur das Setup aus fertig\ anhängen, kein Pre-Release, danach SHA-256 (digest) prüfen.
 - Plugin-Gerüst übernimmt den Aufbau von RoutedMidi und Shuttered (CMake, build.bat, Installer, Update-Funktion).
 - Update-Funktion kommt immer in Pre-Alpha, nicht erst in Beta (Regel von Housi, 28.11.2026).
