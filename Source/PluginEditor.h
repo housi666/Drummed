@@ -1,8 +1,8 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
-// Die uebrigen Knoepfe (Ansicht, Profil, Ziel-Mapping, Humanizer, Pinsel, Ausgabe) sind noch ohne Funktion.
+// Die uebrigen Knoepfe (Ansicht, Profil, Humanizer, Ausgabe) sind noch ohne Funktion.
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -13,6 +13,7 @@
 #include "GridEditor.h"
 #include "ButtonPopup.h"
 #include "MappingWindow.h"
+#include "PatternWindow.h"
 
 namespace Drummed
 {
@@ -155,7 +156,7 @@ private:
     {
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
-        juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, brushAnchor;
+        juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
         juce::Rectangle<float> tPos, tBpm, tSig;   // drei Displays im Bereich transport (Position, Tempo, Taktart)
     } A;
 
@@ -218,11 +219,22 @@ private:
     void startRename (const Drummed::LaneLayout::Row& r);
     void finishRename (bool save);
 
-    // Humanizer (Velocity Style, Anwenden, Ausreisser, Lebendig, A/B) und Metal-Pinsel: je ein Knopf mit eigener Knopf-Tafel
-    Drummed::DisplayButton *bStyle {}, *bBrush {}, *bPhase {};
-    int styleIndex = 11, brushIndex = 0, lively = 35;
+    // Humanizer (Velocity Style, Anwenden, Ausreisser, Lebendig, A/B): ein Knopf mit eigener Knopf-Tafel
+    Drummed::DisplayButton *bStyle {}, *bPhase {};
+    int styleIndex = 11, lively = 35;
     void showHumanizer();
-    void showBrushChoice();
+
+    // Patterns (ersetzen den Metal-Pinsel, 05.12.2026): Knopf zeigt das gewaehlte Pattern, Tafel zum Waehlen,
+    // Auswahl im Grid als Pattern speichern, Fenster Patterns. Gewaehltes Pattern = Werkzeug Pattern im Grid.
+    Drummed::DisplayButton *bPattern {}, *bSavePattern {};
+    juce::String patternKey;                                   // gewaehltes Pattern (leer = keins)
+    int seenPatternLibVersion = -1;
+    void showPatternChoice();
+    void choosePattern (const juce::String& key);
+    void loadStamp();                                          // Noten des gewaehlten Patterns ins Werkzeug
+    void updatePatternButton();
+    void savePatternFromSelection();
+    void openPatterns();
     void updateStyleButton();
 
     // Rueckgaengig fuer alles: Noten, Reihenfolge, Klappen, Hauptnoten, Namen (ganzer Zustand vorher / nachher)

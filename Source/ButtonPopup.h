@@ -1,4 +1,4 @@
-// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Knopf-Tafel im Carbon-Stil (statt Windows-Menue): Karte mit Amber-Streifen, Titel, Abschnitte und Glas-Knoepfe
 // (DisplayButton, gleicher Glanz wie im Hauptfenster). Liegt als Ebene ueber dem Hauptfenster.
 // Schliesst bei Klick daneben, mit Esc oder nach der Wahl eines Knopfs.
@@ -124,7 +124,7 @@ namespace Drummed
 
             g.setColour (textCol);
             g.setFont (displayFont (14.0f));
-            g.drawText (title.toUpperCase(), juce::Rectangle<float> (panel.getX() + 12.0f, panel.getY() + 10.0f, panel.getWidth() - 24.0f, 18.0f),
+            g.drawText (upperDe (title), juce::Rectangle<float> (panel.getX() + 12.0f, panel.getY() + 10.0f, panel.getWidth() - 24.0f, 18.0f),
                         juce::Justification::centredLeft, true);
 
             for (const auto& s : sections)

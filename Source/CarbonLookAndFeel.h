@@ -1,4 +1,4 @@
-// Drummed v0.0.3.1 · Build 25 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Carbon: Schrift Inter (wie StageMate/Shuttered/RoutedMidi), eingebettet, Lizenz siehe ..\Fonts\Inter-LICENSE.txt
 // Display-Schrift Russo One (SIL Open Font License, ..\Fonts\RussoOne-OFL.txt)
 // Menue (Knopf oben rechts) im Carbon-Stil: Kartenfarbe mit Akzent-Streifen, gewaehlter Eintrag als Glasflaeche in Amber.
@@ -9,6 +9,13 @@
 
 namespace Drummed
 {
+    // Grossschrift mit Umlauten: toUpperCase laesst ae oe ue (je nach Laufzeit-Locale) klein, darum von Hand (fix Build 40)
+    inline juce::String upperDe (const juce::String& s)
+    {
+        return s.toUpperCase().replaceCharacter ((juce::juce_wchar) 0xe4, (juce::juce_wchar) 0xc4)
+                              .replaceCharacter ((juce::juce_wchar) 0xf6, (juce::juce_wchar) 0xd6)
+                              .replaceCharacter ((juce::juce_wchar) 0xfc, (juce::juce_wchar) 0xdc);
+    }
     // Inter direkt aus den eingebetteten Dateien, damit JUCE nicht auf eine Systemschrift (Segoe UI) zurueckfaellt
     inline juce::Typeface::Ptr interTypeface (bool bold)
     {
@@ -77,7 +84,7 @@ namespace Drummed
             g.fillRoundedRectangle ((float) area.getX() + 10.0f, (float) area.getY() + 6.0f, 3.0f, (float) area.getHeight() - 10.0f, 1.5f);
             g.setColour (juce::Colour (0xffb8bdc6));
             g.setFont (juce::Font (juce::FontOptions (displayTypeface()).withHeight (13.0f)));
-            g.drawText (name.toUpperCase(), area.withTrimmedLeft (20).withTrimmedTop (2), juce::Justification::centredLeft, true);
+            g.drawText (upperDe (name), area.withTrimmedLeft (20).withTrimmedTop (2), juce::Justification::centredLeft, true);
         }
 
         void drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator, bool isActive, bool isHighlighted,

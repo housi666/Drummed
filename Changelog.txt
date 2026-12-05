@@ -1,9 +1,26 @@
-Drummed v0.0.8.0 · Build 39 · 2026-12-05
+Drummed v0.0.9.0 · Build 40 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.9.0 · Build 40 · 05.12.2026 14:36
+- Metal-Pinsel ersetzt durch eigene Patterns (Wunsch Housi 05.12.2026; Entscheide: erstellen aus Auswahl und im eigenen
+  Fenster, einsetzen durch Bereich aufziehen, global plus Export, Velocity wie gespeichert)
+- Neu: PatternLibrary.h: Patterns als JSON-Datei .drummedpattern (format "Drummed-Pattern", version 1: key, name, length,
+  sigNum, sigDen, notes[lane, ppq, vel]) in %APPDATA%\Drummed\Patterns, Lane über die feste id, Schlüssel "pattern-" + 12 Zeichen Uuid
+- Neu: Werkzeug Pattern im Grid (GridEditor.h): Bereich aufziehen (Start- bis End-Rasterzelle), Pattern wird darin wiederholt,
+  letzte Wiederholung abgeschnitten; Klick ohne Ziehen setzt es einmal. In den Lanes des Patterns werden Noten im Bereich ersetzt,
+  andere Lanes bleiben. Eingesetzte Noten sind gewählt, ein Schritt für Rückgängig
+- Neu: PatternWindow.h, Fenster Patterns: Liste, Name, Takte -/+ (1 bis 16), Raster -/+, eigenes Grid mit Lane-Namen
+  (Klick = vorhören) und Velocity-Lane, Strg+Z, Tastatur wie im Hauptfenster; Neu, Kopieren, Löschen (Nachfrage),
+  Importieren, Exportieren, Verwenden. Änderungen sofort gespeichert
+- Hauptfenster: Abschnitt „Patterns“ statt „Metal-Pinsel“: Knopf mit Pattern-Name (Tafel: Patterns, Kein Pattern,
+  Aus Auswahl speichern, Patterns verwalten …), Knopf „Auswahl speichern“ (ganze Takte ab dem Takt der ersten gewählten Note,
+  Name per Abfrage)
+- Fix: Grossschrift auf Knöpfen und Titeln zeigte ä, ö, ü klein (z. B. „WäHLEN“): neue Hilfsfunktion upperDe() in CarbonLookAndFeel.h
+- Getestet: Build ohne Fehler, Hauptfenster startet mit dem neuen Abschnitt. Pattern-Fenster und Einsetzen im Grid noch nicht angeklickt getestet
 
 v0.0.8.0 · Build 39 · 05.12.2026 13:58
 - Neu: MappingRegistry (DrumModel.h) statt fester Liste: mitgelieferte (EZD3, MT Power, DrumMaps.json) und eigene Mappings,

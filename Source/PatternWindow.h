@@ -1,0 +1,555 @@
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
+// umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
+// (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
+// "Verwenden" waehlt das Pattern im Hauptfenster (Werkzeug Pattern: Bereich im Grid aufziehen).
+#pragma once
+
+#include <juce_gui_basics/juce_gui_basics.h>
+#include <functional>
+#include "Dialogs.h"
+#include "DrumModel.h"
+#include "GridEditor.h"
+#include "PatternLibrary.h"
+#include "Umlaut.h"
+
+namespace Drummed
+{
+    class PatternPanel : public DialogPanel, private juce::ChangeListener
+    {
+    public:
+        struct Callbacks
+        {
+            std::function<juce::String()> currentKey;                  // Pattern, das im Hauptfenster gewaehlt ist
+            std::function<void (const juce::String&)> use;              // Pattern im Hauptfenster waehlen
+            std::function<void (int)> previewLane;                      // Lane vorhoeren (Hauptnote im Ziel-Mapping)
+            std::function<juce::String (int)> laneName;                 // Lane-Name wie im Hauptfenster (umbenannt)
+            std::function<std::pair<int, int>()> signature;             // Taktart der Spur fuer neue Patterns
+        };
+
+        explicit PatternPanel (Callbacks callbacks) : cb (std::move (callbacks))
+        {
+            setSize (1100, 700);
+            setWantsKeyboardFocus (true);
+            styleTitle (title, "PATTERNS");
+            styleText (info, 12.0f);
+            styleText (hint, 12.0f);
+            info.setJustificationType (juce::Justification::centredLeft);
+            hint.setJustificationType (juce::Justification::centredLeft);
+            hint.setText (de ("Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. Velocity unten ziehen. "
+                              "Strg+Z macht r\xc3\xbc" "ckg\xc3\xa4ngig. Wird sofort gespeichert."), juce::dontSendNotification);
+
+            nameEdit.setFont (interFont (15.0f));
+            nameEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff0b1018));
+            nameEdit.setColour (juce::TextEditor::textColourId, textCol);
+            nameEdit.setColour (juce::TextEditor::outlineColourId, juce::Colour (0x50ffffff));
+            nameEdit.setColour (juce::TextEditor::focusedOutlineColourId, accent);
+            nameEdit.onReturnKey = [this] { commitName(); };
+            nameEdit.onFocusLost = [this] { commitName(); };
+
+            listView.setViewedComponent (&listContent, false);
+            listView.setScrollBarsShown (true, false);
+
+            st.layout = &layout;
+            st.onNotesChanged = [this] { repaintGrid(); };
+            st.onViewChanged  = [this] { keepView(); repaintGrid(); };
+            st.onCommit       = [this] (std::vector<Note> before) { undoStack.push_back (std::move (before)); saveNotes(); };
+            names.panel = this;
+
+            bBarsMinus.onClick   = [this] { setBars (bars() - 1); };
+            bBarsPlus.onClick    = [this] { setBars (bars() + 1); };
+            bRasterMinus.onClick = [this] { setRaster (st.raster - 1); };
+            bRasterPlus.onClick  = [this] { setRaster (st.raster + 1); };
+            bNew.onClick    = [this] { createNew(); };
+            bCopy.onClick   = [this] { if (selected >= 0) select (PatternLibrary::get().duplicate (selected)); };
+            bDelete.onClick = [this] { askDelete(); };
+            bImport.onClick = [this] { importFile(); };
+            bExport.onClick = [this] { exportFile(); };
+            bUse.onClick    = [this] { if (selected >= 0 && cb.use) cb.use (PatternLibrary::get().at (selected).key); refresh(); };
+
+            for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &nameEdit, &info, &hint, &names, &grid, &velo,
+                                                                      &bBarsMinus, &bBarsPlus, &barsLabel, &bRasterMinus, &bRasterPlus, &rasterLabel,
+                                                                      &bNew, &bCopy, &bDelete, &bImport, &bExport, &bUse })
+                addAndMakeVisible (c);
+            for (auto* l : { &barsLabel, &rasterLabel })
+            {
+                l->setFont (interFont (13.0f));
+                l->setColour (juce::Label::textColourId, textCol);
+                l->setJustificationType (juce::Justification::centred);
+            }
+            setTips();
+
+            auto& lib = PatternLibrary::get();
+            const auto key = cb.currentKey ? cb.currentKey() : juce::String();
+            selected = key.isNotEmpty() ? lib.indexForKey (key) : -1;
+            if (selected < 0)
+                for (int i = 0; i < lib.size() && selected < 0; ++i)
+                    if (! lib.at (i).hidden)
+                        selected = i;
+            lib.addChangeListener (this);
+            rebuildList();
+            load();
+        }
+
+        ~PatternPanel() override { PatternLibrary::get().removeChangeListener (this); }
+
+        void resized() override
+        {
+            auto a = getLocalBounds().reduced (18);
+            title.setBounds (a.removeFromTop (30));
+            a.removeFromTop (6);
+
+            auto bottom = a.removeFromBottom (36);
+            const int bw = (bottom.getWidth() - 5 * 8) / 6;
+            for (auto* b : { &bNew, &bCopy, &bDelete, &bImport, &bExport, &bUse })
+            {
+                b->setBounds (bottom.removeFromLeft (bw));
+                bottom.removeFromLeft (8);
+            }
+            a.removeFromBottom (10);
+
+            listView.setBounds (a.removeFromLeft (220));
+            layoutList();
+            a.removeFromLeft (16);
+
+            auto top = a.removeFromTop (30);
+            bRasterPlus.setBounds (top.removeFromRight (30));
+            rasterLabel.setBounds (top.removeFromRight (60));
+            bRasterMinus.setBounds (top.removeFromRight (30));
+            top.removeFromRight (16);
+            bBarsPlus.setBounds (top.removeFromRight (30));
+            barsLabel.setBounds (top.removeFromRight (76));
+            bBarsMinus.setBounds (top.removeFromRight (30));
+            top.removeFromRight (16);
+            nameEdit.setBounds (top);
+            a.removeFromTop (4);
+            info.setBounds (a.removeFromTop (18));
+            hint.setBounds (a.removeFromBottom (18));
+            a.removeFromBottom (4);
+
+            // Grid und Velocity in Entwurfskoordinaten (Hoehe 382 + 8 + 64 wie im Hauptfenster), auf die Flaeche skaliert
+            st.scale = (float) a.getHeight() / (382.0f + 8.0f + 64.0f);
+            const int namesW = 130;
+            auto gridArea = a.removeFromTop (juce::roundToInt (382.0f * st.scale));
+            names.setBounds (gridArea.removeFromLeft (namesW));
+            gridArea.removeFromLeft (6);
+            grid.setBounds (gridArea);
+            a.removeFromTop (juce::roundToInt (8.0f * st.scale));
+            a.removeFromLeft (namesW + 6);
+            velo.setBounds (a);
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            DialogPanel::paint (g);
+            for (auto* c : { (juce::Component*) &grid, (juce::Component*) &velo })
+            {
+                const auto r = c->getBounds().toFloat().expanded (3.0f);
+                g.setColour (juce::Colour (0xff0b1018));
+                g.fillRoundedRectangle (r, 6.0f);
+                g.setColour (juce::Colour (0x30ffffff));
+                g.drawRoundedRectangle (r, 6.0f, 1.0f);
+            }
+            if (selected < 0)
+            {
+                g.setColour (dimCol);
+                g.setFont (interFont (14.0f));
+                g.drawText (de ("Noch kein Pattern. \xe2\x80\x9eNeu\xe2\x80\x9c erstellt eines."), grid.getBounds(), juce::Justification::centred);
+            }
+        }
+
+        bool keyPressed (const juce::KeyPress& key) override
+        {
+            if (selected < 0 || nameEdit.hasKeyboardFocus (false))
+                return false;
+            const auto mods = key.getModifiers();
+            const int code = key.getKeyCode();
+            const bool cmd = mods.isCommandDown() || mods.isCtrlDown();
+            if (cmd && code == 'Z')  { undo(); return true; }
+            if (cmd && code == 'C')  { st.copySelection(); return true; }
+            if (cmd && code == 'X')  { st.cutSelection(); return true; }
+            if (cmd && code == 'V')  { st.paste(); return true; }
+            if (cmd && code == 'A')  { st.selectAll(); return true; }
+            if (code == juce::KeyPress::leftKey)  { st.moveCursor (0, -1); return true; }
+            if (code == juce::KeyPress::rightKey) { st.moveCursor (0, 1);  return true; }
+            if (code == juce::KeyPress::upKey)    { st.moveCursor (-1, 0); return true; }
+            if (code == juce::KeyPress::downKey)  { st.moveCursor (1, 0);  return true; }
+            if (code == juce::KeyPress::returnKey) { st.setAtCursor (mods.isShiftDown()); return true; }
+            if (code == juce::KeyPress::deleteKey || code == juce::KeyPress::backspaceKey) { st.deleteSelectionOrCursor(); return true; }
+            return false;
+        }
+
+    private:
+        // Lane-Namen links vom Grid (Zeilen wie im Grid); Klick = Lane waehlen (Velocity) und vorhoeren
+        class LaneNames : public juce::Component
+        {
+        public:
+            PatternPanel* panel = nullptr;
+            void paint (juce::Graphics& g) override
+            {
+                const float s = panel->st.scale;
+                g.addTransform (juce::AffineTransform::scale (s));
+                const float W = (float) getWidth() / s;
+                for (const auto& r : panel->layout.rows)
+                {
+                    if (r.header)
+                    {
+                        drawSection (g, { 4.0f, r.y + 2.0f, W - 8.0f, r.h - 4.0f },
+                                     juce::String::fromUTF8 (groupDefs()[(size_t) r.group].name), groupColour (r.group));
+                        continue;
+                    }
+                    if (r.lane == panel->st.selectedLane)
+                    {
+                        g.setColour (laneColour (r.lane).withAlpha (0.10f));
+                        g.fillRoundedRectangle (2.0f, r.y + 1.0f, W - 4.0f, r.h - 2.0f, 3.0f);
+                    }
+                    g.setColour (laneColour (r.lane));
+                    g.setFont (interFont (11.0f));
+                    g.drawText (panel->laneName (r.lane), juce::Rectangle<float> (10.0f, r.y, W - 14.0f, r.h), juce::Justification::centredLeft, true);
+                }
+            }
+            void mouseDown (const juce::MouseEvent& e) override
+            {
+                const int lane = panel->layout.laneAt (e.position.y / panel->st.scale);
+                if (lane < 0)
+                    return;
+                panel->st.selectedLane = panel->st.cursorLane = lane;
+                if (panel->cb.previewLane)
+                    panel->cb.previewLane (lane);
+                panel->repaintGrid();
+            }
+        };
+
+        class ListContent : public juce::Component
+        {
+        public:
+            void paint (juce::Graphics& g) override
+            {
+                drawSection (g, { 4.0f, 4.0f, (float) getWidth() - 8.0f, 11.0f }, "Eigene Patterns", accent);
+            }
+        };
+
+        juce::String laneName (int lane) const
+        {
+            return cb.laneName ? cb.laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
+        }
+
+        int bars() const { return selected >= 0 ? PatternLibrary::get().at (selected).bars() : 1; }
+
+        void rebuildList()
+        {
+            for (auto* b : listButtons)
+                listContent.removeChildComponent (b);
+            listButtons.clear();
+            listIndex.clear();
+            auto& lib = PatternLibrary::get();
+            const auto cur = cb.currentKey ? cb.currentKey() : juce::String();
+            for (int i = 0; i < lib.size(); ++i)
+            {
+                const auto& p = lib.at (i);
+                if (p.hidden)
+                    continue;
+                auto* b = listButtons.add (new DisplayButton ((p.key == cur ? juce::String::fromUTF8 ("\xe2\x97\x8f ") : juce::String()) + p.name, colPinsel));
+                b->setMarked (i == selected);
+                b->onClick = [this, i] { select (i); };
+                listIndex.push_back (i);
+                listContent.addAndMakeVisible (b);
+            }
+            layoutList();
+        }
+
+        void layoutList()
+        {
+            const int w = listView.getWidth() - listView.getScrollBarThickness() - 2;
+            listContent.setSize (juce::jmax (100, w), 24 + (int) listIndex.size() * 30);
+            for (int k = 0; k < listButtons.size(); ++k)
+                listButtons[k]->setBounds (2, 22 + k * 30, w - 4, 26);
+        }
+
+        void select (int i)
+        {
+            if (i < 0 || i >= PatternLibrary::get().size() || PatternLibrary::get().at (i).hidden)
+                return;
+            commitName();
+            selected = i;
+            undoStack.clear();
+            rebuildList();
+            load();
+        }
+
+        // Gewaehltes Pattern ins Grid laden
+        void load()
+        {
+            if (selected >= 0)
+            {
+                const auto& p = PatternLibrary::get().at (selected);
+                st.notes = p.toNotes();
+                st.sigNum = p.sigNum;
+                st.sigDen = p.sigDen;
+            }
+            else
+            {
+                st.notes.clear();
+            }
+            st.selection.clear();
+            st.cursorPpq = 0.0;
+            keepView();
+            refresh();
+        }
+
+        void refresh()
+        {
+            const bool has = selected >= 0;
+            const auto& lib = PatternLibrary::get();
+            nameEdit.setText (has ? lib.at (selected).name : juce::String(), juce::dontSendNotification);
+            nameEdit.setReadOnly (! has);
+            for (juce::Component* c : { (juce::Component*) &grid, (juce::Component*) &velo, (juce::Component*) &bBarsMinus, (juce::Component*) &bBarsPlus,
+                                        (juce::Component*) &bCopy, (juce::Component*) &bDelete, (juce::Component*) &bExport, (juce::Component*) &bUse })
+                c->setEnabled (has);
+            barsLabel.setText (juce::String (bars()) + (bars() == 1 ? " Takt" : " Takte"), juce::dontSendNotification);
+            rasterLabel.setText (rasters()[(size_t) st.raster].label, juce::dontSendNotification);
+            if (has)
+            {
+                const auto& p = lib.at (selected);
+                info.setText ("Taktart " + juce::String (p.sigNum) + "/" + juce::String (p.sigDen) + juce::String::fromUTF8 (" \xc2\xb7 ")
+                                  + juce::String ((int) p.notes.size()) + " Noten" + juce::String::fromUTF8 (" \xc2\xb7 ")
+                                  + de ("gespeichert in %APPDATA%\\Drummed\\Patterns"), juce::dontSendNotification);
+            }
+            else
+            {
+                info.setText ({}, juce::dontSendNotification);
+            }
+            const auto cur = cb.currentKey ? cb.currentKey() : juce::String();
+            const bool active = has && lib.at (selected).key == cur;
+            bUse.setMarked (active);
+            bUse.setButtonText (active ? de ("Im Grid gew\xc3\xa4hlt") : "Verwenden");
+            repaintGrid();
+            repaint();
+        }
+
+        // Ansicht im Fenster: immer das ganze Pattern (kein Bildlauf, kein Zoom)
+        void keepView()
+        {
+            st.startPpq = 0.0;
+            st.bars = (double) bars();
+        }
+
+        void repaintGrid()
+        {
+            grid.repaint();
+            velo.repaint();
+            names.repaint();
+        }
+
+        void saveNotes()
+        {
+            if (selected < 0)
+                return;
+            auto p = PatternLibrary::get().at (selected);
+            p.setNotes (st.notes);
+            PatternLibrary::get().update (selected, p);
+            ownVersion = PatternLibrary::get().getVersion();
+            refresh();
+        }
+
+        void undo()
+        {
+            if (undoStack.empty())
+                return;
+            st.notes = undoStack.back();
+            undoStack.pop_back();
+            st.selection.clear();
+            saveNotes();
+        }
+
+        void setBars (int n)
+        {
+            if (selected < 0)
+                return;
+            n = juce::jlimit (1, 16, n);
+            auto p = PatternLibrary::get().at (selected);
+            if (n == p.bars())
+                return;
+            undoStack.push_back (st.notes);
+            p.lengthPpq = (double) n * p.ppqPerBar();
+            p.setNotes (st.notes);                                       // Noten hinter dem neuen Ende fallen weg (Strg+Z holt sie zurueck)
+            PatternLibrary::get().update (selected, p);
+            ownVersion = PatternLibrary::get().getVersion();
+            st.notes = PatternLibrary::get().at (selected).toNotes();
+            keepView();
+            refresh();
+        }
+
+        void setRaster (int r)
+        {
+            st.raster = juce::jlimit (0, (int) rasters().size() - 1, r);
+            refresh();
+        }
+
+        void createNew()
+        {
+            commitName();
+            DrumPattern p;
+            const auto sig = cb.signature ? cb.signature() : std::pair<int, int> { 4, 4 };
+            p.sigNum = juce::jmax (1, sig.first);
+            p.sigDen = juce::jmax (1, sig.second);
+            p.lengthPpq = p.ppqPerBar();
+            p.name = PatternLibrary::get().uniqueName ("Neues Pattern");
+            select (PatternLibrary::get().add (std::move (p)));
+        }
+
+        void commitName()
+        {
+            if (selected < 0 || PatternLibrary::get().at (selected).hidden)
+                return;
+            const auto n = nameEdit.getText().trim();
+            if (n.isEmpty())
+                nameEdit.setText (PatternLibrary::get().at (selected).name, juce::dontSendNotification);
+            else if (n != PatternLibrary::get().at (selected).name)
+            {
+                PatternLibrary::get().rename (selected, n);
+                ownVersion = PatternLibrary::get().getVersion();
+            }
+        }
+
+        void askDelete()
+        {
+            if (selected < 0)
+                return;
+            const int i = selected;
+            auto opts = juce::MessageBoxOptions()
+                            .withIconType (juce::MessageBoxIconType::WarningIcon)
+                            .withTitle (de ("Pattern l\xc3\xb6schen"))
+                            .withMessage (de ("\xe2\x80\x9e") + PatternLibrary::get().at (i).name
+                                          + de ("\xe2\x80\x9c endg\xc3\xbcltig l\xc3\xb6schen? Die Datei in %APPDATA%\\Drummed\\Patterns wird entfernt. "
+                                                "Bereits eingesetzte Noten bleiben im Grid.\n\nTipp: vorher exportieren."))
+                            .withButton (de ("L\xc3\xb6schen"))
+                            .withButton ("Abbrechen")
+                            .withAssociatedComponent (this);
+            juce::AlertWindow::showAsync (opts, [safe = juce::Component::SafePointer<PatternPanel> (this), i] (int result)
+            {
+                if (safe == nullptr || result != 1)
+                    return;
+                PatternLibrary::get().remove (i);
+                safe->selected = -1;
+                for (int k = 0; k < PatternLibrary::get().size() && safe->selected < 0; ++k)
+                    if (! PatternLibrary::get().at (k).hidden)
+                        safe->selected = k;
+                safe->undoStack.clear();
+                safe->rebuildList();
+                safe->load();
+            });
+        }
+
+        void importFile()
+        {
+            chooser = std::make_unique<juce::FileChooser> ("Pattern importieren", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory),
+                                                           "*.drummedpattern");
+            chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                                  [safe = juce::Component::SafePointer<PatternPanel> (this)] (const juce::FileChooser& fc)
+            {
+                if (safe == nullptr || fc.getResult() == juce::File())
+                    return;
+                const int i = PatternLibrary::get().importFrom (fc.getResult());
+                if (i < 0)
+                {
+                    juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::WarningIcon)
+                                                      .withTitle ("Import").withMessage (de ("Diese Datei ist kein Drummed-Pattern (.drummedpattern)."))
+                                                      .withButton ("OK"), nullptr);
+                    return;
+                }
+                safe->select (i);
+            });
+        }
+
+        void exportFile()
+        {
+            if (selected < 0)
+                return;
+            const auto name = juce::File::createLegalFileName (PatternLibrary::get().at (selected).name);
+            chooser = std::make_unique<juce::FileChooser> ("Pattern exportieren",
+                                                           juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (name + ".drummedpattern"),
+                                                           "*.drummedpattern");
+            const int i = selected;
+            chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+                                      | juce::FileBrowserComponent::warnAboutOverwriting,
+                                  [i] (const juce::FileChooser& fc)
+            {
+                auto f = fc.getResult();
+                if (f == juce::File())
+                    return;
+                if (! f.hasFileExtension ("drummedpattern"))
+                    f = f.withFileExtension ("drummedpattern");
+                PatternLibrary::get().exportTo (i, f);
+            });
+        }
+
+        // Bibliothek von aussen geaendert (Hauptfenster: aus Auswahl gespeichert, anderes Drummed-Fenster)
+        void changeListenerCallback (juce::ChangeBroadcaster*) override
+        {
+            // Eigene Aenderungen (die Nachricht kommt spaeter, waehrend vielleicht schon weiter gemalt wird) nicht neu laden
+            if (PatternLibrary::get().getVersion() == ownVersion)
+            {
+                rebuildList();
+                return;
+            }
+            if (selected >= PatternLibrary::get().size() || (selected >= 0 && PatternLibrary::get().at (selected).hidden))
+                selected = -1;
+            rebuildList();
+            if (selected >= 0 && st.notes != PatternLibrary::get().at (selected).toNotes())
+                load();
+            else
+                refresh();
+        }
+
+        void setTips()
+        {
+            bNew.setTooltip (de ("Neues leeres Pattern, 1 Takt in der Taktart der Spur. Danach Noten setzen."));
+            bCopy.setTooltip (de ("Kopie des gew\xc3\xa4hlten Patterns, danach bearbeitbar."));
+            bDelete.setTooltip (de ("Gew\xc3\xa4hltes Pattern l\xc3\xb6schen (mit Nachfrage)."));
+            bImport.setTooltip (de ("Drummed-Pattern (.drummedpattern) laden. Es kommt als neues Pattern dazu."));
+            bExport.setTooltip (de ("Gew\xc3\xa4hltes Pattern als .drummedpattern speichern (zum Sichern oder Weitergeben)."));
+            bUse.setTooltip (de ("Pattern im Hauptfenster w\xc3\xa4hlen. Danach im Grid einen Bereich aufziehen, das Pattern wird darin wiederholt."));
+            bBarsMinus.setTooltip (de ("Pattern k\xc3\xbcrzer (ganze Takte). Noten dahinter fallen weg, Strg+Z holt sie zur\xc3\xbc" "ck."));
+            bBarsPlus.setTooltip (de ("Pattern l\xc3\xa4nger (ganze Takte, bis 16)."));
+            bRasterMinus.setTooltip (de ("Raster gr\xc3\xb6" "ber (nur Ansicht und Setzen)"));
+            bRasterPlus.setTooltip (de ("Raster feiner (nur Ansicht und Setzen)"));
+            nameEdit.setTooltip (de ("Name des Patterns, Enter speichert."));
+        }
+
+        Callbacks cb;
+        int selected = -1;
+        int ownVersion = -1;                                       // Stand der Bibliothek nach der letzten eigenen Aenderung
+        std::vector<std::vector<Note>> undoStack;
+
+        LaneLayout layout;
+        GridState st;
+        GridComponent grid { st };
+        VelocityComponent velo { st };
+        LaneNames names;
+
+        juce::Label title, info, hint, barsLabel, rasterLabel;
+        juce::TextEditor nameEdit;
+        juce::Viewport listView;
+        ListContent listContent;
+        juce::OwnedArray<DisplayButton> listButtons;
+        std::vector<int> listIndex;
+        std::unique_ptr<juce::FileChooser> chooser;
+
+        DisplayButton bBarsMinus { "-", colPinsel }, bBarsPlus { "+", colPinsel }, bRasterMinus { "-", colAnsicht }, bRasterPlus { "+", colAnsicht };
+        DisplayButton bNew { "Neu", colAusgabe }, bCopy { "Kopieren", colAusgabe }, bDelete { de ("L\xc3\xb6schen"), colPinsel },
+                      bImport { "Importieren", colInfo }, bExport { "Exportieren", colInfo }, bUse { "Verwenden", colPinsel };
+    };
+
+    inline void openPatternWindow (PatternPanel::Callbacks cb)
+    {
+        static juce::Component::SafePointer<juce::DialogWindow> window;
+        if (window != nullptr)
+        {
+            window->exitModalState (0);
+            delete window.getComponent();
+        }
+        window = nullptr;
+        openDialog (window, new PatternPanel (std::move (cb)), "Patterns", false);
+    }
+}

@@ -1,4 +1,4 @@
-Drummed v0.0.8.0 · Build 39 · 2026-12-05 · CLAUDE.md
+Drummed v0.0.9.0 · Build 40 · 2026-12-05 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -32,6 +32,8 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Regelwerk-Vorschlag.txt: vorbereitete Einträge für die Regelwerk-Tabelle (Housi entscheidet)
 - Mapping_EZD3.csv (eingebettet, Quelle der Hauptnoten-Wahl je Lane; alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv (eingebettet, Ziel-Mapping MT Power), „Mapping MT Power.PDKmap“,
   MappingWindow.h (Fenster Mappings: eigene Mappings erstellen, bearbeiten, Import/Export .drummedmap; gespeichert in %APPDATA%\Drummed\Mappings),
+  PatternLibrary.h (eigene Patterns, %APPDATA%\Drummed\Patterns, .drummedpattern; ersetzen den Metal-Pinsel seit Build 40),
+  PatternWindow.h (Fenster Patterns: eigenes Grid, Neu, Kopieren, Löschen, Import/Export),
   DrumMaps.json (eingebettet, von Housi: GM und 20 ungeprüfte Ziel-Mappings aus drumverter.com; Schlüssel nie ändern, sie stehen in Projekten)
 
 ## Versionsregel
@@ -49,5 +51,6 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Repo: github.com/housi666/Drummed (GitHub Desktop). Claude darf committen, pushen und GitHub-Releases anlegen
   (GitHub CLI, Konto housi666): Abweichung von Regel P25 auf Anweisung von Housi, 05.12.2026 (Regelwerk-Tabelle X21).
   Release: Tag vX.Y.Z.R, nur das Setup aus fertig\ anhängen, kein Pre-Release, danach SHA-256 (digest) prüfen.
+  Immer direkt nach jedem fertigen Build committen, pushen und veröffentlichen, ohne Nachfrage (Housi, 05.12.2026).
 - Plugin-Gerüst übernimmt den Aufbau von RoutedMidi und Shuttered (CMake, build.bat, Installer, Update-Funktion).
 - Update-Funktion kommt immer in Pre-Alpha, nicht erst in Beta (Regel von Housi, 28.11.2026).

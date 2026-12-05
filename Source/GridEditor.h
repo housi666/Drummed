@@ -1,4 +1,4 @@
-// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -19,7 +19,7 @@ namespace Drummed
     // Gemeinsamer Zustand von Grid, Velocity-Lane und Hauptfenster
     struct GridState
     {
-        enum class Tool { edit, select };
+        enum class Tool { edit, select, pattern };
 
         std::vector<Note> notes;          // Arbeitskopie des Editors (wird nach jeder Aenderung ans Pattern gegeben)
         LaneLayout* layout = nullptr;     // Reihenfolge und zugeklappte Gruppen (gehoert dem Processor)
@@ -37,6 +37,8 @@ namespace Drummed
         int cursorLane = 0;
         double cursorPpq = 0.0;
         std::vector<Note> clipboard;      // Zeiten relativ zur fruehesten Note
+        std::vector<Note> stamp;          // Werkzeug Pattern: Noten des gewaehlten Patterns (Zeit ab Pattern-Anfang)
+        double stampLen = 0.0;            // Laenge des Patterns in Vierteln
 
         std::function<void()> onNotesChanged;                         // Noten ans Pattern geben und neu zeichnen
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
@@ -178,6 +180,36 @@ namespace Drummed
             view();
         }
 
+        // Werkzeug Pattern: Bereich [from, to) mit dem Pattern fuellen (wiederholt, letzte Wiederholung abgeschnitten).
+        // In den Lanes, die das Pattern benutzt, werden die Noten im Bereich ersetzt; andere Lanes bleiben unberuehrt.
+        // Eingesetzte Noten sind danach gewaehlt. Velocity wie gespeichert (Entscheid Housi 05.12.2026).
+        void fillPattern (double from, double to)
+        {
+            if (stamp.empty() || stampLen <= 0.0 || to <= from)
+                return;
+            const auto before = notes;
+            const double eps = 1e-6;
+            std::set<int> used;
+            for (const auto& s : stamp)
+                used.insert (s.lane);
+            notes.erase (std::remove_if (notes.begin(), notes.end(), [&] (const Note& n)
+            {
+                return used.count (n.lane) > 0 && n.ppq >= from - eps && n.ppq < to - eps;
+            }), notes.end());
+            selection.clear();
+            for (double p = from; p < to - eps; p += stampLen)
+                for (const auto& s : stamp)
+                {
+                    const double at = p + s.ppq;
+                    if (at >= to - eps)
+                        continue;
+                    notes.push_back ({ s.lane, at, s.velocity });
+                    selection.insert ({ s.lane, at });
+                }
+            changed (before);
+            view();
+        }
+
         void selectAll()
         {
             selection.clear();
@@ -220,6 +252,9 @@ namespace Drummed
             setTooltip (st.tool == GridState::Tool::edit
                 ? juce::String::fromUTF8 ("Bearbeiten: Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. "
                                           "Auf der Kopfzeile einer Gruppe gilt die oberste Lane. Mausrad scrollt, Strg + Mausrad zoomt.")
+                : st.tool == GridState::Tool::pattern
+                ? juce::String::fromUTF8 ("Pattern: Bereich im Grid aufziehen, das Pattern wird darin wiederholt. Klick ohne Ziehen setzt es einmal. "
+                                          "In den Lanes des Patterns werden die Noten im Bereich ersetzt.")
                 : juce::String::fromUTF8 ("W\xc3\xa4hlen: Klick w\xc3\xa4hlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere. "
                                           "Strg+X/C/V, Entf l\xc3\xb6scht, Pfeile bewegen den Cursor, Enter setzt."));
         }
@@ -318,6 +353,17 @@ namespace Drummed
                 g.drawRect (cr, 1.2f);
             }
 
+            // Werkzeug Pattern: aufgezogener Bereich
+            if (mode == Mode::range)
+            {
+                const auto rg = rangePpq();
+                const float x1 = xOf (rg.first), x2 = xOf (rg.second);
+                g.setColour (accent.withAlpha (0.14f));
+                g.fillRect (x1, 0.0f, x2 - x1, H);
+                g.setColour (accent);
+                g.drawRect (juce::Rectangle<float> (x1, 0.0f, x2 - x1, H), 1.5f);
+            }
+
             // Rahmen beim Markieren
             if (! marquee.isEmpty())
             {
@@ -359,6 +405,16 @@ namespace Drummed
                 st.selectedLane = lane;
             }
 
+            if (st.tool == GridState::Tool::pattern)
+            {
+                if (st.stamp.empty())
+                    return;
+                mode = Mode::range;
+                rangeStart = rangeEnd = juce::jmax (0.0, cell);
+                st.view();
+                return;
+            }
+
             if (st.tool == GridState::Tool::select)
             {
                 const int idx = lane >= 0 ? st.findNote (lane, cell) : -1;
@@ -394,6 +450,12 @@ namespace Drummed
         void mouseDrag (const juce::MouseEvent& e) override
         {
             const auto d = e.position / st.scale;
+            if (mode == Mode::range)
+            {
+                rangeEnd = juce::jmax (0.0, st.cellAt (ppqAt (d.x)));
+                st.view();
+                return;
+            }
             if (mode == Mode::marquee)
             {
                 marquee = juce::Rectangle<float> (dragStart, d);
@@ -406,6 +468,13 @@ namespace Drummed
 
         void mouseUp (const juce::MouseEvent&) override
         {
+            if (mode == Mode::range)
+            {
+                const auto rg = rangePpq();
+                mode = Mode::none;
+                st.fillPattern (rg.first, rg.second);
+                return;
+            }
             if ((mode == Mode::paint || mode == Mode::erase) && st.notes != before && st.onCommit)
                 st.onCommit (before);
             mode = Mode::none;
@@ -419,7 +488,16 @@ namespace Drummed
         }
 
     private:
-        enum class Mode { none, paint, erase, marquee };
+        enum class Mode { none, paint, erase, marquee, range };
+
+        // Bereich des Pattern-Werkzeugs: Start- bis einschliesslich End-Rasterzelle; ohne Ziehen genau eine Pattern-Laenge
+        std::pair<double, double> rangePpq() const
+        {
+            const double a = juce::jmin (rangeStart, rangeEnd), b = juce::jmax (rangeStart, rangeEnd);
+            if (std::abs (b - a) < 1e-9)
+                return { a, a + st.stampLen };
+            return { a, b + st.rasterPpq() };
+        }
 
         bool hasKeyboardContext() const
         {
@@ -487,6 +565,7 @@ namespace Drummed
         juce::Point<float> dragStart;
         juce::Rectangle<float> marquee;
         std::set<std::pair<int, double>> marqueeBase;
+        double rangeStart = 0.0, rangeEnd = 0.0;
     };
 
     // ---------- Velocity-Lane ----------

@@ -1,4 +1,4 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -95,10 +95,14 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bStyle->onClick = [this] { showHumanizer(); };
     updateStyleButton();
 
-    // Metal-Pinsel: Knopf zeigt den Pinsel, Klick oeffnet die Auswahl
-    bBrush = &makeButton ("Blast", colPinsel, de ("Metal-Pinsel w\xc3\xa4hlen: Blast, Hammer, Gravity, Double Bass, Breakdown. "
-                                                    "Danach Bereich im Grid aufziehen, Muster wird eingesetzt"));
-    bBrush->onClick = [this] { showBrushChoice(); };
+    // Patterns (ersetzen den Metal-Pinsel): Knopf zeigt das gewaehlte Pattern, Klick oeffnet die Tafel
+    bPattern = &makeButton ({}, colPinsel, {}, true);
+    bPattern->onClick = [this] { showPatternChoice(); };
+    bSavePattern = &makeButton ("Auswahl speichern", colPinsel,
+                                de ("Gew\xc3\xa4hlte Noten im Grid als Pattern speichern (ganze Takte ab dem Takt der ersten Note). "
+                                    "Velocity wird mitgespeichert. Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren."), true);
+    bSavePattern->onClick = [this] { savePatternFromSelection(); };
+    updatePatternButton();
 
     // Ausgabe
     bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe, de ("Noten per Drag & Drop als MIDI in Reaper ziehen"));
@@ -374,23 +378,140 @@ void DrummedEditor::showHumanizer()
     showPopup ("Humanizer", std::move (items), 3, 84.0f, 28.0f, A.styleBox);
 }
 
-// Metal-Pinsel waehlen (Zeichenhilfen, folgen in Alpha)
-void DrummedEditor::showBrushChoice()
+// ---------- Patterns (ersetzen den Metal-Pinsel, Wunsch Housi 05.12.2026) ----------
+
+// Tafel: eigene Patterns zum Waehlen, dazu Aus Auswahl speichern und Fenster Patterns
+void DrummedEditor::showPatternChoice()
 {
-    struct B { const char* name; const char* section; };
-    static const B brushes[] = { { "Blast", "Blast" }, { "Hammer", "Blast" }, { "Gravity", "Blast" },
-                                 { "16tel", "Double Bass" }, { "32tel", "Double Bass" }, { "Galopp", "Double Bass" }, { "Triolen", "Double Bass" },
-                                 { "Breakdown", "Breakdown" }, { "Akzente", "Breakdown" } };
+    auto& lib = PatternLibrary::get();
     std::vector<ButtonPopup::Item> items;
-    for (int i = 0; i < 9; ++i)
-        items.push_back ({ brushes[i].name, colPinsel, [this, i]
-                           {
-                               brushIndex = i;
-                               bBrush->setButtonText (brushes[i].name);
-                               repaint();
-                           },
-                           i == brushIndex, brushes[i].section });
-    showPopup ("Metal-Pinsel", std::move (items), 3, 84.0f, 28.0f, A.brushAnchor);
+    for (int i = 0; i < lib.size(); ++i)
+    {
+        const auto& p = lib.at (i);
+        if (p.hidden)
+            continue;
+        const auto key = p.key;
+        items.push_back ({ p.name, colPinsel, [this, key] { choosePattern (key); }, key == patternKey,
+                           "Eigene Patterns" });
+    }
+    const juce::String edit = "Bearbeiten";
+    if (patternKey.isNotEmpty())
+        items.push_back ({ "Kein Pattern", colInfo, [this] { choosePattern ({}); }, false, edit });
+    items.push_back ({ "Aus Auswahl speichern", colPinsel, [this] { savePatternFromSelection(); }, false, edit });
+    items.push_back ({ de ("Patterns verwalten \xe2\x80\xa6"), colPinsel, [this] { openPatterns(); }, false, edit });
+    const int n = (int) items.size();
+    showPopup ("Patterns", std::move (items), n > 12 ? 3 : n > 6 ? 2 : 1, 180.0f, 28.0f, A.patternAnchor);
+}
+
+// Pattern waehlen: Werkzeug Pattern (leer = zurueck zu Bearbeiten)
+void DrummedEditor::choosePattern (const juce::String& key)
+{
+    patternKey = key;
+    loadStamp();
+    updatePatternButton();
+    setTool (key.isNotEmpty() ? GridState::Tool::pattern : GridState::Tool::edit);
+}
+
+void DrummedEditor::loadStamp()
+{
+    auto& lib = PatternLibrary::get();
+    const int i = patternKey.isNotEmpty() ? lib.indexForKey (patternKey) : -1;
+    if (patternKey.isNotEmpty() && i < 0)
+        patternKey = {};                                                 // geloescht
+    gridState.stamp = i >= 0 ? lib.at (i).toNotes() : std::vector<Note>();
+    gridState.stampLen = i >= 0 ? lib.at (i).lengthPpq : 0.0;
+    if (i < 0 && gridState.tool == GridState::Tool::pattern)
+        setTool (GridState::Tool::edit);
+}
+
+void DrummedEditor::updatePatternButton()
+{
+    auto& lib = PatternLibrary::get();
+    const int i = patternKey.isNotEmpty() ? lib.indexForKey (patternKey) : -1;
+    bPattern->setButtonText (i >= 0 ? lib.at (i).name : de ("Pattern w\xc3\xa4hlen"));
+    bPattern->setTooltip (i >= 0 ? de ("Pattern \xe2\x80\x9e") + lib.at (i).name + de ("\xe2\x80\x9c (") + juce::String (lib.at (i).bars())
+                                       + (lib.at (i).bars() == 1 ? " Takt" : " Takte")
+                                       + de ("): im Grid einen Bereich aufziehen, das Pattern wird darin wiederholt. Klick w\xc3\xa4hlt ein anderes.")
+                                 : de ("Pattern w\xc3\xa4hlen, dann im Grid einen Bereich aufziehen. Eigene Patterns: "
+                                       "Noten markieren und \xe2\x80\x9e" "Auswahl speichern\xe2\x80\x9c oder im Fenster Patterns erstellen."));
+    bPattern->setToggleState (gridState.tool == GridState::Tool::pattern, juce::dontSendNotification);
+}
+
+// Gewaehlte Noten als Pattern: ab dem Takt der ersten bis zum Ende des Takts der letzten Note, Velocity bleibt
+void DrummedEditor::savePatternFromSelection()
+{
+    std::vector<Note> sel;
+    for (const auto& n : gridState.notes)
+        if (gridState.isSelected (n))
+            sel.push_back (n);
+    if (sel.empty())
+    {
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
+                                          .withTitle ("Pattern speichern")
+                                          .withMessage (de ("Zuerst Noten w\xc3\xa4hlen: Werkzeug W\xc3\xa4hlen (Pfeil), Noten anklicken "
+                                                            "oder mit Rahmen markieren, Strg+A w\xc3\xa4hlt alles."))
+                                          .withButton ("OK").withAssociatedComponent (this), nullptr);
+        return;
+    }
+
+    DrumPattern p;
+    p.sigNum = gridState.sigNum;
+    p.sigDen = gridState.sigDen;
+    const double bar = p.ppqPerBar();
+    double first = sel.front().ppq, last = sel.front().ppq;
+    for (const auto& n : sel)
+    {
+        first = juce::jmin (first, n.ppq);
+        last = juce::jmax (last, n.ppq);
+    }
+    const double start = std::floor (first / bar + 1e-9) * bar;
+    const double end = (std::floor (last / bar + 1e-9) + 1.0) * bar;
+    p.lengthPpq = juce::jmax (bar, end - start);
+    p.setNotes (sel, start);
+    const int bars = p.bars();
+
+    auto* w = new juce::AlertWindow ("Pattern speichern",
+                                     juce::String ((int) sel.size()) + " Noten, " + juce::String (bars) + (bars == 1 ? " Takt" : " Takte")
+                                         + de (". Name f\xc3\xbcr das Pattern:"),
+                                     juce::MessageBoxIconType::NoIcon, this);
+    w->addTextEditor ("name", PatternLibrary::get().uniqueName ("Pattern"));
+    w->addButton ("Speichern", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    w->addButton ("Abbrechen", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    w->enterModalState (true, juce::ModalCallbackFunction::create (
+        [safe = juce::Component::SafePointer<DrummedEditor> (this), w, p] (int result) mutable
+        {
+            const auto name = w->getTextEditorContents ("name").trim();
+            if (safe == nullptr || result != 1)
+                return;
+            p.name = name.isNotEmpty() ? PatternLibrary::get().uniqueName (name) : juce::String();
+            const int i = PatternLibrary::get().add (std::move (p));
+            safe->choosePattern (PatternLibrary::get().at (i).key);
+        }), true);
+}
+
+// Fenster Patterns; Rueckrufe ueber SafePointer, weil das Fenster offen bleiben kann, wenn das Plugin-Fenster schliesst
+void DrummedEditor::openPatterns()
+{
+    juce::Component::SafePointer<DrummedEditor> safe (this);
+    auto* proc = &processor;
+    PatternPanel::Callbacks cb;
+    cb.currentKey = [safe] { return safe != nullptr ? safe->patternKey : juce::String(); };
+    cb.use = [safe] (const juce::String& key) { if (safe != nullptr) safe->choosePattern (key); };
+    cb.previewLane = [safe, proc] (int lane)
+    {
+        if (safe == nullptr)
+            return;
+        const int note = proc->noteForLane (lane);
+        if (note >= 0)
+            proc->previewNote (note);
+    };
+    cb.laneName = [safe, proc] (int lane)
+    {
+        return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
+    };
+    cb.signature = [safe] { return safe != nullptr ? std::pair<int, int> { safe->gridState.sigNum, safe->gridState.sigDen }
+                                                   : std::pair<int, int> { 4, 4 }; };
+    openPatternWindow (std::move (cb));
 }
 
 // Bildlauf beim Abspielen waehlen (global gespeichert)
@@ -597,6 +718,7 @@ void DrummedEditor::setTool (GridState::Tool t)
     gridComp.updateCursor();
     bEdit->setToggleState (t == GridState::Tool::edit, juce::dontSendNotification);
     bSelect->setToggleState (t == GridState::Tool::select, juce::dontSendNotification);
+    bPattern->setToggleState (t == GridState::Tool::pattern, juce::dontSendNotification);
     repaint();
 }
 
@@ -909,6 +1031,14 @@ void DrummedEditor::timerCallback()
         repaint();
     }
 
+    // Pattern-Bibliothek geaendert (Fenster Patterns, Auswahl gespeichert): Werkzeug und Knopf nachfuehren
+    if (PatternLibrary::get().getVersion() != seenPatternLibVersion)
+    {
+        seenPatternLibVersion = PatternLibrary::get().getVersion();
+        loadStamp();
+        updatePatternButton();
+    }
+
     // Noten neu laden, wenn der Host den Zustand gesetzt hat (Projekt geladen)
     if (processor.pattern.getVersion() != seenPatternVersion)
     {
@@ -1051,15 +1181,16 @@ void DrummedEditor::resized()
     place (*bUndo, { 22.0f, 538.0f, ub, 22.0f });
     place (*bRedo, { 22.0f + ub + 6.0f, 538.0f, ub, 22.0f });
 
-    // Rechte Spalte: Humanizer (ein Knopf, Tafel mit Style, Anwenden, Ausreisser, Lebendig, A/B) mit Schloss, Metal-Pinsel
+    // Rechte Spalte: Humanizer (ein Knopf, Tafel mit Style, Anwenden, Ausreisser, Lebendig, A/B) mit Schloss, Patterns
     const float rx = A.rightX, rw = A.rightW;
     A.styleBox = { rx, 128.0f, rw - 36.0f, 30.0f };
     place (*bStyle, A.styleBox);
     place (*bLock, { rx + rw - 30.0f, 128.0f, 30.0f, 30.0f });
     A.outlier = {};
     A.knob = {};
-    A.brushAnchor = { rx, 202.0f, rw, 30.0f };
-    place (*bBrush, A.brushAnchor);
+    A.patternAnchor = { rx, 202.0f, rw, 30.0f };
+    place (*bPattern, A.patternAnchor);
+    place (*bSavePattern, { rx, 238.0f, rw, 26.0f });
 
     // Ausgabe; Status als fuenf runde Symbole rechts davon (Host, Play, Pause, Rec, MIDI Out)
     const float oy = 584.0f;
@@ -1096,7 +1227,7 @@ void DrummedEditor::label (juce::Graphics& g, juce::Rectangle<float> r, const ju
 {
     g.setColour (dimCol);
     g.setFont (interFont (10.0f, true));
-    g.drawText (text.toUpperCase(), r, juce::Justification::centredLeft, true);
+    g.drawText (upperDe (text), r, juce::Justification::centredLeft, true);
 }
 
 void DrummedEditor::paint (juce::Graphics& g)
@@ -1357,12 +1488,12 @@ void DrummedEditor::drawHumanizer (juce::Graphics& g)
     g.setFont (interFont (10.0f));
     g.drawText ("Lebendig " + juce::String (lively) + " %", juce::Rectangle<float> (rx, 160.0f, rw, 14.0f), juce::Justification::centredLeft, true);
 
-    // Metal-Pinsel: Knopf bBrush (oeffnet die Tafel)
-    drawSection (g, { rx, 184.0f, rw, 13.0f }, "Metal-Pinsel", colPinsel);
+    // Patterns: Knopf bPattern (Tafel), darunter Auswahl speichern und kurzer Hinweis
+    drawSection (g, { rx, 184.0f, rw, 13.0f }, "Patterns", colPinsel);
     g.setColour (dimCol);
     g.setFont (interFont (10.0f));
-    g.drawFittedText (de ("Pinsel w\xc3\xa4hlen, dann Bereich im Grid aufziehen (folgt)"),
-                      juce::Rectangle<int> ((int) rx, 238, (int) rw, 28), juce::Justification::topLeft, 2);
+    g.drawFittedText (de ("Pattern w\xc3\xa4hlen, dann Bereich im Grid aufziehen"),
+                      juce::Rectangle<int> ((int) rx, 272, (int) rw, 28), juce::Justification::topLeft, 2);
 }
 
 void DrummedEditor::drawOutput (juce::Graphics& g)
