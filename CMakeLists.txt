@@ -1,4 +1,4 @@
-# Drummed v0.0.5.1 · Build 35 · 2026-12-05 · Pre-Alpha
+# Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.5.1)
-set(DRUMMED_BUILD 35)
+project(Drummed VERSION 0.0.6.0)
+set(DRUMMED_BUILD 37)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")
@@ -60,7 +60,8 @@ juce_add_binary_data(DrummedFonts SOURCES
     Rechtstexte.txt
     ChangelogProgramm.txt
     "Drummed Schriftzug und Icon.svg"
-    Mapping_EZD3.csv                  # Hauptnoten-Wahl je Lane
+    Mapping_EZD3.csv                  # Hauptnoten-Wahl je Lane (Ziel EZD3)
+    Mapping_MTPower.csv               # Hauptnoten-Wahl je Lane (Ziel MT Power Drum Kit 2)
 )
 
 target_sources(Drummed PRIVATE

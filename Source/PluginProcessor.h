@@ -1,4 +1,4 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -54,9 +54,21 @@ public:
     // Noten des Grid-Editors (im Reaper-Projekt gespeichert)
     Drummed::Pattern pattern;
 
-    // Ausgabenote je Lane (Hauptnote, waehlbar aus dem EZD3-Mapping; im Projekt gespeichert)
-    int noteForLane (int lane) const { return laneNotes[(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)].load(); }
-    void setNoteForLane (int lane, int note) { laneNotes[(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)].store (juce::jlimit (0, 127, note)); }
+    // Ziel-Mapping (EZD3 oder MT Power), im Projekt gespeichert
+    std::atomic<int> target { Drummed::targetEzd3 };
+
+    // Ausgabenote je Lane und Ziel (Hauptnote aus dem Mapping des Ziels; -1 = keine Ausgabe). Im Projekt gespeichert.
+    int noteForLane (int lane, int t) const
+    {
+        return laneNotes[(size_t) juce::jlimit (0, Drummed::numTargets - 1, t)][(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)].load();
+    }
+    int noteForLane (int lane) const { return noteForLane (lane, target.load()); }
+    void setNoteForLane (int lane, int note, int t)
+    {
+        laneNotes[(size_t) juce::jlimit (0, Drummed::numTargets - 1, t)][(size_t) juce::jlimit (0, Drummed::numLanes() - 1, lane)]
+            .store (note < 0 ? -1 : juce::jlimit (0, 127, note));
+    }
+    void setNoteForLane (int lane, int note) { setNoteForLane (lane, note, target.load()); }
 
     // Vorhoeren: Note sofort ausgeben (Klick auf eine Lane links), auch ohne laufenden Transport
     void previewNote (int note, int velocity = 100);
@@ -89,7 +101,8 @@ public:
 private:
     void flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset);
 
-    std::array<std::atomic<int>, 64> laneNotes {};
+    std::array<std::array<std::atomic<int>, 64>, Drummed::numTargets> laneNotes {};
+    void resetLaneNotes();
     juce::SpinLock previewLock;
     std::vector<std::pair<int, int>> previewQueue;   // Note, Velocity (unter previewLock)
 

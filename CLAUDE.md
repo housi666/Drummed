@@ -1,4 +1,4 @@
-Drummed v0.0.5.0 · Build 34 · 2026-11-29 · CLAUDE.md
+Drummed v0.0.6.0 · Build 37 · 2026-12-05 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -30,7 +30,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - „Drummed Schriftzug und Icon.svg“ (von Housi, Kopie aus ..\Logos): Pfad path8 = Schriftzug „DRUMMED“ (Titel im Fenster), path9 = „DM“.
   Drummed-Icon.svg = Programm-Icon daraus. Die alte „Schriftzug und Icon.svg“ (DD) wird nicht mehr verwendet (F23)
 - Regelwerk-Vorschlag.txt: vorbereitete Einträge für die Regelwerk-Tabelle (Housi entscheidet)
-- Mapping_EZD3.csv (eingebettet, Quelle der Hauptnoten-Wahl je Lane; alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv, „Mapping MT Power.PDKmap“
+- Mapping_EZD3.csv (eingebettet, Quelle der Hauptnoten-Wahl je Lane; alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv (eingebettet, Ziel-Mapping MT Power), „Mapping MT Power.PDKmap“
 
 ## Versionsregel
 - Vierstellig vX.Y.Z.R (neues Projekt ab 23.11.2026): die letzten beiden Zahlen erhöht Claude automatisch, die ersten beiden bestimmt Housi.

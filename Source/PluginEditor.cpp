@@ -1,4 +1,4 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -40,7 +40,9 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bKompakt  = &makeButton ("Kompakt", colAnsicht, de ("Ansicht Kompakt: eine Zeile pro Instrument"));
     bBelegte  = &makeButton ("Belegte zeigen", colAnsicht, de ("Nur Lanes mit Noten zeigen"));
     bProfil   = &makeButton ("Blast", colAnsicht, de ("Ansichts-Profil w\xc3\xa4hlen (Blast, Breakdown, Alles ...)"));
-    bZiel     = &makeButton ("EZD3", colZiel, de ("Ziel-Mapping: EZdrummer 3 oder MT Power Drum Kit 2"));
+    bZiel     = &makeButton ("EZD3", colZiel, {}, true);
+    bZiel->onClick = [this] { showTargetChoice(); };
+    updateTargetButton();
     bTipps    = &makeButton ("?", colInfo, "Tipps zur Bedienung", true);
     bMenu     = &makeButton ("", colInfo, de ("Men\xc3\xbc: Update, Changelog, Tipps, Support, Rechtstexte"), true);
     bMenu->setIcon ([] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
@@ -410,25 +412,55 @@ void DrummedEditor::setFollow (int mode)
     repaint();
 }
 
-// Hauptnote einer Lane waehlen: alle Noten mit demselben Instrument und derselben Artikulation im EZD3-Mapping
+// Ziel-Mapping waehlen (je Drummed-Spur, im Projekt gespeichert): fuer welches Drum-Plugin die Noten ausgegeben werden
+void DrummedEditor::showTargetChoice()
+{
+    std::vector<ButtonPopup::Item> items;
+    for (int t = 0; t < numTargets; ++t)
+        items.push_back ({ targetName (t), colZiel, [this, t]
+                           {
+                               processor.target.store (t);
+                               updateTargetButton();
+                               repaint();
+                           },
+                           t == processor.target.load(), "Ziel-Mapping" });
+    showPopup ("Ziel-Mapping", std::move (items), 1, 190.0f, 30.0f, zielAnchor);
+}
+
+void DrummedEditor::updateTargetButton()
+{
+    const int t = processor.target.load();
+    bZiel->setButtonText (targetShort (t));
+    bZiel->setTooltip (de ("Ziel-Mapping: ") + targetName (t)
+                       + de (". Drummed gibt die Noten f\xc3\xbcr dieses Drum-Plugin aus, die Hauptnoten links folgen dem Mapping. "
+                             "Klick w\xc3\xa4hlt EZdrummer 3 oder MT Power Drum Kit 2. Gilt f\xc3\xbcr diese Spur, im Projekt gespeichert."));
+}
+
+// Hauptnote einer Lane waehlen: Noten im Mapping des Ziels (EZD3: gleiche Artikulation, MT Power: gleiches Instrument), dazu Aus
 void DrummedEditor::showNoteChoice (int lane)
 {
-    const auto choices = noteChoices (lane);
+    const int t = processor.target.load();
+    const auto choices = noteChoices (lane, t);
     const int current = processor.noteForLane (lane);
+    const juce::String section = juce::String ("Noten im ") + targetShort (t) + "-Mapping";
     std::vector<ButtonPopup::Item> items;
+    auto choose = [this, lane] (int note)
+    {
+        const auto before = takeSnapshot();
+        processor.setNoteForLane (lane, note);
+        commitSnapshot (before);
+        if (note >= 0)
+            processor.previewNote (note);
+        repaint();
+    };
     for (const auto& c : choices)
     {
         const int note = c.note;
-        items.push_back ({ juce::String (note) + "  " + c.name, laneColour (lane), [this, lane, note]
-                           {
-                               const auto before = takeSnapshot();
-                               processor.setNoteForLane (lane, note);
-                               commitSnapshot (before);
-                               processor.previewNote (note);
-                               repaint();
-                           },
-                           note == current, de ("Noten im EZD3-Mapping") });
+        const juce::String label = t == targetMtPower ? juce::String (note) + "  " + c.articulation : juce::String (note) + "  " + c.name;
+        items.push_back ({ label, laneColour (lane), [choose, note] { choose (note); }, note == current, section });
     }
+    items.push_back ({ "Aus", colInfo, [choose] { choose (-1); }, current < 0,
+                       choices.empty() ? juce::String ("Gibt es in ") + targetShort (t) + " nicht" : de ("Keine Ausgabe") });
 
     // Tafel rechts neben der Lane-Liste, Oberkante auf Hoehe der Lane (die Tafel liegt rechtsbuendig unter dem Anker)
     const int cols = juce::jmax (1, juce::jmin (4, (int) choices.size()));
@@ -463,11 +495,11 @@ DrummedEditor::Snapshot DrummedEditor::takeSnapshot() const
     s.order = processor.layout.order;
     s.laneOrder = processor.layout.laneOrder;
     s.collapsed = processor.layout.collapsed;
+    for (int t = 0; t < numTargets; ++t)                                  // Hauptnoten beider Ziele
+        for (int i = 0; i < numLanes(); ++i)
+            s.laneNotes.push_back (processor.noteForLane (i, t));
     for (int i = 0; i < numLanes(); ++i)
-    {
-        s.laneNotes.push_back (processor.noteForLane (i));
         s.laneNames.push_back (processor.laneNames[(size_t) i]);
-    }
     for (int g = 0; g < numGroups(); ++g)
         s.groupNames.push_back (processor.groupNames[(size_t) g]);
     return s;
@@ -485,11 +517,12 @@ void DrummedEditor::applySnapshot (const Snapshot& s)
     lay.order = s.order;
     lay.laneOrder = s.laneOrder;                                        // Klapp-Zustand bleibt, wie er gerade ist
     lay.relayout();
-    for (int i = 0; i < numLanes() && i < (int) s.laneNotes.size(); ++i)
-    {
-        processor.setNoteForLane (i, s.laneNotes[(size_t) i]);
+    for (int t = 0; t < numTargets; ++t)
+        for (int i = 0; i < numLanes(); ++i)
+            if ((size_t) (t * numLanes() + i) < s.laneNotes.size())
+                processor.setNoteForLane (i, s.laneNotes[(size_t) (t * numLanes() + i)], t);
+    for (int i = 0; i < numLanes() && i < (int) s.laneNames.size(); ++i)
         processor.laneNames[(size_t) i] = s.laneNames[(size_t) i];
-    }
     for (int g = 0; g < numGroups() && g < (int) s.groupNames.size(); ++g)
         processor.groupNames[(size_t) g] = s.groupNames[(size_t) g];
     repaint();
@@ -631,7 +664,8 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
         // Lane waehlen und Note vorhoeren; Ziehen verschiebt die Lane innerhalb ihrer Gruppe
         gridState.selectedLane = r->lane;
         gridState.cursorLane = r->lane;
-        processor.previewNote (processor.noteForLane (r->lane));
+        if (processor.noteForLane (r->lane) >= 0)
+            processor.previewNote (processor.noteForLane (r->lane));
         pressedLane = r->lane;
         lanePressY = laneDragY = d.y;
         repaint();
@@ -791,10 +825,16 @@ juce::String DrummedEditor::getTooltip()
         if (r->header)
             return processor.groupName (r->group) + de (": Klick klappt auf oder zu, Ziehen verschiebt die Gruppe, Doppelklick benennt um");
         const int note = processor.noteForLane (r->lane);
+        const int t = processor.target.load();
+        const juce::String mapName = targetShort (t);
+        if (note < 0)
+            return processor.laneName (r->lane) + de (": keine Ausgabe f\xc3\xbcr ") + targetName (t)
+                 + (defaultNote (r->lane, t) < 0 ? de (" (diesen Schlag gibt es dort nicht)") : juce::String (" (Aus)"))
+                 + de (". Klick aufs Feld w\xc3\xa4hlt eine Note.");
         if (noteBoxFor (*r).contains (d))
-            return de ("Hauptnote von ") + processor.laneName (r->lane) + ": " + juce::String (note) + " " + noteName (note)
-                 + de (". Klick w\xc3\xa4hlt aus ") + juce::String ((int) noteChoices (r->lane).size())
-                 + de (" Noten im EZD3-Mapping.");
+            return de ("Hauptnote von ") + processor.laneName (r->lane) + " (" + mapName + "): " + juce::String (note) + " " + noteName (note, t)
+                 + de (". Klick w\xc3\xa4hlt aus ") + juce::String ((int) noteChoices (r->lane, t).size())
+                 + de (" Noten im ") + mapName + de ("-Mapping oder Aus.");
         return processor.laneName (r->lane) + de (": Klick spielt die Note ") + juce::String (note)
              + de (" zum Vorh\xc3\xb6ren und w\xc3\xa4hlt die Lane f\xc3\xbcr die Velocity-Lane. Doppelklick benennt um.");
     }
@@ -833,7 +873,10 @@ void DrummedEditor::timerCallback()
         updateUndoButtons();
     }
     if (processor.layoutVersion.load() != seenLayoutVersion)
+    {
         seenLayoutVersion = processor.layoutVersion.load();
+        updateTargetButton();                                    // Projekt geladen: Ziel-Mapping kann anders sein
+    }
 
     // Anzeige MIDI Out: leuchtet kurz nach jeder ausgegebenen Note
     const auto out = processor.transport.notesOut.load();
@@ -931,7 +974,8 @@ void DrummedEditor::resized()
     place (*bKompakt, { vx + 68.0f,  26.0f, 70.0f, 30.0f });
     place (*bBelegte, { vx + 142.0f, 26.0f, 98.0f, 30.0f });
     place (*bProfil,  { vx + 246.0f, 26.0f, 112.0f, 30.0f });
-    place (*bZiel,    { vx + 366.0f, 26.0f, 92.0f, 30.0f });
+    zielAnchor = { vx + 366.0f, 26.0f, 92.0f, 30.0f };
+    place (*bZiel, zielAnchor);
     place (*bTipps,   { W - 54.0f,   16.0f, 34.0f, 18.0f });
     place (*bMenu,    { W - 54.0f,   38.0f, 34.0f, 18.0f });
     menuAnchor = { W - 54.0f, 38.0f, 34.0f, 18.0f };
@@ -1217,14 +1261,15 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
         // Hauptnote: kleines Feld, anklickbar; Amber, wenn nicht die Standardnote
         const auto box = noteBoxFor (r);
         const int note = processor.noteForLane (r.lane);
-        const bool changed = note != lane.note;
+        const bool changed = note != defaultNote (r.lane, processor.target.load());
+        juce::ignoreUnused (lane);
         g.setColour (juce::Colour (0x14ffffff));
         g.fillRoundedRectangle (box, 4.0f);
         g.setColour (changed ? accent : juce::Colour (0x30ffffff));
         g.drawRoundedRectangle (box, 4.0f, 1.0f);
         g.setColour (changed ? accent : mutedCol.brighter (0.3f));
         g.setFont (interFont (9.5f, changed));
-        g.drawText (juce::String (note), box, juce::Justification::centred, false);
+        g.drawText (note < 0 ? juce::String ("-") : juce::String (note), box, juce::Justification::centred, false);   // - = keine Ausgabe
     }
 
     // Einfuegelinie beim Verschieben einer Lane (innerhalb ihrer Gruppe)

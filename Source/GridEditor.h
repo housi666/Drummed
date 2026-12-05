@@ -1,4 +1,4 @@
-// Drummed v0.0.5.1 · Build 35 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.6.0 · Build 37 · 2026-12-05 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -277,7 +277,9 @@ namespace Drummed
             }
 
             // Noten: Gruppenfarbe, Helligkeit = Velocity, gewaehlt = weisser Rand. Zugeklappte Gruppen: kleine Marken im Gruppenkopf.
-            const float noteW = juce::jlimit (3.0f, 14.0f, (float) (r / view) * W - 2.0f);
+            // Noten mittig in ihrer Rasterzelle (Wunsch Housi 05.12.2026)
+            const float cellW = (float) (r / view) * W;
+            const float noteW = juce::jlimit (3.0f, 14.0f, cellW - 2.0f);
             for (const auto& n : st.notes)
             {
                 if (n.ppq < st.startPpq - r || n.ppq > st.startPpq + view)
@@ -288,10 +290,11 @@ namespace Drummed
                 {
                     const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
                     g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
-                    g.fillRoundedRectangle (xOf (n.ppq) + 1.0f, hy + 4.0f, juce::jmax (2.0f, noteW * 0.6f), groupHeaderH - 8.0f, 1.5f);
+                    const float mw = juce::jmax (2.0f, noteW * 0.6f);
+                    g.fillRoundedRectangle (xOf (n.ppq) + (cellW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f, 1.5f);
                     continue;
                 }
-                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + 1.0f, ly + 3.0f, noteW, laneRowH - 6.0f);
+                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (cellW - noteW) * 0.5f, ly + 3.0f, noteW, laneRowH - 6.0f);
                 g.setColour (c.withAlpha (0.25f));
                 g.fillRoundedRectangle (rect.expanded (1.5f), 4.0f);
                 g.setColour (c.withAlpha (0.35f + 0.65f * (float) n.velocity / 127.0f));
@@ -439,8 +442,10 @@ namespace Drummed
                 const float ly = st.layout->laneY (n.lane);
                 if (ly < 0.0f)
                     continue;
-                const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + 1.0f;
-                if (marquee.intersects (juce::Rectangle<float> (x, ly + 3.0f, 4.0f, laneRowH - 6.0f)))
+                const float cellW = (float) (st.rasterPpq() / st.viewPpq()) * W;
+                const float noteW = juce::jlimit (3.0f, 14.0f, cellW - 2.0f);
+                const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + (cellW - noteW) * 0.5f;
+                if (marquee.intersects (juce::Rectangle<float> (x, ly + 3.0f, noteW, laneRowH - 6.0f)))
                     st.selection.insert (GridState::key (n));
             }
         }
@@ -511,12 +516,13 @@ namespace Drummed
             {
                 if (n.lane != st.selectedLane || n.ppq < st.startPpq || n.ppq > st.startPpq + view)
                     continue;
-                const float x = (float) ((n.ppq - st.startPpq) / view) * W;
+                // mittig in der Rasterzelle, passend zu den Noten im Grid
+                const float cx = (float) ((n.ppq - st.startPpq) / view) * W + (float) (st.rasterPpq() / view) * W * 0.5f;
                 const float h = (H - 8.0f) * (float) n.velocity / 127.0f;
                 g.setColour (c.withAlpha (0.85f));
-                g.fillRoundedRectangle (x + 1.0f, H - 4.0f - h, 4.0f, h, 2.0f);
+                g.fillRoundedRectangle (cx - 2.0f, H - 4.0f - h, 4.0f, h, 2.0f);
                 g.setColour (st.isSelected (n) ? accent : juce::Colours::white.withAlpha (0.8f));
-                g.fillRoundedRectangle (x - 1.0f, H - 6.0f - h, 8.0f, 4.0f, 2.0f);
+                g.fillRoundedRectangle (cx - 4.0f, H - 6.0f - h, 8.0f, 4.0f, 2.0f);
             }
         }
 

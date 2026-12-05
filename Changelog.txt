@@ -1,9 +1,22 @@
-Drummed v0.0.5.1 · Build 35 · 2026-12-05
+Drummed v0.0.6.0 · Build 37 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.6.0 · Build 37 · 05.12.2026 12:16
+- Neu: Ziel-Mapping (Knopf oben rechts, Tafel): EZdrummer 3 oder MT Power Drum Kit 2, je Instanz im Projekt (Attribut target)
+- Neu: Hauptnoten je Ziel getrennt (Lanes: note = EZD3, noteMt = MT Power), Mapping_MTPower.csv eingebettet
+- MT-Power-Standardnoten (LaneDef.mtNote): wie EZD3 ausser Hi-Hat Pedal 65 (44 = half open in MT Power),
+  Edge und Rim Only -1 (keine Ausgabe; löst F22 für Spuren mit Ziel MT Power). Rimshot bleibt 40 = Snare Alt 2 (F24)
+- Neu: Hauptnote „Aus“ (-1) für jede Lane, Feld zeigt „-“; Vorhören entfällt dann
+- Auswahl in MT Power: alle Noten desselben Instruments (Main, Alt 1, Alt 2)
+- Rückgängig speichert die Hauptnoten beider Ziele
+
+v0.0.5.2 · Build 36 · 05.12.2026 12:09
+- Noten im Grid mittig in ihrer Rasterzelle statt linksbündig (Wunsch Housi), ebenso die Marken zugeklappter Gruppen
+  und die Balken in der Velocity-Lane; Rahmen-Auswahl trifft die Noten an ihrer neuen Lage
 
 v0.0.5.1 · Build 35 · 05.12.2026 11:48
 - Fix: Seitliches Mausrad (Kippen) im Grid und in der Velocity-Lane scrollte verkehrt herum (Meldung Housi)
