@@ -13,6 +13,8 @@ v0.0.6.0 · Build 37 · 05.12.2026 12:16
 - Neu: Hauptnote „Aus“ (-1) für jede Lane, Feld zeigt „-“; Vorhören entfällt dann
 - Auswahl in MT Power: alle Noten desselben Instruments (Main, Alt 1, Alt 2)
 - Rückgängig speichert die Hauptnoten beider Ziele
+- 05.12.2026 13:05: Gepusht und als GitHub-Release v0.0.6.0 veröffentlicht (durch Claude, Abweichung von P25 = X21),
+  SHA-256 geprüft. CLAUDE.md: Push und Release durch Claude erlaubt
 
 v0.0.5.2 · Build 36 · 05.12.2026 12:09
 - Noten im Grid mittig in ihrer Rasterzelle statt linksbündig (Wunsch Housi), ebenso die Marken zugeklappter Gruppen
