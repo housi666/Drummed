@@ -1,9 +1,30 @@
-Drummed v0.0.9.0 · Build 40 · 2026-12-05
+Drummed v0.0.10.0 · Build 41 · 2026-12-05
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.0 · Build 41 · 05.12.2026 15:05
+- Wunsch Housi 05.12.2026: alle Instrumente aus dem EZD3-Mapping links verfügbar, ein- und ausschaltbar. Entscheide: EZD3 als
+  Vorlage (Mischung EZD3 / MT Power macht Housi im Reaper-Routing), nur EZD3-Schläge, Auswahl pro Projekt, als Vorlage speicher- und ladbar
+- Neu: 66 Lanes statt 16 (DrumModel.h): je Instrument + Artikulation aus Mapping_EZD3.csv eine Lane, doppelte Noten zusammengefasst
+  (als Hauptnote wählbar). Die bisherigen 16 behalten ihre ids. Standardnote neuer Lanes: tiefste Note 33..59, sonst ab 27, sonst tiefste
+- Neu: Gruppe Percussion (One Shot, Shaker, Tambourine). Anzeigenamen geändert: „Open“ → „Open Edge 2“, „Floor“ → „Floor 2“
+- MT-Power-Note neuer Lanes nur, wo dieselbe Note in MT Power denselben Schlag spielt (Tom 2 47, Floor 1 43, Crash 2 49,
+  Crash 3 Muted 58, Splash 55, Tight Tip 63, Tight Edge 62, Open Edge 4 60), sonst keine Ausgabe. Weitere Ziele (DrumMaps): neue Lanes ohne Standardnote
+- maxLanes = 128 (Notentabellen Processor und Mapping-Register, vorher fest 64)
+- LaneLayout: eingeblendete Lanes (shown), Gruppen ohne eingeblendete Lane ohne Kopf, senkrechter Bildlauf (scrollY, viewH 382),
+  hasLane/hasHeader statt laneY < 0, Verschieben von Lanes und Gruppen zählt nur sichtbare
+- Projekt: Attribute shownLanes (ids) und laneProfile; fehlt shownLanes (ältere Projekte): die bisherigen 16. Lanes mit Noten werden
+  beim Laden und nach jeder Notenänderung automatisch eingeblendet
+- Neu: LaneWindow.h, Fenster Instrumente: alle Lanes je Gruppe als Schalter, Alle/Keine je Gruppe, Standard (16), Alle einschalten,
+  Nur belegte; Vorlagen in %APPDATA%\Drummed\Instrumente (.drummedlanes: eingeblendete Lanes, Lane- und Gruppenreihenfolge), Laden, Speichern, Löschen
+- Knopf „Profil“ (bisher Platzhalter) zeigt die Vorlage bzw. „Instrumente“, Tafel: Vorlagen direkt laden, Standard (16), Fenster Instrumente; Menü: Eintrag Instrumente
+- Bildlauf: Mausrad über der Lane-Liste (wenn nicht alles Platz hat), Umschalt + Mausrad im Grid und im Pattern-Fenster; Pfeiltasten holen die Lane ins Bild
+- Pattern-Fenster übernimmt die eingeblendeten Lanes des Projekts plus die Lanes des Patterns; Fenster Mappings: Lane-Zeilen mit Bildlauf
+- Getestet: Build ohne Fehler und Warnungen, Hauptfenster startet mit den 16 Standard-Lanes. Fenster Instrumente, Vorlagen und Bildlauf
+  noch nicht angeklickt getestet (simulierte Klicks greifen nicht)
 
 v0.0.9.0 · Build 40 · 05.12.2026 14:36
 - Metal-Pinsel ersetzt durch eigene Patterns (Wunsch Housi 05.12.2026; Entscheide: erstellen aus Auswahl und im eigenen

@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -39,7 +39,8 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bLanes    = &makeButton ("Lanes", colAnsicht, de ("Ansicht Lanes: eine Zeile pro Artikulation"));
     bKompakt  = &makeButton ("Kompakt", colAnsicht, de ("Ansicht Kompakt: eine Zeile pro Instrument"));
     bBelegte  = &makeButton ("Belegte zeigen", colAnsicht, de ("Nur Lanes mit Noten zeigen"));
-    bProfil   = &makeButton ("Blast", colAnsicht, de ("Ansichts-Profil w\xc3\xa4hlen (Blast, Breakdown, Alles ...)"));
+    bProfil   = &makeButton ("Instrumente", colAnsicht, {}, true);
+    bProfil->onClick = [this] { showProfileChoice(); };
     bZiel     = &makeButton ("EZD3", colZiel, {}, true);
     bZiel->onClick = [this] { showTargetChoice(); };
     updateTargetButton();
@@ -103,6 +104,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                                     "Velocity wird mitgespeichert. Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren."), true);
     bSavePattern->onClick = [this] { savePatternFromSelection(); };
     updatePatternButton();
+    updateProfileButton();
 
     // Ausgabe
     bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe, de ("Noten per Drag & Drop als MIDI in Reaper ziehen"));
@@ -316,6 +318,7 @@ void DrummedEditor::showMenu()
         { "Update",                  colAusgabe, [] { openUpdateWindow(); },    false, "Programm" },
         { "Changelog",               colInfo,    [] { openChangelogWindow(); }, false, "Programm" },
         { "Mappings",                colZiel,    [this] { openMappings(); },    false, "Programm" },
+        { "Instrumente",             colAnsicht, [this] { openInstruments(); }, false, "Programm" },
         { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
         { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
@@ -509,9 +512,92 @@ void DrummedEditor::openPatterns()
     {
         return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
     };
+    cb.shownLanes = [safe, proc] { return safe != nullptr ? proc->layout.shown : std::vector<bool>(); };
     cb.signature = [safe] { return safe != nullptr ? std::pair<int, int> { safe->gridState.sigNum, safe->gridState.sigDen }
                                                    : std::pair<int, int> { 4, 4 }; };
     openPatternWindow (std::move (cb));
+}
+
+// ---------- Instrumente (seit Build 41) ----------
+
+std::set<int> DrummedEditor::lanesWithNotes() const
+{
+    std::set<int> s;
+    for (const auto& n : gridState.notes)
+        s.insert (n.lane);
+    return s;
+}
+
+void DrummedEditor::lanesChanged()
+{
+    auto& lay = processor.layout;
+    lay.relayout();
+    const auto vis = lay.visibleLanes();
+    if (! vis.empty() && ! lay.hasLane (gridState.cursorLane))
+        gridState.cursorLane = vis.front();
+    if (! vis.empty() && ! lay.isShown (gridState.selectedLane))
+        gridState.selectedLane = vis.front();
+    updateProfileButton();
+    repaint();
+}
+
+void DrummedEditor::updateProfileButton()
+{
+    int shown = 0;
+    for (int l = 0; l < numLanes(); ++l)
+        shown += processor.layout.isShown (l) ? 1 : 0;
+    bProfil->setButtonText (processor.laneProfile.isNotEmpty() ? processor.laneProfile : juce::String ("Instrumente"));
+    bProfil->setTooltip (de ("Instrumente: ") + juce::String (shown) + " von " + juce::String (numLanes())
+                         + de (" Lanes eingeblendet") + (processor.laneProfile.isNotEmpty() ? de (" (Vorlage \xe2\x80\x9e") + processor.laneProfile + de ("\xe2\x80\x9c)") : juce::String())
+                         + de (". Klick: Vorlage laden oder Fenster Instrumente \xc3\xb6" "ffnen (Lanes ein- und ausschalten)."));
+}
+
+// Tafel: gespeicherte Vorlagen direkt laden, Standard, Fenster Instrumente
+void DrummedEditor::showProfileChoice()
+{
+    std::vector<ButtonPopup::Item> items;
+    for (const auto& f : LaneProfiles::list())
+    {
+        const auto name = LaneProfiles::nameOf (f);
+        items.push_back ({ name, colAnsicht, [this, f, name]
+                           {
+                               if (LaneProfiles::load (f, processor.layout))
+                               {
+                                   processor.laneProfile = name;
+                                   processor.layout.showLanesWithNotes (gridState.notes);
+                                   lanesChanged();
+                               }
+                           },
+                           name == processor.laneProfile, "Vorlagen" });
+    }
+    items.push_back ({ "Standard (16)", colAnsicht, [this]
+                       {
+                           processor.layout.setStandardShown();
+                           processor.layout.showLanesWithNotes (gridState.notes);
+                           processor.laneProfile = {};
+                           lanesChanged();
+                       }, false, "Instrumente" });
+    items.push_back ({ de ("Instrumente \xe2\x80\xa6"), colAnsicht, [this] { openInstruments(); }, false, "Instrumente" });
+    const int n = (int) items.size();
+    showPopup ("Instrumente", std::move (items), n > 12 ? 3 : n > 6 ? 2 : 1, 190.0f, 28.0f, profilAnchor);
+}
+
+// Fenster Instrumente; Rueckrufe ueber SafePointer, weil das Fenster offen bleiben kann, wenn das Plugin-Fenster schliesst
+void DrummedEditor::openInstruments()
+{
+    juce::Component::SafePointer<DrummedEditor> safe (this);
+    auto* proc = &processor;
+    InstrumentPanel::Callbacks cb;
+    cb.layout = [safe, proc]() -> LaneLayout* { return safe != nullptr ? &proc->layout : nullptr; };
+    cb.lanesWithNotes = [safe] { return safe != nullptr ? safe->lanesWithNotes() : std::set<int>(); };
+    cb.changed = [safe] { if (safe != nullptr) safe->lanesChanged(); };
+    cb.laneName = [safe, proc] (int lane)
+    {
+        return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
+    };
+    cb.profile = [safe, proc] { return safe != nullptr ? proc->laneProfile : juce::String(); };
+    cb.setProfile = [safe, proc] (const juce::String& name) { if (safe != nullptr) { proc->laneProfile = name; safe->updateProfileButton(); } };
+    openInstrumentWindow (std::move (cb));
 }
 
 // Bildlauf beim Abspielen waehlen (global gespeichert)
@@ -633,6 +719,8 @@ void DrummedEditor::publishNotes()
 {
     processor.pattern.set (gridState.notes);
     seenPatternVersion = processor.pattern.getVersion();
+    if (processor.layout.showLanesWithNotes (gridState.notes))   // z. B. Pattern mit ausgeblendeten Lanes eingesetzt
+        lanesChanged();
 }
 
 // Notenaenderung abschliessen: Zustand vorher = jetziger Zustand mit den alten Noten
@@ -877,7 +965,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
             const float dropY = laneDragY - A.lanes.getY();
             int index = 0;
             for (int l : lay.laneOrder)
-                if (l != pressedLane && laneDefs()[(size_t) l].group == grp && lay.laneY (l) + laneRowH * 0.5f < dropY)
+                if (l != pressedLane && laneDefs()[(size_t) l].group == grp && lay.hasLane (l) && lay.laneY (l) + laneRowH * 0.5f < dropY)
                     ++index;
             lay.moveLane (pressedLane, index);
             commitSnapshot (before);
@@ -904,7 +992,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
         const float dropY = headerDragY - A.lanes.getY();
         int index = 0;
         for (int g : lay.order)
-            if (g != pressedHeader && lay.headerY (g) + groupHeaderH * 0.5f < dropY)
+            if (g != pressedHeader && lay.hasHeader (g) && lay.headerY (g) + groupHeaderH * 0.5f < dropY)
                 ++index;
         lay.moveGroup (pressedHeader, index);
         commitSnapshot (before);
@@ -912,7 +1000,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
 
     // Cursor und gewaehlte Lane muessen sichtbar bleiben
     const auto vis = lay.visibleLanes();
-    if (! vis.empty() && lay.laneY (gridState.cursorLane) < 0.0f)
+    if (! vis.empty() && ! lay.hasLane (gridState.cursorLane))
         gridState.cursorLane = vis.front();
 
     pressedHeader = -1;
@@ -1052,6 +1140,7 @@ void DrummedEditor::timerCallback()
     {
         seenLayoutVersion = processor.layoutVersion.load();
         updateTargetButton();                                    // Projekt geladen: Ziel-Mapping kann anders sein
+        updateProfileButton();
     }
 
     // Anzeige MIDI Out: leuchtet kurz nach jeder ausgegebenen Note
@@ -1109,10 +1198,18 @@ void DrummedEditor::place (DisplayButton& b, juce::Rectangle<float> r)
     b.setDesignMap (s, r, { (float) x / s, (float) y / s }, [this] { return currentSweep(); });
 }
 
-void DrummedEditor::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
+void DrummedEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
 {
     if (wheel.deltaY == 0.0f)
         return;
+
+    // Ueber der Lane-Liste: Lanes senkrecht scrollen, wenn nicht alle Platz haben (sonst Fenster-Zoom wie ueberall)
+    if (A.lanes.contains (e.position / uiScale()) && processor.layout.maxScroll() > 0.0f)
+    {
+        processor.layout.scrollBy (-wheel.deltaY * 80.0f);
+        repaint();
+        return;
+    }
 
     const float f = wheel.deltaY > 0.0f ? 1.1f : 1.0f / 1.1f;
     setSize (juce::jlimit (420, 4096, juce::roundToInt ((float) getWidth() * f)),
@@ -1149,7 +1246,8 @@ void DrummedEditor::resized()
     place (*bLanes,   { vx,          26.0f, 64.0f, 30.0f });
     place (*bKompakt, { vx + 68.0f,  26.0f, 70.0f, 30.0f });
     place (*bBelegte, { vx + 142.0f, 26.0f, 98.0f, 30.0f });
-    place (*bProfil,  { vx + 246.0f, 26.0f, 112.0f, 30.0f });
+    profilAnchor = { vx + 246.0f, 26.0f, 112.0f, 30.0f };
+    place (*bProfil, profilAnchor);
     zielAnchor = { vx + 366.0f, 26.0f, 92.0f, 30.0f };
     place (*bZiel, zielAnchor);
     place (*bTipps,   { W - 54.0f,   16.0f, 34.0f, 18.0f });
@@ -1392,9 +1490,13 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
 
     const auto& L = A.lanes;
     const auto& lay = processor.layout;
+    juce::Graphics::ScopedSaveState clipState (g);
+    g.reduceClipRegion (L.toNearestInt());                         // gescrollte Zeilen nicht ausserhalb der Liste zeichnen
     for (const auto& r : lay.rows)
     {
         const auto row = juce::Rectangle<float> (L.getX(), L.getY() + r.y, L.getWidth(), r.h);
+        if (row.getBottom() < L.getY() || row.getY() > L.getBottom())
+            continue;
         if (r.header)
         {
             const bool closed = lay.collapsed[(size_t) r.group];
@@ -1402,7 +1504,7 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
             if (closed)
             {
                 int count = 0;
-                for (const auto& l : laneDefs()) count += l.group == r.group ? 1 : 0;
+                count = lay.shownInGroup (r.group);
                 name << "  (" << count << ")";
             }
             if (pressedHeader == r.group && headerDragged)
@@ -1447,6 +1549,15 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
         g.setColour (changed ? accent : mutedCol.brighter (0.3f));
         g.setFont (interFont (9.5f, changed));
         g.drawText (note < 0 ? juce::String ("-") : juce::String (note), box, juce::Justification::centred, false);   // - = keine Ausgabe
+    }
+
+    // Bildlauf-Anzeige rechts in der Liste (nur wenn nicht alle Lanes Platz haben)
+    if (lay.maxScroll() > 0.0f)
+    {
+        const float h = L.getHeight() * lay.viewH / lay.contentH;
+        const float y = L.getY() + (L.getHeight() - h) * lay.scrollY / lay.maxScroll();
+        g.setColour (juce::Colour (0x50ffffff));
+        g.fillRoundedRectangle (L.getRight() - 4.0f, y + 2.0f, 2.5f, h - 4.0f, 1.25f);
     }
 
     // Einfuegelinie beim Verschieben einer Lane (innerhalb ihrer Gruppe)

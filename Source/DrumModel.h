@@ -1,4 +1,4 @@
-// Drummed v0.0.8.0 · Build 39 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -37,13 +37,23 @@ namespace Drummed
             { "Hi-Hat",       0xff4dd4ff },
             { "Toms",         0xff3dff7a },
             { "Becken",       0xffb466ff },
+            { "Percussion",   0xffff8fd0 },   // seit Build 41 (One Shot, Shaker, Tambourine)
         };
         return g;
     }
 
+    // Hoechstzahl Lanes (Platz in den Notentabellen fuer Audio-Thread und Mappings)
+    constexpr int maxLanes = 128;
+    // Die ersten 16 Lanes sind die bisherigen (bis Build 40): in neuen Projekten standardmaessig eingeblendet
+    constexpr int numStandardLanes = 16;
+
+    // Alle Schlaege aus dem EZD3-Mapping (Mapping_EZD3.csv, 66 verschiedene Instrument + Artikulation; Wunsch Housi 05.12.2026:
+    // EZD3 als Vorlage). Gleiche Schlaege auf mehreren Noten = eine Lane, die anderen Noten sind als Hauptnote waehlbar.
+    // Standardnote: die bisherige, sonst die tiefste Note im Bereich 33..59, sonst die tiefste ab 27, sonst die tiefste.
     inline const std::vector<LaneDef>& laneDefs()
     {
         static const std::vector<LaneDef> l {
+            // ----- bisherige 16 Lanes (ids nie aendern) -----
             // MT-Power-Noten aus Mapping_MTPower.csv; nur dort abweichend, wo die EZD3-Note in MT Power etwas anderes spielt
             { "kick",        "Kick",       36, 0, 36 },
             { "snare",       "Center",     38, 1, 38 },
@@ -52,15 +62,68 @@ namespace Drummed
             { "snare_edge",  "Edge",       33, 1, -1 },   // nur EZD3 (MT Power: 33 = Kick Alt 1)
             { "snare_rim",   "Rim Only",   71, 1, -1 },   // nur EZD3 (MT Power hat kein Rim Only)
             { "hh_closed",   "Closed Tip", 42, 2, 42 },
-            { "hh_open",     "Open",       46, 2, 46 },
+            { "hh_open",     "Open Edge 2", 46, 2, 46 },  // bis Build 40 "Open"
             { "hh_pedal",    "Pedal",      44, 2, 65 },   // MT Power: 44 = Hi-Hat half open, Pedal chick = 65
             { "tom1",        "Tom 1",      48, 3, 48 },   // MT Power: Tom Hi
             { "tom3",        "Tom 3",      45, 3, 45 },   // MT Power: Tom Mid
-            { "floor",       "Floor",      41, 3, 41 },   // MT Power: Tom Low
+            { "floor",       "Floor 2",    41, 3, 41 },   // EZD3 Floortom 2 (bis Build 40 "Floor"); MT Power: Tom Low
             { "crash2",      "Crash 3",    57, 4, 57 },   // id bleibt "crash2"; Note 57 ist laut EZD3-Mapping Crash 3 (MT Power: Crash R)
             { "china",       "China",      52, 4, 52 },
             { "ride",        "Ride",       51, 4, 51 },
             { "bell",        "Bell",       53, 4, 53 },
+
+            // ----- dazu seit Build 41: alle weiteren Schlaege aus EZD3 -----
+            // MT Power nur dort, wo dieselbe Note in MT Power denselben Schlag spielt (sonst -1 = keine Ausgabe)
+            { "snare_zone",    "Zone Trigger",  6, 1, -1 },
+            { "hh_closed_edge","Closed Edge",  65, 2, -1 },   // MT Power: 65 = Pedal chick, nicht dasselbe
+            { "hh_tight_tip",  "Tight Tip",    63, 2, 63 },   // MT Power: Hi-Hat closed Alt 2
+            { "hh_tight_edge", "Tight Edge",   62, 2, 62 },   // MT Power: Hi-Hat closed Alt 1
+            { "hh_open_e0",    "Open Edge 0",  64, 2, -1 },
+            { "hh_open_e1",    "Open Edge 1",  24, 2, -1 },
+            { "hh_open_e3",    "Open Edge 3",  26, 2, -1 },
+            { "hh_open_e4",    "Open Edge 4",  60, 2, 60 },   // MT Power: Hi-Hat open Alt 1
+            { "hh_open_e5",    "Open Edge 5", 124, 2, -1 },
+            { "hh_open_t0",    "Open Tip 0",   12, 2, -1 },
+            { "hh_open_t1",    "Open Tip 1",   13, 2, -1 },
+            { "hh_open_t2",    "Open Tip 2",   14, 2, -1 },
+            { "hh_open_t3",    "Open Tip 3",   15, 2, -1 },
+            { "hh_open_t4",    "Open Tip 4",   16, 2, -1 },
+            { "hh_open_t5",    "Open Tip 5",   17, 2, -1 },
+            { "hh_pedal_open", "Pedal Open",   23, 2, -1 },
+            { "hh_edge_trig",  "Edge Trigger",  7, 2, -1 },
+            { "hh_tip_trig",   "Tip Trigger",   8, 2, -1 },
+            { "tom2",          "Tom 2",        47, 3, 47 },   // EZD3 Racktom 2; MT Power: Tom Mid Alt 1
+            { "floor1",        "Floor 1",      43, 3, 43 },   // EZD3 Floortom 1; MT Power: Tom Low Alt 1
+            { "tom1_rimshot",  "Tom 1 Rimshot", 82, 3, -1 },
+            { "tom1_rimonly",  "Tom 1 Rim Only", 81, 3, -1 },
+            { "tom2_rimshot",  "Tom 2 Rimshot", 80, 3, -1 },
+            { "tom2_rimonly",  "Tom 2 Rim Only", 79, 3, -1 },
+            { "tom3_rimshot",  "Tom 3 Rimshot", 78, 3, -1 },
+            { "tom3_rimonly",  "Tom 3 Rim Only", 77, 3, -1 },
+            { "floor1_rimshot","Floor 1 Rimshot", 75, 3, -1 },
+            { "floor1_rimonly","Floor 1 Rim Only", 74, 3, -1 },
+            { "floor2_rimshot","Floor 2 Rimshot", 73, 3, -1 },
+            { "floor2_rimonly","Floor 2 Rim Only", 72, 3, -1 },
+            { "crash1",        "Crash 1",      86, 4, -1 },
+            { "crash1_bow",    "Crash 1 Bow",  84, 4, -1 },
+            { "crash1_muted",  "Crash 1 Muted", 83, 4, -1 },
+            { "c2_crash",      "Crash 2",      49, 4, 49 },   // MT Power: Crash L
+            { "c2_bow",        "Crash 2 Bow",  27, 4, -1 },
+            { "c2_muted",      "Crash 2 Muted", 50, 4, -1 },  // MT Power: 50 = Tom Hi Alt 1
+            { "c3_bow",        "Crash 3 Bow",  31, 4, -1 },
+            { "c3_muted",      "Crash 3 Muted", 58, 4, 58 },  // MT Power: Crash R choked
+            { "c4_crash",      "Crash 4",      98, 4, -1 },
+            { "c4_bow",        "Crash 4 Bow",  96, 4, -1 },
+            { "c4_muted",      "Crash 4 Muted", 95, 4, -1 },
+            { "china_bow",     "China Bow",   108, 4, -1 },
+            { "china_muted",   "China Muted",  54, 4, -1 },
+            { "splash",        "Splash",       55, 4, 55 },   // MT Power: Splash
+            { "splash_muted",  "Splash Muted", 56, 4, -1 },
+            { "ride_edge",     "Ride Edge",    59, 4, -1 },
+            { "ride_muted",    "Ride Muted",  118, 4, -1 },
+            { "perc_oneshot",  "One Shot",      1, 5, -1 },
+            { "perc_shaker",   "Shaker",        2, 5, -1 },
+            { "perc_tambourine","Tambourine",   3, 5, -1 },
         };
         return l;
     }
@@ -211,7 +274,7 @@ namespace Drummed
 
         int laneNote (int t, int lane) const
         {
-            return notes[(size_t) juce::jlimit (0, maxTargets - 1, t)][(size_t) juce::jlimit (0, 63, lane)].load();
+            return notes[(size_t) juce::jlimit (0, maxTargets - 1, t)][(size_t) juce::jlimit (0, maxLanes - 1, lane)].load();
         }
 
         // Hauptnote einer Lane in einem eigenen Mapping setzen und sofort speichern (Message-Thread)
@@ -219,7 +282,7 @@ namespace Drummed
         {
             if (! isCustom (t))
                 return;
-            notes[(size_t) t][(size_t) juce::jlimit (0, 63, lane)].store (note < 0 ? -1 : juce::jlimit (0, 127, note));
+            notes[(size_t) t][(size_t) juce::jlimit (0, maxLanes - 1, lane)].store (note < 0 ? -1 : juce::jlimit (0, 127, note));
             save (t);
             changed();
         }
@@ -489,7 +552,7 @@ namespace Drummed
         std::deque<TargetDef> list;
         std::atomic<int> count { 0 };
         std::array<std::atomic<bool>, maxTargets> custom;
-        std::array<std::array<std::atomic<int>, 64>, maxTargets> notes;
+        std::array<std::array<std::atomic<int>, maxLanes>, maxTargets> notes;
     };
 
     inline int MappingRegistry::numLanesInModel()      { return (int) laneDefs().size(); }
@@ -520,9 +583,9 @@ namespace Drummed
     // Gruppe der Lane (Fuesse, Snare, Hi-Hat, Toms, Becken) als Gruppenname der Mappings
     inline juce::String mapGroupForLane (int lane)
     {
-        static const char* names[] = { "Kick", "Snare", "Hi-Hat", "Toms", "Becken" };
+        static const char* names[] = { "Kick", "Snare", "Hi-Hat", "Toms", "Becken", "Percussion" };
         const int g = laneDefs()[(size_t) lane].group;
-        return g >= 0 && g < 5 ? names[g] : "";
+        return g >= 0 && g < 6 ? names[g] : "";
     }
 
     // Waehlbare Hauptnoten einer Lane im Mapping des Ziels:
@@ -590,18 +653,22 @@ namespace Drummed
         return {};
     }
 
-    // ---------- Ansicht: Reihenfolge der Gruppen und zugeklappte Gruppen ----------
-    // Hoehen in Entwurfskoordinaten. Alles aufgeklappt: 2 + 5 x 15 + 16 x 19 = 381 (passt in die Grid-Hoehe 382)
+    // ---------- Ansicht: Reihenfolge der Gruppen, zugeklappte Gruppen, eingeblendete Lanes, senkrechter Bildlauf ----------
+    // Hoehen in Entwurfskoordinaten. Sichtbar ist viewH (Grid-Hoehe 382); was nicht Platz hat, wird gescrollt (seit Build 41).
+    // Die y-Werte in rows sind schon um scrollY verschoben (Ansichtskoordinaten), Zeilen ausserhalb werden abgeschnitten.
     constexpr float lanesTopPad = 2.0f, groupHeaderH = 15.0f, laneRowH = 19.0f;
 
     struct LaneLayout
     {
         struct Row { bool header; int group; int lane; float y; float h; };
+        static constexpr float noRow = -1.0e6f;   // laneY / headerY: Lane oder Gruppe hat keine Zeile (zugeklappt, ausgeblendet)
 
         std::vector<int> order;          // Gruppen von oben nach unten
         std::vector<bool> collapsed;     // je Gruppe (Index = Gruppe)
         std::vector<int> laneOrder;      // alle Lanes in Anzeige-Reihenfolge (innerhalb ihrer Gruppe verschiebbar)
+        std::vector<bool> shown;         // je Lane: eingeblendet (Fenster Instrumente, im Projekt gespeichert)
         std::vector<Row> rows;
+        float scrollY = 0.0f, viewH = 382.0f, contentH = 0.0f;
 
         LaneLayout()
         {
@@ -610,7 +677,27 @@ namespace Drummed
             collapsed.assign ((size_t) numGroups(), false);
             for (int l = 0; l < numLanes(); ++l)
                 laneOrder.push_back (l);
+            setStandardShown();
+        }
+
+        // Standard: die bisherigen 16 Lanes eingeblendet, alle weiteren aus
+        void setStandardShown()
+        {
+            shown.assign ((size_t) numLanes(), false);
+            for (int l = 0; l < numLanes() && l < numStandardLanes; ++l)
+                shown[(size_t) l] = true;
             relayout();
+        }
+
+        bool isShown (int lane) const { return lane >= 0 && lane < (int) shown.size() && shown[(size_t) lane]; }
+
+        int shownInGroup (int group) const
+        {
+            int c = 0;
+            for (int l = 0; l < numLanes(); ++l)
+                if (laneDefs()[(size_t) l].group == group && shown[(size_t) l])
+                    ++c;
+            return c;
         }
 
         void relayout()
@@ -619,29 +706,78 @@ namespace Drummed
             float y = lanesTopPad;
             for (int g : order)
             {
+                if (shownInGroup (g) == 0)
+                    continue;                                         // Gruppe ohne eingeblendete Lane: kein Kopf
                 rows.push_back ({ true, g, -1, y, groupHeaderH });
                 y += groupHeaderH;
                 if (collapsed[(size_t) g])
                     continue;
                 for (int l : laneOrder)
-                    if (laneDefs()[(size_t) l].group == g)
+                    if (laneDefs()[(size_t) l].group == g && shown[(size_t) l])
                     {
                         rows.push_back ({ false, g, l, y, laneRowH });
                         y += laneRowH;
                     }
             }
+            contentH = y + lanesTopPad;
+            scrollY = juce::jlimit (0.0f, maxScroll(), scrollY);
+            for (auto& r : rows)
+                r.y -= scrollY;
         }
 
-        // Lane innerhalb ihrer Gruppe an eine neue Position (0 = oberste Lane der Gruppe) verschieben
-        void moveLane (int lane, int newIndexInGroup)
+        float maxScroll() const              { return juce::jmax (0.0f, contentH - viewH); }
+        void setScroll (float y)             { scrollY = y; relayout(); }
+        void scrollBy (float d)              { setScroll (scrollY + d); }
+
+        // Zeile einer Lane in den sichtbaren Bereich holen (Tastatur-Cursor)
+        void ensureLaneVisible (int lane)
+        {
+            for (const auto& r : rows)
+                if (! r.header && r.lane == lane)
+                {
+                    if (r.y < 0.0f)                 setScroll (scrollY + r.y - groupHeaderH);
+                    else if (r.y + r.h > viewH)     setScroll (scrollY + r.y + r.h - viewH);
+                    return;
+                }
+        }
+
+        // Lanes mit Noten immer einblenden (z. B. nach Pattern einsetzen oder Laden). Rueckgabe: etwas geaendert
+        template <typename NoteList>
+        bool showLanesWithNotes (const NoteList& notes)
+        {
+            bool any = false;
+            for (const auto& n : notes)
+                if (n.lane >= 0 && n.lane < (int) shown.size() && ! shown[(size_t) n.lane])
+                {
+                    shown[(size_t) n.lane] = true;
+                    any = true;
+                }
+            if (any)
+                relayout();
+            return any;
+        }
+
+        // Lane innerhalb ihrer Gruppe verschieben: neue Position unter den EINGEBLENDETEN Lanes der Gruppe (0 = oberste)
+        void moveLane (int lane, int newIndexAmongShown)
         {
             const int grp = laneDefs()[(size_t) lane].group;
             std::vector<int> inGroup;
             for (int l : laneOrder)
                 if (laneDefs()[(size_t) l].group == grp && l != lane)
                     inGroup.push_back (l);
-            newIndexInGroup = juce::jlimit (0, (int) inGroup.size(), newIndexInGroup);
-            inGroup.insert (inGroup.begin() + newIndexInGroup, lane);
+            // Einfuegestelle: vor der newIndex-ten eingeblendeten Lane, sonst hinter der letzten eingeblendeten
+            int pos = (int) inGroup.size(), seen = 0, lastShown = -1;
+            for (int i = 0; i < (int) inGroup.size(); ++i)
+                if (shown[(size_t) inGroup[(size_t) i]])
+                {
+                    if (seen == newIndexAmongShown) { pos = i; break; }
+                    ++seen;
+                    lastShown = i;
+                }
+            if (seen < newIndexAmongShown || pos == (int) inGroup.size())
+                pos = lastShown + 1;
+            pos = juce::jlimit (0, (int) inGroup.size(), pos);
+            inGroup.insert (inGroup.begin() + pos, lane);
 
             // Gruppen-Lanes in der neuen Reihenfolge an ihre bisherigen Plaetze in laneOrder schreiben
             size_t k = 0;
@@ -665,9 +801,7 @@ namespace Drummed
             std::vector<int> o;
             for (auto& t : s)
             {
-                int l = -1;
-                for (int i = 0; i < numLanes(); ++i)
-                    if (t.trim() == laneDefs()[(size_t) i].id) l = i;
+                const int l = laneIndexForId (t.trim());
                 if (l >= 0 && std::find (o.begin(), o.end(), l) == o.end())
                     o.push_back (l);
             }
@@ -678,8 +812,39 @@ namespace Drummed
             relayout();
         }
 
+        // Eingeblendete Lanes als Liste der ids (im Projekt und in Vorlagen gespeichert)
+        juce::String shownToString() const
+        {
+            juce::StringArray s;
+            for (int l = 0; l < numLanes(); ++l)
+                if (shown[(size_t) l]) s.add (laneDefs()[(size_t) l].id);
+            return s.joinIntoString (",");
+        }
+
+        // Leer oder fehlend (Projekt vor Build 41): Standard (die bisherigen 16 Lanes)
+        void shownFromString (const juce::String& text)
+        {
+            if (text.trim().isEmpty())
+            {
+                setStandardShown();
+                return;
+            }
+            shown.assign ((size_t) numLanes(), false);
+            juce::StringArray s;
+            s.addTokens (text, ",", "");
+            for (auto& t : s)
+            {
+                const int l = laneIndexForId (t.trim());
+                if (l >= 0)
+                    shown[(size_t) l] = true;
+            }
+            relayout();
+        }
+
         const Row* rowAt (float y) const
         {
+            if (y < 0.0f || y >= viewH)
+                return nullptr;
             for (const auto& r : rows)
                 if (y >= r.y && y < r.y + r.h)
                     return &r;
@@ -689,11 +854,11 @@ namespace Drummed
         int laneAt (float y) const          { auto* r = rowAt (y); return (r != nullptr && ! r->header) ? r->lane : -1; }
         int headerAt (float y) const        { auto* r = rowAt (y); return (r != nullptr && r->header) ? r->group : -1; }
 
-        // Oberste Lane einer Gruppe (Hauptklang, Wunsch Housi 29.11.2026)
+        // Oberste eingeblendete Lane einer Gruppe (Hauptklang, Wunsch Housi 29.11.2026)
         int topLane (int group) const
         {
             for (int l : laneOrder)
-                if (laneDefs()[(size_t) l].group == group)
+                if (laneDefs()[(size_t) l].group == group && shown[(size_t) l])
                     return l;
             return -1;
         }
@@ -707,12 +872,28 @@ namespace Drummed
             return r->header ? topLane (r->group) : r->lane;
         }
 
-        float laneY (int lane) const        // -1: Lane ist zugeklappt
+        bool hasLane (int lane) const
+        {
+            for (const auto& r : rows)
+                if (! r.header && r.lane == lane)
+                    return true;
+            return false;
+        }
+
+        bool hasHeader (int group) const
+        {
+            for (const auto& r : rows)
+                if (r.header && r.group == group)
+                    return true;
+            return false;
+        }
+
+        float laneY (int lane) const        // noRow: Lane ist zugeklappt oder ausgeblendet
         {
             for (const auto& r : rows)
                 if (! r.header && r.lane == lane)
                     return r.y;
-            return -1.0f;
+            return noRow;
         }
 
         float headerY (int group) const
@@ -720,7 +901,7 @@ namespace Drummed
             for (const auto& r : rows)
                 if (r.header && r.group == group)
                     return r.y;
-            return -1.0f;
+            return noRow;
         }
 
         std::vector<int> visibleLanes() const
@@ -732,15 +913,25 @@ namespace Drummed
             return v;
         }
 
-        // Gruppe an eine neue Position (0 = ganz oben) verschieben
-        void moveGroup (int group, int newIndex)
+        // Gruppe verschieben: neue Position unter den Gruppen MIT Kopf (0 = ganz oben)
+        void moveGroup (int group, int newIndexAmongVisible)
         {
             auto it = std::find (order.begin(), order.end(), group);
             if (it == order.end())
                 return;
             order.erase (it);
-            newIndex = juce::jlimit (0, (int) order.size(), newIndex);
-            order.insert (order.begin() + newIndex, group);
+            int pos = (int) order.size(), seen = 0, lastVisible = -1;
+            for (int i = 0; i < (int) order.size(); ++i)
+                if (shownInGroup (order[(size_t) i]) > 0)
+                {
+                    if (seen == newIndexAmongVisible) { pos = i; break; }
+                    ++seen;
+                    lastVisible = i;
+                }
+            if (seen < newIndexAmongVisible || pos == (int) order.size())
+                pos = lastVisible + 1;
+            pos = juce::jlimit (0, (int) order.size(), pos);
+            order.insert (order.begin() + pos, group);
             relayout();
         }
 

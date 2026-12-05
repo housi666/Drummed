@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
@@ -25,6 +25,7 @@ namespace Drummed
             std::function<void (int)> previewLane;                      // Lane vorhoeren (Hauptnote im Ziel-Mapping)
             std::function<juce::String (int)> laneName;                 // Lane-Name wie im Hauptfenster (umbenannt)
             std::function<std::pair<int, int>()> signature;             // Taktart der Spur fuer neue Patterns
+            std::function<std::vector<bool>()> shownLanes;               // eingeblendete Lanes des Projekts (Fenster Instrumente)
         };
 
         explicit PatternPanel (Callbacks callbacks) : cb (std::move (callbacks))
@@ -37,7 +38,7 @@ namespace Drummed
             info.setJustificationType (juce::Justification::centredLeft);
             hint.setJustificationType (juce::Justification::centredLeft);
             hint.setText (de ("Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. Velocity unten ziehen. "
-                              "Strg+Z macht r\xc3\xbc" "ckg\xc3\xa4ngig. Wird sofort gespeichert."), juce::dontSendNotification);
+                              "Umschalt + Mausrad scrollt die Lanes. Strg+Z macht r\xc3\xbc" "ckg\xc3\xa4ngig. Wird sofort gespeichert."), juce::dontSendNotification);
 
             nameEdit.setFont (interFont (15.0f));
             nameEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff0b1018));
@@ -50,6 +51,13 @@ namespace Drummed
             listView.setViewedComponent (&listContent, false);
             listView.setScrollBarsShown (true, false);
 
+            if (cb.shownLanes)
+            {
+                const auto s = cb.shownLanes();
+                if (s.size() == layout.shown.size())
+                    layout.shown = s;
+                layout.relayout();
+            }
             st.layout = &layout;
             st.onNotesChanged = [this] { repaintGrid(); };
             st.onViewChanged  = [this] { keepView(); repaintGrid(); };
@@ -192,6 +200,8 @@ namespace Drummed
                 const float W = (float) getWidth() / s;
                 for (const auto& r : panel->layout.rows)
                 {
+                    if (r.y + r.h < 0.0f || r.y > panel->layout.viewH)
+                        continue;
                     if (r.header)
                     {
                         drawSection (g, { 4.0f, r.y + 2.0f, W - 8.0f, r.h - 4.0f },
@@ -207,6 +217,11 @@ namespace Drummed
                     g.setFont (interFont (11.0f));
                     g.drawText (panel->laneName (r.lane), juce::Rectangle<float> (10.0f, r.y, W - 14.0f, r.h), juce::Justification::centredLeft, true);
                 }
+            }
+            void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override
+            {
+                panel->layout.scrollBy (-(std::abs (w.deltaX) > std::abs (w.deltaY) ? w.deltaX : w.deltaY) * 80.0f);
+                panel->repaintGrid();
             }
             void mouseDown (const juce::MouseEvent& e) override
             {
@@ -293,6 +308,7 @@ namespace Drummed
             }
             st.selection.clear();
             st.cursorPpq = 0.0;
+            layout.showLanesWithNotes (st.notes);                       // Lanes des Patterns immer sichtbar
             keepView();
             refresh();
         }
