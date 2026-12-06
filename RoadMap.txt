@@ -1,4 +1,4 @@
-Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.4 · Build 57 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -58,9 +58,10 @@ Optional
 Zukunft
 [ ] Zusatztool nur zum Erstellen und Verwalten von Patterns (Housi 06.12.2026): Patterns öffnen, MIDI-Dateien hineinziehen,
     Noten aus Drummed hineinziehen. Details siehe PATTERNS
-[ ] Mappingwahl: Cubase, Reaper usw. (Housi 06.12.2026). Auslegung von Claude, noch zu bestätigen: Mappings auch als
-    Drum-Maps der DAWs nutzen, z. B. Import/Export Cubase-Drum-Map (.drm) und Reaper-Notennamen (.txt), damit dort die
-    Instrumentnamen erscheinen  (C)
+[ ] Mappingwahl: Cubase, Reaper usw. (Housi 06.12.2026): Notennamen-Schreibweise wählbar, weil die DAWs die Oktaven
+    verschieden zählen. Gleiche Notennummer, anderer Name: Note 60 heisst bei Cubase und Toontrack C3, bei Reaper
+    (Standard) C4. Drummed zeigt heute die Toontrack-Schreibweise (C1 = 36). Wahl z. B. Cubase/Toontrack, Reaper,
+    eigener Versatz; global in %APPDATA%\Drummed. Ausgegebene Notennummern ändern sich dadurch nicht  (C: Details ergänzt)
 [ ] MIDI-Import (Housi 06.12.2026): MIDI-Datei (oder MIDI-Item aus Reaper) in Drummed laden, Noten über das Ziel-Mapping
     den Lanes zuordnen. Unbekannte Noten melden  (C: Details ergänzt)
 
