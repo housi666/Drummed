@@ -1,4 +1,4 @@
-// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -221,6 +221,16 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
         e->setAttribute ("p", n.ppq);
         e->setAttribute ("v", n.velocity);
     }
+    auto* songXml = xml.createNewChildElement ("Song");                    // Songteile (seit Build 61)
+    for (const auto& p : song.get())
+    {
+        auto* e = songXml->createNewChildElement ("P");
+        e->setAttribute ("s", p.start);
+        e->setAttribute ("len", p.length);
+        e->setAttribute ("name", p.name);
+        e->setAttribute ("pattern", p.patternKey);
+        e->setAttribute ("plen", p.patternLen);
+    }
     copyXmlToBinary (xml, destData);
     if (Drummed::Diag::enabled())
         Drummed::Diag::log ("Zustand gespeichert (Host fragt ab): " + Drummed::Diag::ms (Drummed::Diag::now() - diagStart)
@@ -244,6 +254,20 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
             notes.push_back ({ lane, juce::jmax (0.0, e->getDoubleAttribute ("p")), juce::jlimit (1, 127, e->getIntAttribute ("v", 100)) });
         }
     pattern.set (std::move (notes));
+
+    std::vector<Drummed::SongPart> parts;                                  // Songteile (fehlen vor Build 61)
+    if (auto* songXml = xml->getChildByName ("Song"))
+        for (auto* e : songXml->getChildIterator())
+        {
+            Drummed::SongPart p;
+            p.start = juce::jmax (0.0, e->getDoubleAttribute ("s"));
+            p.length = juce::jmax (0.25, e->getDoubleAttribute ("len", 4.0));
+            p.name = e->getStringAttribute ("name");
+            p.patternKey = e->getStringAttribute ("pattern");
+            p.patternLen = juce::jmax (0.25, e->getDoubleAttribute ("plen", p.length));
+            parts.push_back (p);
+        }
+    song.set (std::move (parts));
 
     // Hauptnoten je Lane (aeltere Projekte ohne Eintrag: Standardnote)
     resetLaneNotes();

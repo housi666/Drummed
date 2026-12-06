@@ -1,4 +1,4 @@
-// Drummed v0.0.11.7 · Build 60 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -44,6 +44,7 @@ namespace Drummed
         std::function<void()> onNotesChanged;                         // Noten ans Pattern geben und neu zeichnen
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
         std::function<void()> onViewChanged;                          // nur neu zeichnen
+        std::function<void()> onGridPress;                            // Klick ins Grid (Songteil-Auswahl aufheben, Build 61)
 
         double ppqPerBar() const  { return (double) sigNum * 4.0 / (double) sigDen; }
         double ppqPerBeat() const { return 4.0 / (double) sigDen; }
@@ -421,6 +422,8 @@ namespace Drummed
         {
             if (auto* p = getParentComponent())
                 p->grabKeyboardFocus();                          // fuer Tastatur-Befehle
+            if (st.onGridPress)
+                st.onGridPress();
 
             before = st.notes;
             const auto d = e.position / st.scale;

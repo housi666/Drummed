@@ -1,4 +1,4 @@
-Drummed v0.0.11.7 · Build 60 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -37,14 +37,15 @@ Pre-Alpha
 [x] „Ins Projekt schreiben“ verworfen (Housi 06.12.2026: MIDI ziehen reicht), Knopf entfernt in Build 58
 [x] Cursor: Taktleiste über dem Grid, Klick setzt den Cursor, in Reaper auch Reapers Cursor (v0.0.11.6 · Build 59, 06.12.2026).
     In Reaper getestet durch Housi (06.12.2026): alles i. O.
-[ ] Pattern-Spur: Patterns direkt als Song-Teile einfügen, wie die Song-Spur unten in EZD3 (Housi 06.12.2026, vor Alpha;
+[x] Pattern-Spur: Patterns direkt als Song-Teile einfügen, wie die Song-Spur unten in EZD3 (Housi 06.12.2026, vor Alpha;
     zieht den Song-Track vor). Konzept freigegeben 06.12.2026 (Kopien, Noten ohne Block erlaubt, Name per Doppelklick)
+    Gebaut in v0.0.12.0 · Build 61 (06.12.2026). Test in Reaper durch Housi offen
 
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
 [ ] Eigener Humanizer mit Presets und Sperre
 [x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
-[ ] Song-Track (Teile anordnen): vorgezogen als Pattern-Spur in Pre-Alpha (06.12.2026)
+[x] Song-Track (Teile anordnen): vorgezogen als Pattern-Spur in Pre-Alpha (Build 61, 06.12.2026)
 
 Beta / Prerelease / Release 1.0.0
 [x] Mapping-Editor (eigene Mappings, Import/Export .drummedmap) vorgezogen in Pre-Alpha (v0.0.8.0 · Build 39, 05.12.2026, Wunsch Housi)
@@ -230,6 +231,7 @@ Gross
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
+- 06.12.2026 Songteile: Song-Spur unter der Taktleiste, Patterns als Blöcke einsetzen, verschieben, kopieren, verlängern (Build 61)
 - 06.12.2026 F30 geklärt (Housi: „Weg“): Lag bei jedem Klick kam vom Rückgängig-Schritt (eigene Mappings 66x pro Klick gespeichert, 694 ms),
   behoben in Build 52. Gefunden mit dem Messprotokoll (Menü > Fehlersuche, Dokumente\Drummed\Diagnose.txt)
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)

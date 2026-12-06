@@ -1,4 +1,4 @@
-// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -59,6 +59,7 @@ public:
 
     // Noten des Grid-Editors (im Reaper-Projekt gespeichert)
     Drummed::Pattern pattern;
+    Drummed::SongTrack song;                                      // Songteile (Pattern-Spur, Build 61), im Projekt gespeichert
 
     // Ziel-Mapping (Index in Drummed::targets(): EZD3, MT Power, GM und weitere), im Projekt gespeichert als Schluessel
     std::atomic<int> target { Drummed::targetEzd3 };

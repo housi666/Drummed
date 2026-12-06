@@ -1,4 +1,4 @@
-// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -293,6 +293,16 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
             Diag::log ("Klick: Schritt fuer Rueckgaengig " + Diag::ms (Diag::now() - t0));
     };
     gridState.onViewChanged = [this] { repaintEditArea(); };
+    gridState.onGridPress = [this]
+    {
+        if (selectedPart >= 0)
+        {
+            selectedPart = -1;
+            repaintDesign (A.songLane.expanded (2.0f));
+        }
+    };
+    parts = processor.song.get();
+    seenSongVersion = processor.song.getVersion();
     addAndMakeVisible (gridComp);
     addAndMakeVisible (veloComp);
     setWantsKeyboardFocus (true);
@@ -785,6 +795,7 @@ DrummedEditor::Snapshot DrummedEditor::takeSnapshot() const
         s.laneNames.push_back (processor.laneNames[(size_t) i]);
     for (int g = 0; g < numGroups(); ++g)
         s.groupNames.push_back (processor.groupNames[(size_t) g]);
+    s.parts = parts;
     return s;
 }
 
@@ -809,6 +820,13 @@ void DrummedEditor::applySnapshot (const Snapshot& s)
         processor.laneNames[(size_t) i] = s.laneNames[(size_t) i];
     for (int g = 0; g < numGroups() && g < (int) s.groupNames.size(); ++g)
         processor.groupNames[(size_t) g] = s.groupNames[(size_t) g];
+    if (parts != s.parts)
+    {
+        parts = s.parts;
+        if (selectedPart >= (int) parts.size())
+            selectedPart = -1;
+        publishParts();
+    }
     repaint();
 }
 
@@ -855,6 +873,19 @@ bool DrummedEditor::keyPressed (const juce::KeyPress& key)
     const auto mods = key.getModifiers();
     const int code = key.getKeyCode();
     const bool cmd = mods.isCommandDown() || mods.isCtrlDown();
+
+    // Gewaehlter Songteil: Entf loescht ihn samt Noten, Esc hebt die Wahl auf (Build 61)
+    if (selectedPart >= 0 && (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey))
+    {
+        deletePart (selectedPart);
+        return true;
+    }
+    if (selectedPart >= 0 && key == juce::KeyPress::escapeKey)
+    {
+        selectedPart = -1;
+        repaintDesign (A.songLane.expanded (2.0f));
+        return true;
+    }
 
     if (cmd && code == 'Z' && ! mods.isShiftDown())                     { undoManager.undo(); updateUndoButtons(); return true; }
     if (cmd && (code == 'Y' || (code == 'Z' && mods.isShiftDown())))    { undoManager.redo(); updateUndoButtons(); return true; }
@@ -939,6 +970,16 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
         return;
     }
 
+    // Song-Spur: Songteile einfuegen, waehlen, verschieben, verlaengern (Build 61)
+    partDrag = PartDrag::none;
+    insertOnUp = false;
+    if (A.songLane.contains (d))
+    {
+        grabKeyboardFocus();
+        songLaneMouseDown (e, d);
+        return;
+    }
+
     if (auto* r = laneListRowAt (d))
     {
         if (r->header)
@@ -987,6 +1028,11 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
             setEditCursor (ppq, true);
         return;
     }
+    if (partDrag != PartDrag::none)
+    {
+        songLaneMouseDrag (e, d);
+        return;
+    }
     if (pressedHeader >= 0)
     {
         headerDragY = d.y;
@@ -1003,9 +1049,15 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
     }
 }
 
-void DrummedEditor::mouseUp (const juce::MouseEvent&)
+void DrummedEditor::mouseUp (const juce::MouseEvent& e)
 {
     auto& lay = processor.layout;
+
+    if (partDrag != PartDrag::none || insertOnUp)
+    {
+        songLaneMouseUp (e);
+        return;
+    }
 
     if (splitterDrag)
     {
@@ -1077,6 +1129,13 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
 void DrummedEditor::mouseDoubleClick (const juce::MouseEvent& e)
 {
     const auto d = e.position / uiScale();
+    if (A.songLane.contains (d))
+    {
+        const int idx = partAt (d.x);
+        if (idx >= 0)
+            startPartRename (idx);
+        return;
+    }
     if (auto* r = laneListRowAt (d))
     {
         if (! r->header && noteBoxFor (*r).contains (d))
@@ -1118,9 +1177,14 @@ void DrummedEditor::finishRename (bool save)
             const juce::String def = juce::String::fromUTF8 (groupDefs()[(size_t) renameGroup].name);
             processor.groupNames[(size_t) renameGroup] = (text == def ? juce::String() : text);
         }
+        else if (renamePart >= 0 && renamePart < (int) parts.size() && text.isNotEmpty())
+        {
+            parts[(size_t) renamePart].name = text;
+            publishParts();
+        }
         commitSnapshot (before);
     }
-    renameLane = renameGroup = -1;
+    renameLane = renameGroup = renamePart = -1;
     nameEditor.setVisible (false);
     grabKeyboardFocus();
     repaint();
@@ -1130,6 +1194,21 @@ void DrummedEditor::finishRename (bool save)
 juce::String DrummedEditor::getTooltip()
 {
     const auto d = getMouseXYRelative().toFloat() / uiScale();
+
+    if (A.songLane.contains (d))
+    {
+        const int idx = partAt (d.x);
+        if (idx >= 0)
+        {
+            const auto& p = parts[(size_t) idx];
+            const int bars = juce::roundToInt (p.length / gridState.ppqPerBar());
+            return de ("Songteil \xe2\x80\x9e") + p.name + de ("\xe2\x80\x9c, ") + juce::String (bars) + (bars == 1 ? " Takt" : " Takte")
+                 + de (". Ziehen verschiebt (Strg: kopiert), rechter Rand verl\xc3\xa4ngert und wiederholt, Doppelklick benennt um, "
+                       "Entf l\xc3\xb6scht (mit Noten), Rechtsklick: Men\xc3\xbc.");
+        }
+        return de ("Song-Spur: Klick f\xc3\xbcgt an diesem Takt ein Pattern als Songteil ein. Die Noten landen im Grid und ersetzen, "
+                   "was dort im Bereich steht.");
+    }
 
     if (A.ruler.contains (d))
         return de ("Taktleiste: Klick oder Ziehen setzt den Cursor (auf das Raster, mit Umschalt frei). Dort wird eingef\xc3\xbcgt. ")
@@ -1245,6 +1324,13 @@ void DrummedEditor::timerCallback()
         undoManager.clearUndoHistory();
         updateUndoButtons();
     }
+    if (processor.song.getVersion() != seenSongVersion)          // Songteile aus dem Projekt geladen
+    {
+        parts = processor.song.get();
+        seenSongVersion = processor.song.getVersion();
+        selectedPart = -1;
+        repaintDesign (A.songLane.expanded (2.0f));
+    }
     if (processor.layoutVersion.load() != seenLayoutVersion)
     {
         seenLayoutVersion = processor.layoutVersion.load();
@@ -1297,7 +1383,7 @@ void DrummedEditor::timerCallback()
     {
         gridComp.repaint();                                      // Ansicht verschoben: ganzes Grid
         veloComp.repaint();
-        repaintDesign (A.ruler.expanded (2.0f));
+        repaintDesign (A.ruler.getUnion (A.songLane).expanded (2.0f));
     }
     else if (gridState.playheadPpq != oldPlayhead)
     {
@@ -1452,7 +1538,396 @@ void DrummedEditor::repaintDesign (juce::Rectangle<float> r)
 
 void DrummedEditor::repaintEditArea()
 {
-    repaintDesign (A.lanes.getUnion (A.grid).getUnion (A.velo).getUnion (A.ruler).expanded (4.0f));
+    repaintDesign (A.lanes.getUnion (A.grid).getUnion (A.velo).getUnion (A.ruler).getUnion (A.songLane).expanded (4.0f));
+}
+
+// ---------- Songteile (Pattern-Spur wie in EZD3, Freigabe Housi 06.12.2026, Build 61) ----------
+// Bloecke sind Kopien: Noten im Grid gehoeren zum Block, solange sie in seinem Bereich liegen. Noten ohne Block sind erlaubt.
+
+float DrummedEditor::laneXOf (double ppq) const
+{
+    return A.ruler.getX() + (float) ((ppq - gridState.startPpq) / gridState.viewPpq()) * A.ruler.getWidth();
+}
+
+double DrummedEditor::lanePpqAt (float x) const
+{
+    return gridState.startPpq + (double) ((x - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth())) * gridState.viewPpq();
+}
+
+int DrummedEditor::partAt (float x) const
+{
+    const double ppq = lanePpqAt (x);
+    for (int i = (int) parts.size() - 1; i >= 0; --i)
+        if (ppq >= parts[(size_t) i].start && ppq < parts[(size_t) i].end())
+            return i;
+    return -1;
+}
+
+void DrummedEditor::publishParts()
+{
+    processor.song.set (parts);                                   // sortiert nach Start
+    parts = processor.song.get();
+    seenSongVersion = processor.song.getVersion();
+    repaintDesign (A.songLane.expanded (2.0f));
+}
+
+// Bereich freimachen: Noten darin loeschen, Bloecke darin entfernen, angeschnittene kuerzen
+void DrummedEditor::clearSongRange (double from, double to)
+{
+    constexpr double eps = 1e-6;
+    auto& n = gridState.notes;
+    n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= from - eps && x.ppq < to - eps; }), n.end());
+    std::vector<SongPart> kept;
+    for (auto p : parts)
+    {
+        if (p.start >= from - eps && p.end() <= to + eps)
+            continue;                                             // ganz drin: weg
+        if (p.start < from - eps && p.end() > from + eps)
+            p.length = from - p.start;                            // hinten angeschnitten
+        else if (p.start < to - eps && p.end() > to + eps)
+        {
+            p.length = p.end() - to;                              // vorne angeschnitten
+            p.start = to;
+        }
+        kept.push_back (p);
+    }
+    parts = std::move (kept);
+}
+
+void DrummedEditor::insertPart (const juce::String& key, double at)
+{
+    auto& lib = PatternLibrary::get();
+    const int i = lib.indexForKey (key);
+    if (i < 0)
+        return;
+    const auto& pat = lib.at (i);
+    const auto before = takeSnapshot();
+    SongPart p;
+    p.start = juce::jmax (0.0, at);
+    p.length = p.patternLen = juce::jmax (0.25, pat.lengthPpq);
+    p.name = pat.name;
+    p.patternKey = key;
+    clearSongRange (p.start, p.end());
+    for (const auto& n : pat.toNotes (p.start))
+        gridState.notes.push_back (n);
+    sortNotes (gridState.notes);
+    parts.push_back (p);
+    gridState.selection.clear();
+    publishNotes();
+    publishParts();
+    for (int k = 0; k < (int) parts.size(); ++k)
+        if (parts[(size_t) k] == p)
+            selectedPart = k;
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+// Verschieben oder kopieren (Strg): Noten des Blocks wandern mit, am Ziel wird ersetzt
+void DrummedEditor::movePart (int idx, double newStart, bool copy)
+{
+    if (idx < 0 || idx >= (int) parts.size())
+        return;
+    const auto p = parts[(size_t) idx];
+    newStart = juce::jmax (0.0, newStart);
+    if (std::abs (newStart - p.start) < 1e-9)
+        return;
+    const auto before = takeSnapshot();
+    constexpr double eps = 1e-6;
+    std::vector<Note> moved;
+    for (const auto& n : gridState.notes)
+        if (n.ppq >= p.start - eps && n.ppq < p.end() - eps)
+            moved.push_back ({ n.lane, n.ppq - p.start + newStart, n.velocity });
+    if (! copy)
+    {
+        auto& n = gridState.notes;
+        n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= p.start - eps && x.ppq < p.end() - eps; }), n.end());
+        parts.erase (parts.begin() + idx);
+    }
+    auto q = p;
+    q.start = newStart;
+    clearSongRange (q.start, q.end());
+    for (const auto& n : moved)
+        gridState.notes.push_back (n);
+    sortNotes (gridState.notes);
+    parts.push_back (q);
+    gridState.selection.clear();
+    publishNotes();
+    publishParts();
+    selectedPart = -1;
+    for (int k = 0; k < (int) parts.size(); ++k)
+        if (parts[(size_t) k] == q)
+            selectedPart = k;
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+// Laenge aendern: kuerzer loescht die Noten dahinter, laenger wiederholt den ersten Durchgang des Blocks (Pattern-Laenge)
+void DrummedEditor::resizePart (int idx, double newLen)
+{
+    if (idx < 0 || idx >= (int) parts.size())
+        return;
+    auto p = parts[(size_t) idx];
+    if (std::abs (newLen - p.length) < 1e-9 || newLen <= 0.0)
+        return;
+    const auto before = takeSnapshot();
+    constexpr double eps = 1e-6;
+    const double loopLen = juce::jlimit (0.25, p.length, p.patternLen);
+    std::vector<Note> loop;                                       // erster Durchgang, Zeit ab Blockanfang
+    for (const auto& n : gridState.notes)
+        if (n.ppq >= p.start - eps && n.ppq < p.start + loopLen - eps)
+            loop.push_back ({ n.lane, n.ppq - p.start, n.velocity });
+
+    parts.erase (parts.begin() + idx);
+    const double oldEnd = p.end(), newEnd = p.start + newLen;
+    if (newEnd < oldEnd)
+    {
+        auto& n = gridState.notes;
+        n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= newEnd - eps && x.ppq < oldEnd - eps; }), n.end());
+    }
+    else
+    {
+        clearSongRange (oldEnd, newEnd);
+        for (double off = 0.0; p.start + off < newEnd - eps; off += loopLen)
+            for (const auto& n : loop)
+            {
+                const double at = p.start + off + n.ppq;
+                if (at >= oldEnd - eps && at < newEnd - eps)
+                    gridState.notes.push_back ({ n.lane, at, n.velocity });
+            }
+        sortNotes (gridState.notes);
+    }
+    p.length = newLen;
+    parts.push_back (p);
+    gridState.selection.clear();
+    publishNotes();
+    publishParts();
+    selectedPart = -1;
+    for (int k = 0; k < (int) parts.size(); ++k)
+        if (parts[(size_t) k] == p)
+            selectedPart = k;
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+void DrummedEditor::deletePart (int idx)
+{
+    if (idx < 0 || idx >= (int) parts.size())
+        return;
+    const auto before = takeSnapshot();
+    const auto p = parts[(size_t) idx];
+    constexpr double eps = 1e-6;
+    auto& n = gridState.notes;
+    n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= p.start - eps && x.ppq < p.end() - eps; }), n.end());
+    parts.erase (parts.begin() + idx);
+    selectedPart = -1;
+    gridState.selection.clear();
+    publishNotes();
+    publishParts();
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+// Tafel: Pattern waehlen, das an diesem Takt als Songteil eingefuegt wird
+void DrummedEditor::showInsertMenu (double at)
+{
+    auto& lib = PatternLibrary::get();
+    std::vector<ButtonPopup::Item> items;
+    const int bar = (int) std::round (at / gridState.ppqPerBar()) + 1;
+    const juce::String section = "Einsetzen ab Takt " + juce::String (bar);
+    for (int i = 0; i < lib.size(); ++i)
+    {
+        const auto& p = lib.at (i);
+        if (p.hidden)
+            continue;
+        const auto key = p.key;
+        items.push_back ({ p.name, colPinsel, [this, key, at] { insertPart (key, at); }, false, section });
+    }
+    if (items.empty())
+        items.push_back ({ "Noch keine Patterns", colInfo, [] {}, false, section, false });
+    items.push_back ({ de ("Patterns verwalten \xe2\x80\xa6"), colPinsel, [this] { openPatterns(); }, false, "Patterns" });
+    const int n = (int) items.size();
+    const float x = juce::jlimit (A.songLane.getX(), A.songLane.getRight() - 40.0f, laneXOf (at));
+    showPopup ("Songteil einsetzen", std::move (items), n > 12 ? 3 : n > 6 ? 2 : 1, 180.0f, 28.0f,
+               { x, A.songLane.getY(), 40.0f, A.songLane.getHeight() });
+}
+
+void DrummedEditor::showPartMenu (int idx)
+{
+    std::vector<ButtonPopup::Item> items;
+    items.push_back ({ "Umbenennen", colInfo, [this, idx] { startPartRename (idx); }, false, {} });
+    items.push_back ({ "Kopie dahinter", colPinsel, [this, idx]
+                       {
+                           if (idx < (int) parts.size())
+                               movePart (idx, parts[(size_t) idx].end(), true);
+                       }, false, {} });
+    items.push_back ({ de ("L\xc3\xb6schen (mit Noten)"), colPinsel, [this, idx] { deletePart (idx); }, false, {} });
+    const auto& p = parts[(size_t) idx];
+    showPopup (p.name, std::move (items), 1, 180.0f, 28.0f,
+               { juce::jmax (A.songLane.getX(), laneXOf (p.start)), A.songLane.getY(), 40.0f, A.songLane.getHeight() });
+}
+
+void DrummedEditor::startPartRename (int idx)
+{
+    if (idx < 0 || idx >= (int) parts.size())
+        return;
+    renameLane = renameGroup = -1;
+    renamePart = idx;
+    const auto& p = parts[(size_t) idx];
+    const float x1 = juce::jmax (A.songLane.getX(), laneXOf (p.start));
+    const float x2 = juce::jmin (A.songLane.getRight(), laneXOf (p.end()));
+    nameEditor.setFont (interFont (11.0f * uiScale(), true));
+    nameEditor.setBounds (scaledInt ({ x1, A.songLane.getY() + 1.0f, juce::jmax (90.0f, x2 - x1), A.songLane.getHeight() - 2.0f }));
+    nameEditor.setText (p.name, false);
+    nameEditor.setVisible (true);
+    nameEditor.grabKeyboardFocus();
+    nameEditor.selectAll();
+}
+
+void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<float> d)
+{
+    const double bar = gridState.ppqPerBar();
+    const int idx = partAt (d.x);
+    if (e.mods.isPopupMenu())
+    {
+        if (idx >= 0)
+        {
+            selectedPart = idx;
+            repaintDesign (A.songLane.expanded (2.0f));
+            showPartMenu (idx);
+        }
+        else
+            showInsertMenu (std::floor (juce::jmax (0.0, lanePpqAt (d.x)) / bar + 1e-9) * bar);
+        return;
+    }
+    if (idx >= 0)
+    {
+        selectedPart = idx;
+        dragPart = idx;
+        const auto& p = parts[(size_t) idx];
+        partDrag = d.x > laneXOf (p.end()) - 7.0f ? PartDrag::resize : PartDrag::move;
+        partPressX = d.x;
+        partPressPpq = lanePpqAt (d.x);
+        ghostStart = p.start;
+        ghostLen = p.length;
+        partDragged = false;
+    }
+    else
+    {
+        selectedPart = -1;
+        insertOnUp = true;
+        insertBar = std::floor (juce::jmax (0.0, lanePpqAt (d.x)) / bar + 1e-9) * bar;
+    }
+    repaintDesign (A.songLane.expanded (2.0f));
+}
+
+void DrummedEditor::songLaneMouseDrag (const juce::MouseEvent&, juce::Point<float> d)
+{
+    if (dragPart < 0 || dragPart >= (int) parts.size())
+        return;
+    if (std::abs (d.x - partPressX) > 3.0f)
+        partDragged = true;
+    if (! partDragged)
+        return;
+    const auto& p = parts[(size_t) dragPart];
+    const double bar = gridState.ppqPerBar();
+    if (partDrag == PartDrag::move)
+        ghostStart = juce::jmax (0.0, p.start + std::round ((lanePpqAt (d.x) - partPressPpq) / bar) * bar);
+    else
+        ghostLen = juce::jmax (bar, std::round ((lanePpqAt (d.x) - p.start) / bar) * bar);
+    repaintDesign (A.songLane.expanded (2.0f));
+}
+
+void DrummedEditor::songLaneMouseUp (const juce::MouseEvent& e)
+{
+    const auto drag = partDrag;
+    partDrag = PartDrag::none;
+    if (insertOnUp)
+    {
+        insertOnUp = false;
+        if (! e.mouseWasDraggedSinceMouseDown())
+            showInsertMenu (insertBar);
+        return;
+    }
+    if (! partDragged)
+        return;
+    partDragged = false;
+    if (drag == PartDrag::move)
+        movePart (dragPart, ghostStart, e.mods.isCtrlDown() || e.mods.isCommandDown());
+    else if (drag == PartDrag::resize)
+        resizePart (dragPart, ghostLen);
+    dragPart = -1;
+    repaintDesign (A.songLane.expanded (2.0f));
+}
+
+// Song-Spur zeichnen: Bloecke mit Farbe nach Name (gleicher Name = gleiche Farbe), Wiederholungen als feine Striche
+void DrummedEditor::drawSongLane (juce::Graphics& g)
+{
+    label (g, { 22.0f, A.songLane.getY() + 4.0f, lanesW - 10.0f, 13.0f }, "Songteile");
+    const auto R = A.songLane;
+    drawScreen (g, R, 5.0f);
+    juce::Graphics::ScopedSaveState st (g);
+    g.reduceClipRegion (R.toNearestInt());
+
+    static const juce::uint32 palette[] = { 0xffe8b030, 0xff2fb5c8, 0xffff7a3d, 0xff8a7dff, 0xff5fd07a, 0xffff5a8a };
+    auto colourFor = [] (const juce::String& name)
+    {
+        return juce::Colour (palette[(size_t) ((juce::uint32) name.toLowerCase().hashCode() % 6u)]);
+    };
+
+    if (parts.empty())
+    {
+        g.setColour (mutedCol);
+        g.setFont (interFont (10.5f));
+        g.drawText (de ("Klick: Pattern als Songteil einf\xc3\xbcgen"), R.reduced (8.0f, 0.0f), juce::Justification::centredLeft, false);
+    }
+
+    for (int i = 0; i < (int) parts.size(); ++i)
+    {
+        const auto& p = parts[(size_t) i];
+        const float x1 = laneXOf (p.start), x2 = laneXOf (p.end());
+        if (x2 < R.getX() || x1 > R.getRight())
+            continue;
+        const auto c = colourFor (p.name);
+        const auto r = juce::Rectangle<float> (x1 + 1.0f, R.getY() + 2.0f, juce::jmax (3.0f, x2 - x1 - 2.0f), R.getHeight() - 4.0f);
+        g.setColour (c.withAlpha (0.30f));
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (c.withAlpha (0.9f));
+        g.fillRoundedRectangle (r.withHeight (3.0f), 1.5f);
+        if (p.patternLen > 0.0 && p.length > p.patternLen + 1e-6)          // Wiederholungen
+            for (double q = p.start + p.patternLen; q < p.end() - 1e-6; q += p.patternLen)
+            {
+                g.setColour (c.withAlpha (0.45f));
+                g.fillRect (laneXOf (q), r.getY() + 5.0f, 1.0f, r.getHeight() - 7.0f);
+            }
+        g.setColour (textCol);
+        g.setFont (interFont (10.0f, true));
+        g.drawText (p.name, r.reduced (5.0f, 0.0f).withTrimmedTop (2.0f), juce::Justification::centredLeft, true);
+        g.setColour (i == selectedPart ? juce::Colours::white : c.withAlpha (0.8f));
+        g.drawRoundedRectangle (r, 3.0f, i == selectedPart ? 1.6f : 1.0f);
+    }
+
+    // Vorschau beim Ziehen
+    if (partDrag != PartDrag::none && partDragged && dragPart >= 0 && dragPart < (int) parts.size())
+    {
+        const float x1 = laneXOf (ghostStart), x2 = laneXOf (ghostStart + ghostLen);
+        g.setColour (accent.withAlpha (0.18f));
+        g.fillRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f);
+        g.setColour (accent);
+        g.drawRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f, 1.5f);
+    }
+
+    // Cursor und Abspielposition
+    const double view = gridState.viewPpq();
+    if (gridState.editCursor >= gridState.startPpq && gridState.editCursor <= gridState.startPpq + view)
+    {
+        g.setColour (accent.withAlpha (0.7f));
+        g.fillRect (laneXOf (gridState.editCursor) - 0.5f, R.getY(), 1.0f, R.getHeight());
+    }
+    if (gridState.playheadPpq >= gridState.startPpq && gridState.playheadPpq <= gridState.startPpq + view)
+    {
+        g.setColour (accent);
+        g.fillRect (laneXOf (gridState.playheadPpq) - 1.0f, R.getY(), 2.0f, R.getHeight());
+    }
 }
 
 void DrummedEditor::repaintRulerAt (double ppq)
@@ -1461,7 +1936,7 @@ void DrummedEditor::repaintRulerAt (double ppq)
     if (ppq < gridState.startPpq - 1e-9 || ppq > gridState.startPpq + view + 1e-9)
         return;
     const float x = A.ruler.getX() + (float) ((ppq - gridState.startPpq) / view) * A.ruler.getWidth();
-    repaintDesign ({ x - 8.0f, A.ruler.getY() - 2.0f, 16.0f, A.ruler.getHeight() + 4.0f });
+    repaintDesign ({ x - 8.0f, A.ruler.getY() - 2.0f, 16.0f, A.songLane.getBottom() - A.ruler.getY() + 4.0f });   // Leiste und Song-Spur
 }
 
 // Cursor setzen (Taktleiste oder Host). toHost: in Reaper auch dessen Bearbeitungs-Cursor, damit Play dort startet
@@ -1610,8 +2085,8 @@ void DrummedEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::Mouse
     if (wheel.deltaY == 0.0f)
         return;
 
-    // Ueber der Taktleiste: wie im Grid (scrollen, Strg = Grid-Zoom)
-    if (A.ruler.contains (e.position / uiScale()))
+    // Ueber der Taktleiste und der Song-Spur: wie im Grid (scrollen, Strg = Grid-Zoom)
+    if (A.ruler.getUnion (A.songLane).contains (e.position / uiScale()))
     {
         gridState.wheel (e, wheel, juce::jlimit (0.0f, 1.0f, (e.position.x / uiScale() - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth())));
         return;
@@ -1683,9 +2158,11 @@ void DrummedEditor::resized()
 
     // Lanes, Grid, Velocity
     // Taktleiste ueber dem Grid (Build 59): Taktnummern, Klick setzt den Cursor. Lanes und Grid beginnen darunter.
-    A.ruler = { gx, 106.0f, gw, 18.0f };
-    A.lanes = { 16.0f, 128.0f, lanesW, 362.0f };
-    A.grid  = { gx, 128.0f, gw, 362.0f };
+    // Darunter die Song-Spur mit den Songteilen (Build 61), beide auf der Zeitachse des Grids
+    A.ruler    = { gx, 104.0f, gw, 16.0f };
+    A.songLane = { gx, 122.0f, gw, 22.0f };
+    A.lanes = { 16.0f, 148.0f, lanesW, 342.0f };
+    A.grid  = { gx, 148.0f, gw, 342.0f };
     A.velo  = { gx, 498.0f, gw, 64.0f };
     place (*bFold, { 16.0f + lanesW - 30.0f, 66.0f, 30.0f, 30.0f });   // rechts ueber der Lane-Liste
     gridState.scale = uiScale();
@@ -1770,6 +2247,8 @@ void DrummedEditor::paint (juce::Graphics& g)
     drawSongTrack (g);
     if (hit (A.ruler))
         drawRuler (g);
+    if (hit (A.songLane.withLeft (16.0f)))
+        drawSongLane (g);
     drawLanesAndGrid (g);
     drawVelocity (g);
     drawHumanizer (g);
@@ -1900,8 +2379,9 @@ void DrummedEditor::drawSongTrack (juce::Graphics& g)
     drawScreen (g, A.song, 6.0f);
     g.setColour (mutedCol);
     g.setFont (interFont (11.0f));
-    g.drawText (de ("Noch keine Song-Teile (folgt in Alpha)."), A.song.reduced (10.0f, 0.0f),
-                juce::Justification::centredLeft, true);
+    g.drawText (de ("Song-Spur: Klick f\xc3\xbcgt ein Pattern ein \xc2\xb7 Ziehen verschiebt \xc2\xb7 Strg kopiert \xc2\xb7 "
+                    "Rand wiederholt \xc2\xb7 Doppelklick benennt um"),
+                A.song.reduced (10.0f, 0.0f), juce::Justification::centredLeft, true);
 }
 
 // Lane-Liste: Gruppenkoepfe (Pfeil = auf/zu, ziehen = verschieben), Lanes mit Hauptnote rechts (Klick = waehlen)
