@@ -1,9 +1,13 @@
-Drummed v0.0.10.6 · Build 47 · 2026-12-06
+Drummed v0.0.10.7 · Build 48 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.7 · Build 48 · 06.12.2026 12:06
+- F29 (Housi 06.12.2026: „Entfernen“): Knopf „Belegte zeigen“ (Platzhalter) und Beschriftung „Ansicht“ entfernt.
+  Gleiche Funktion: „Nur belegte“ im Fenster Instrumente. Tipps: Liste „ohne Funktion“ nachgeführt
 
 v0.0.10.6 · Build 47 · 06.12.2026 12:03
 - Ansicht (Housi 06.12.2026): Knöpfe „Lanes“ und „Kompakt“ entfernt, Kompakt-Ansicht wird nicht gebaut. „Belegte zeigen“ bleibt
