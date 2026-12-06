@@ -1,4 +1,4 @@
-// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -157,6 +157,9 @@ private:
     float lastSweep = -1.0e6f;
     double lastTimerMs = 0.0;                                    // Messprotokoll: Timer-Luecken
     int diagTicks = 0;
+    juce::ComponentPeer* graphicsPeer = nullptr;                 // Grafik-Engine schon gesetzt fuer diesen Peer
+    void applyGraphics();                                        // Direct2D oder Software (Menue, global)
+    void setGraphics (int mode);
     double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
     int lastSigNum = 0, lastSigDen = 0;
     void focusGained (FocusChangeType) override;

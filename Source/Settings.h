@@ -1,4 +1,4 @@
-// Drummed v0.0.4.3 · Build 32 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -30,6 +30,20 @@ namespace Drummed
     {
         juce::PropertiesFile p (settingsOptions());
         p.setValue ("autoUpdate", enabled);
+        p.saveIfNeeded();
+    }
+
+    // Grafik (Build 50, Lag-Suche F30): 0 = Direct2D (JUCE-Standard unter Windows), 1 = Software. Global fuer alle Instanzen.
+    inline int graphicsMode()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return juce::jlimit (0, 1, p.getIntValue ("graphics", 0));
+    }
+
+    inline void setGraphicsMode (int mode)
+    {
+        juce::PropertiesFile p (settingsOptions());
+        p.setValue ("graphics", juce::jlimit (0, 1, mode));
         p.saveIfNeeded();
     }
 
