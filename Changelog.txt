@@ -1,9 +1,17 @@
-Drummed v0.0.12.2 · Build 63 · 2026-12-06
+Drummed v0.0.12.3 · Build 64 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.3 · Build 64 · 06.12.2026 15:36
+- Zeitauswahl (Wunsch Housi 06.12.2026): Ziehen in der Taktleiste zieht sie auf (Raster, Umschalt frei), Rechtsklick entfernt sie,
+  Klick setzt weiter den Cursor (Ziehen setzte vorher den Cursor fortlaufend). Hell hinterlegt in Taktleiste und Grid.
+  Reaper: GetSet_LoopTimeRange2 (Zeitauswahl, nicht Loop-Punkte) + TimeMap2_timeToQN, in beide Richtungen (Timer liest, kein Echo)
+- Loop-Taste (Wunsch Housi): neues rundes Symbol zwischen Pause und Rec, violett, Pfeile im Kreis. Reaper: GetSetRepeat (Klick
+  schaltet um, leuchtet bei an). Andere Hosts: nur Anzeige über PositionInfo::getIsLooping (transport.looping)
+- Status-Symbole: Platzbedarf rechnet mit der Anzahl Symbole. Noch nicht in Reaper getestet
 
 v0.0.12.2 · Build 63 · 06.12.2026 14:48
 - Eigenes Mapping: Lanes auf „Aus“ verschwinden aus der Lane-Liste und dem Grid (Meldung Housi 06.12.2026: wurden trotzdem

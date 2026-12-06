@@ -1,4 +1,4 @@
-// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -250,6 +250,20 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                                         : de ("Pause: leuchtet, wenn der Host steht (Klick steuert nur Reaper)")));
     pauseLamp->onClick = [this] { processor.reaperHost.pause(); };
     pauseLamp->clickable = [this] { return processor.reaperHost.available(); };
+    // Loop (Wunsch Housi 06.12.2026, Build 64): in Reaper Klick = Loop an/aus (wie Reapers Repeat-Knopf), sonst nur Anzeige
+    auto* loopLamp = lamps.add (new StatusLamp (StatusLamp::loop, juce::Colour (0xffb98cff),
+                               [this, hostTime]
+                               {
+                                   if (processor.reaperHost.repeatAvailable())
+                                       return processor.reaperHost.repeat() == 1;
+                                   return hostTime() && processor.transport.looping.load();
+                               },
+                               processor.reaperHost.repeatAvailable()
+                                   ? de ("Loop: Klick schaltet Reapers Loop an/aus. Leuchtet, wenn er an ist. Gespielt wird die Zeitauswahl "
+                                         "(in der Taktleiste aufziehen), solange sie in Reaper mit den Loop-Punkten verkn\xc3\xbcpft ist")
+                                   : de ("Loop: leuchtet, wenn der Host im Loop spielt (Klick steuert nur Reaper)")));
+    loopLamp->onClick = [this, loopLamp] { processor.reaperHost.toggleRepeat(); loopLamp->repaint(); };
+    loopLamp->clickable = [this] { return processor.reaperHost.repeatAvailable(); };
     lamps.add (new StatusLamp (StatusLamp::rec, juce::Colour (0xffff4a4a),
                                [this, hostTime] { return hostTime() && processor.transport.recording.load()
                                                          && (juce::Time::getMillisecondCounter() % 1000) < 600; },
@@ -980,12 +994,20 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
         return;
     }
 
-    // Taktleiste: Klick oder Ziehen setzt den Cursor (auf das Raster, mit Umschalt frei), Build 59
+    // Taktleiste: Klick setzt den Cursor (Build 59), Ziehen zieht eine Zeitauswahl auf, Rechtsklick entfernt sie (Build 64).
+    // Raster wie im Grid, mit Umschalt frei. In Reaper wandern Cursor und Zeitauswahl mit.
     if (A.ruler.contains (d))
     {
         grabKeyboardFocus();
+        if (e.mods.isPopupMenu())
+        {
+            setTimeSelection (0.0, 0.0, true);
+            return;
+        }
         rulerDrag = true;
-        mouseDrag (e);
+        rulerSelecting = false;
+        rulerPressPpq = rulerPpqAt (d.x, e.mods.isShiftDown());
+        setEditCursor (rulerPressPpq, true);
         return;
     }
 
@@ -1039,12 +1061,13 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
     }
     if (rulerDrag)
     {
-        const float rel = juce::jlimit (0.0f, 1.0f, (d.x - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth()));
-        double ppq = gridState.startPpq + (double) rel * gridState.viewPpq();
-        if (! e.mods.isShiftDown())
-            ppq = std::round (ppq / gridState.rasterPpq()) * gridState.rasterPpq();
-        if (std::abs (ppq - gridState.editCursor) > 1e-9 || ! e.mouseWasDraggedSinceMouseDown())
-            setEditCursor (ppq, true);
+        if (e.getDistanceFromDragStartX() != 0 && std::abs (e.getDistanceFromDragStartX()) > 4)
+            rulerSelecting = true;
+        if (rulerSelecting)
+        {
+            const double p = rulerPpqAt (d.x, e.mods.isShiftDown());
+            setTimeSelection (juce::jmin (rulerPressPpq, p), juce::jmax (rulerPressPpq, p), false);   // Reaper erst beim Loslassen
+        }
         return;
     }
     if (partDrag != PartDrag::none)
@@ -1087,6 +1110,13 @@ void DrummedEditor::mouseUp (const juce::MouseEvent& e)
     if (rulerDrag)
     {
         rulerDrag = false;
+        if (rulerSelecting)
+        {
+            rulerSelecting = false;
+            setTimeSelection (gridState.selStart, gridState.selEnd, true);
+            if (gridState.hasTimeSel())
+                setEditCursor (gridState.selStart, true);        // wie in Reaper: Cursor an den Anfang der Auswahl
+        }
         return;
     }
 
@@ -1230,8 +1260,10 @@ juce::String DrummedEditor::getTooltip()
     }
 
     if (A.ruler.contains (d))
-        return de ("Taktleiste: Klick oder Ziehen setzt den Cursor (auf das Raster, mit Umschalt frei). Dort wird eingef\xc3\xbcgt. ")
-             + (processor.reaperHost.cursorAvailable() ? de ("In Reaper wandert dessen Cursor mit, Play startet dort. ") : juce::String())
+        return de ("Taktleiste: Klick setzt den Cursor, Ziehen zieht eine Zeitauswahl auf, Rechtsklick entfernt sie "
+                   "(auf das Raster, mit Umschalt frei). Am Cursor wird eingef\xc3\xbcgt. ")
+             + (processor.reaperHost.cursorAvailable() ? de ("In Reaper wandern Cursor und Zeitauswahl mit (auch umgekehrt), Play startet am Cursor. ")
+                                                       : juce::String())
              + de ("Beim Abspielen gilt die Position des Hosts, setzt du im Host den Cursor, folgt Drummed.");
 
     if (auto* r = laneListRowAt (d))
@@ -1406,6 +1438,20 @@ void DrummedEditor::timerCallback()
     }
     else if (! hostTime)
         lastHostPpq = -1.0;
+
+    // Zeitauswahl aus Reaper: aendert sie sich dort, folgt Drummed (nicht waehrend in der Taktleiste gezogen wird), Build 64
+    if (! rulerDrag && processor.reaperHost.timeSelAvailable())
+    {
+        double s = 0.0, e = 0.0;
+        if (! processor.reaperHost.getTimeSelection (s, e))
+            s = e = 0.0;
+        if (std::abs (s - lastHostSelStart) > 1e-6 || std::abs (e - lastHostSelEnd) > 1e-6)
+        {
+            lastHostSelStart = s;
+            lastHostSelEnd = e;
+            setTimeSelection (s, e, false);
+        }
+    }
 
     // Nur neu zeichnen, was sich bewegt hat (vorher: ganzes Fenster 30x pro Sekunde, Lag in Reaper beim Abspielen)
     if (gridState.startPpq != oldStart || gridState.sigNum != lastSigNum || gridState.sigDen != lastSigDen)
@@ -1985,6 +2031,37 @@ void DrummedEditor::setEditCursor (double ppq, bool toHost)
     repaintPlayhead (ppq);
 }
 
+double DrummedEditor::rulerPpqAt (float x, bool free) const
+{
+    const float rel = juce::jlimit (0.0f, 1.0f, (x - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth()));
+    double ppq = gridState.startPpq + (double) rel * gridState.viewPpq();
+    if (! free)
+        ppq = std::round (ppq / gridState.rasterPpq()) * gridState.rasterPpq();
+    return juce::jmax (0.0, ppq);
+}
+
+// Zeitauswahl setzen (Build 64). In Reaper ist sie meist mit den Loop-Punkten verknuepft: Loop spielt dann diesen Bereich.
+void DrummedEditor::setTimeSelection (double from, double to, bool toHost)
+{
+    if (to <= from + 1e-9)
+        from = to = 0.0;
+    const bool changed = std::abs (from - gridState.selStart) > 1e-9 || std::abs (to - gridState.selEnd) > 1e-9;
+    gridState.selStart = from;
+    gridState.selEnd = to;
+    if (toHost && processor.reaperHost.timeSelAvailable())
+    {
+        processor.reaperHost.setTimeSelection (from, to);
+        double s = 0.0, e = 0.0;                                 // so gelesen, wie Reaper sie jetzt meldet: kein Echo im Timer
+        if (processor.reaperHost.getTimeSelection (s, e)) { lastHostSelStart = s; lastHostSelEnd = e; }
+        else                                              { lastHostSelStart = lastHostSelEnd = 0.0; }
+    }
+    if (changed)
+    {
+        repaintDesign (A.ruler.getUnion (A.songLane).expanded (2.0f));
+        gridComp.repaint();
+    }
+}
+
 // Taktleiste: Taktnummern, Schlagstriche, Cursor (Dreieck + Linie) und Abspielposition
 void DrummedEditor::drawRuler (juce::Graphics& g)
 {
@@ -2013,6 +2090,15 @@ void DrummedEditor::drawRuler (juce::Graphics& g)
         }
     }
 
+    if (gridState.hasTimeSel())                                  // Zeitauswahl (Build 64)
+    {
+        const float x1 = xOf (gridState.selStart), x2 = xOf (gridState.selEnd);
+        g.setColour (juce::Colours::white.withAlpha (0.16f));
+        g.fillRect (x1, R.getY() + 1.0f, x2 - x1, R.getHeight() - 2.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.6f));
+        g.fillRect (x1, R.getY() + 1.0f, 1.0f, R.getHeight() - 2.0f);
+        g.fillRect (x2 - 1.0f, R.getY() + 1.0f, 1.0f, R.getHeight() - 2.0f);
+    }
     if (gridState.playheadPpq >= gridState.startPpq && gridState.playheadPpq <= gridState.startPpq + view)
     {
         g.setColour (accent.withAlpha (0.5f));
@@ -2214,7 +2300,7 @@ void DrummedEditor::resized()
 
     // Ausgabe; Status als fuenf runde Symbole rechts davon (Host, Play, Pause, Rec, MIDI Out)
     const float oy = 584.0f;
-    if (gw >= 208.0f + 5.0f * 40.0f + 4.0f * 12.0f)
+    if (gw >= 208.0f + (float) lamps.size() * 40.0f + (float) (lamps.size() - 1) * 12.0f)
     {
         place (*bZiehen, { gx, oy, 200.0f, 40.0f });
         A.status = { gx + 208.0f, oy, gw - 208.0f, 40.0f };

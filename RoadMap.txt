@@ -1,4 +1,4 @@
-Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -37,6 +37,7 @@ Pre-Alpha
 [x] „Ins Projekt schreiben“ verworfen (Housi 06.12.2026: MIDI ziehen reicht), Knopf entfernt in Build 58
 [x] Cursor: Taktleiste über dem Grid, Klick setzt den Cursor, in Reaper auch Reapers Cursor (v0.0.11.6 · Build 59, 06.12.2026).
     In Reaper getestet durch Housi (06.12.2026): alles i. O.
+[x] Zeitauswahl mit Reaper (beide Richtungen) und Loop-Taste (v0.0.12.3 · Build 64, 06.12.2026). Test in Reaper offen
 [x] Pattern-Spur: Patterns direkt als Song-Teile einfügen, wie die Song-Spur unten in EZD3 (Housi 06.12.2026, vor Alpha;
     zieht den Song-Track vor). Konzept freigegeben 06.12.2026 (Kopien, Noten ohne Block erlaubt, Name per Doppelklick)
     Gebaut in v0.0.12.0 · Build 61 (06.12.2026). Test in Reaper durch Housi offen
@@ -237,6 +238,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Zeitauswahl mit Reaper und Loop-Taste (Build 64)
 - 06.12.2026 Eigenes Mapping: Aus-Lanes im Hauptfenster ausgeblendet, solange ohne Noten (Build 63)
 - 06.12.2026 Velocity-Lane zeigt die markierten Noten aller Lanes (Build 62)
 - 06.12.2026 Markieren auch bei eingeklappten Gruppen (Build 60)

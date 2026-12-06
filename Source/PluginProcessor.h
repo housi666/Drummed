@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -47,7 +47,7 @@ public:
         std::atomic<double> ppq { 0.0 };          // Position in Vierteln
         std::atomic<double> barStartPpq { 0.0 };  // Beginn des aktuellen Takts in Vierteln
         std::atomic<int>    sigNum { 4 }, sigDen { 4 };
-        std::atomic<bool>   playing { false }, recording { false }, known { false };
+        std::atomic<bool>   playing { false }, recording { false }, known { false }, looping { false };   // looping: Host-Loop (Build 64)
         std::atomic<juce::uint32> notesOut { 0 };  // Zaehler der ausgegebenen Noten (Anzeige MIDI Out)
     };
     Transport transport;
