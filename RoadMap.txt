@@ -1,4 +1,4 @@
-Drummed v0.0.10.3 · Build 44 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -214,6 +214,7 @@ Gross
 Mittel
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Mappings: Klick auf Instrument oder Note öffnet die Liste, Knöpfe -/+ entfernt (Build 45)
 - 06.12.2026 Noten bei grobem Raster an der echten Zeit statt mittig in der ganzen Zelle (Build 44)
 - 05.12.2026 Umlaute in Grossschrift auf Knöpfen und Titeln (vorher „WäHLEN“), Hilfsfunktion upperDe() (Build 40)
 - 29.11.2026 Play/Pause steuern Reaper, Knopf Host an/aus, Noten auf dem Gruppenkopf (oberste Lane), Transport in drei Displays, „Status“ entfernt

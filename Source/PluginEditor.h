@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -49,6 +49,15 @@ namespace Drummed
             repaint();
             if (fire && canClick())
                 onClick();
+        }
+
+        // Vom Timer des Hauptfensters: nur neu zeichnen, wenn das Symbol leuchtet (Glanz laeuft) oder umschaltet
+        void tick()
+        {
+            const bool lit = on && on();
+            if (lit || lit != lastLit)
+                repaint();
+            lastLit = lit;
         }
 
         void paint (juce::Graphics& g) override
@@ -106,7 +115,7 @@ namespace Drummed
         Kind kind;
         juce::Colour colour;
         std::function<bool()> on;
-        bool pressed = false;
+        bool pressed = false, lastLit = false;
     };
 }
 
@@ -138,6 +147,20 @@ private:
     float currentSweep() const { return Drummed::globalSweep (designWidth(), baseH); }
 
     void timerCallback() override;
+
+    // Gezielt neu zeichnen (Build 45, Lag beim Editieren waehrend Reaper spielt): nicht mehr 30x pro Sekunde das ganze Fenster
+    void repaintDesign (juce::Rectangle<float> designRect);      // Flaeche in Entwurfskoordinaten
+    void repaintEditArea();                                      // Lane-Liste, Grid, Velocity
+    void repaintSweep (float from, float to);                    // Glanzband (schraeg) in waagrechten Streifen
+    void repaintPlayhead (double ppq);                           // schmaler Streifen um die Abspiellinie
+    juce::String transportKey() const;                           // Anzeige der Displays Position, BPM, Takt
+    float lastSweep = -1.0e6f;
+    double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
+    int lastSigNum = 0, lastSigDen = 0;
+    void focusGained (FocusChangeType) override;
+    void focusLost (FocusChangeType) override;
+    void focusOfChildComponentChanged (FocusChangeType) override;
+    juce::String lastTransportKey;
 
     Drummed::DisplayButton& makeButton (const juce::String& text, juce::Colour glow, const juce::String& tip, bool active = false);
     void place (Drummed::DisplayButton& b, juce::Rectangle<float> designRect);

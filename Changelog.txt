@@ -1,9 +1,21 @@
-Drummed v0.0.10.3 · Build 44 · 2026-12-06
+Drummed v0.0.10.4 · Build 45 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.4 · Build 45 · 06.12.2026 11:44
+- Fix (Housi 06.12.2026: Lag beim Editieren, während Reaper spielt): Das Hauptfenster zeichnete 30x pro Sekunde komplett neu
+  (Carbon, Glas-Verläufe, alle Knöpfe, alle Noten), auch im Leerlauf (Standalone ohne Noten: ca. 20 % eines Kerns).
+  Jetzt gezielt: Abspiellinie als schmaler Streifen, Grid nur bei verschobener Ansicht, Displays nur bei neuer Anzeige,
+  Status-Symbole nur wenn leuchtend oder umgeschaltet, Glanzband in 10 schrägen Streifen; Editieren zeichnet nur Lanes, Grid und Velocity.
+  Grid und Lane-Liste zeichnen nur Zeilen, Linien und Noten im neu zu zeichnenden Bereich, Titel und Displays nur wenn betroffen.
+  Fokuswechsel zeichnet Lanes/Grid neu (Tastatur-Cursor; vorher vom Timer miterledigt). Kein Sicherheitsnetz (kostete fast so viel wie das Glanzband).
+  Messung Standalone ohne Noten, sichtbar minus minimiert (= Zeichnen): vorher ca. 11 %, jetzt ca. 5 % eines Kerns (Messung schwankt; Rest ist vor allem das Glanzband).
+  Beim Abspielen in Reaper fällt zusätzlich das ganze Fenster pro Bild weg (nur noch Streifen um die Abspiellinie), nicht messbar ohne Reaper
+- Mappings (Wunsch Housi 06.12.2026): Knöpfe -/+ entfernt. Klick auf Instrument (Lane-Name) oder Note öffnet die Liste aller Noten
+  des Mappings (NoteListPopup mit Bildlauf, Abschnitte nach Gruppe, Gruppe der Lane zuerst, „Aus“ oben). Mausrad und Ziehen bleiben als Feinschritt
 
 v0.0.10.3 · Build 44 · 06.12.2026 11:33
 - Fix (Housi, Screenshot 06.12.2026, Raster 1/1): Noten wurden mittig in der ganzen Rasterzelle gezeichnet, bei grobem Raster also

@@ -1,4 +1,4 @@
-// Drummed v0.0.10.3 · Build 44 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -284,10 +284,14 @@ namespace Drummed
             const float W = (float) getWidth() / s, H = (float) getHeight() / s;
             const double view = st.viewPpq();
             auto xOf = [&] (double ppq) { return (float) ((ppq - st.startPpq) / view) * W; };
+            // Nur zeichnen, was im neu zu zeichnenden Bereich liegt (z. B. schmaler Streifen um die Abspiellinie)
+            const auto clip = g.getClipBounds().toFloat().expanded (3.0f);
 
             // Zeilen: Gruppenkoepfe (zugeklappt mit eigener Notenzeile), Lanes, ausgewaehlte Lane
             for (const auto& r : lay.rows)
             {
+                if (r.y + r.h < clip.getY() || r.y > clip.getBottom())
+                    continue;
                 if (r.header)
                 {
                     g.setColour (lay.collapsed[(size_t) r.group] ? groupColour (r.group).withAlpha (0.06f) : juce::Colour (0x06ffffff));
@@ -309,6 +313,8 @@ namespace Drummed
             for (double p = first; p <= st.startPpq + view + 1e-9; p += r)
             {
                 const float x = xOf (p);
+                if (x < clip.getX() || x > clip.getRight())
+                    continue;
                 const bool isBar = std::abs (std::fmod (p + 1e-7, bar)) < 1e-6;
                 const bool isBeat = std::abs (std::fmod (p + 1e-7, beat)) < 1e-6;
                 if (! isBar && ! isBeat && ! showRaster)
@@ -333,6 +339,9 @@ namespace Drummed
             for (const auto& n : st.notes)
             {
                 if (n.ppq < st.startPpq - r || n.ppq > st.startPpq + view)
+                    continue;
+                const float nx = xOf (n.ppq);
+                if (nx + slotW < clip.getX() || nx > clip.getRight())
                     continue;
                 const auto c = laneColour (n.lane);
                 const float ly = lay.laneY (n.lane);
