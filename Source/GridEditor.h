@@ -1,4 +1,4 @@
-// Drummed v0.0.12.4 · Build 65 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.5 · Build 66 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -528,6 +528,16 @@ namespace Drummed
                     {
                         st.selection = std::set<std::pair<int, double>> (hits.begin(), hits.end());
                     }
+                    // Greifen einer markierten Note: Ziehen verschiebt alle markierten (Wunsch Housi 06.12.2026, Build 66)
+                    if (! (e.mods.isCtrlDown() || e.mods.isCommandDown()) || ! allSelected)
+                    {
+                        mode = Mode::moveSel;
+                        moveCell = cell;
+                        moveLane = lane;
+                        origSel = st.selection;
+                        lastDt = 0.0;
+                        lastDl = 0;
+                    }
                     st.view();
                     return;
                 }
@@ -560,8 +570,59 @@ namespace Drummed
                 updateMarqueeSelection();
                 st.view();
             }
+            else if (mode == Mode::moveSel)
+                moveSelection (d);
             else if (mode != Mode::none)
                 apply (d);
+        }
+
+        // Markierte Noten verschieben: waagrecht im Raster, senkrecht um so viele sichtbare Lanes wie die Maus (eingeklappte
+        // Gruppen bleiben in ihrer Lane). Am Ziel liegende Noten werden ersetzt. Gerechnet immer ab dem Stand beim Greifen.
+        void moveSelection (juce::Point<float> d)
+        {
+            if (st.layout == nullptr)
+                return;
+            const auto vis = st.layout->visibleLanes();
+            auto indexOf = [&vis] (int l) { auto it = std::find (vis.begin(), vis.end(), l); return it == vis.end() ? -1 : (int) (it - vis.begin()); };
+
+            std::vector<Note> sel, rest;
+            for (const auto& n : before)
+                (origSel.count (GridState::key (n)) > 0 ? sel : rest).push_back (n);
+            if (sel.empty())
+                return;
+
+            double dt = st.cellAt (ppqAt (d.x)) - moveCell;
+            double minPpq = sel.front().ppq;
+            for (const auto& n : sel)
+                minPpq = juce::jmin (minPpq, n.ppq);
+            dt = juce::jmax (dt, -minPpq);
+
+            int dl = 0;
+            const int startIdx = indexOf (moveLane), targetIdx = indexOf (st.layout->editLaneAt (d.y));
+            if (startIdx >= 0 && targetIdx >= 0)
+                dl = targetIdx - startIdx;
+            if (std::abs (dt - lastDt) < 1e-9 && dl == lastDl)
+                return;
+            lastDt = dt;
+            lastDl = dl;
+
+            std::set<std::pair<int, double>> newSel;
+            std::vector<Note> moved;
+            for (const auto& n : sel)
+            {
+                const int i = indexOf (n.lane);
+                const int newLane = (i >= 0 && ! vis.empty()) ? vis[(size_t) juce::jlimit (0, (int) vis.size() - 1, i + dl)] : n.lane;
+                moved.push_back ({ newLane, n.ppq + dt, n.velocity });
+                newSel.insert ({ newLane, n.ppq + dt });
+            }
+            rest.erase (std::remove_if (rest.begin(), rest.end(), [&] (const Note& x) { return newSel.count (GridState::key (x)) > 0; }), rest.end());
+            for (const auto& n : moved)
+                rest.push_back (n);
+            sortNotes (rest);
+            st.notes = std::move (rest);
+            st.selection = std::move (newSel);
+            if (st.onNotesChanged)
+                st.onNotesChanged();
         }
 
         void mouseUp (const juce::MouseEvent&) override
@@ -573,7 +634,7 @@ namespace Drummed
                 st.fillPattern (rg.first, rg.second);
                 return;
             }
-            if ((mode == Mode::paint || mode == Mode::erase) && st.notes != before && st.onCommit)
+            if ((mode == Mode::paint || mode == Mode::erase || mode == Mode::moveSel) && st.notes != before && st.onCommit)
                 st.onCommit (before);
             mode = Mode::none;
             marquee = {};
@@ -586,7 +647,7 @@ namespace Drummed
         }
 
     private:
-        enum class Mode { none, paint, erase, marquee, range };
+        enum class Mode { none, paint, erase, marquee, range, moveSel };
 
         // Bereich des Pattern-Werkzeugs: Start- bis einschliesslich End-Rasterzelle; ohne Ziehen genau eine Pattern-Laenge
         std::pair<double, double> rangePpq() const
@@ -679,6 +740,9 @@ namespace Drummed
         juce::Rectangle<float> marquee;
         std::set<std::pair<int, double>> marqueeBase;
         double rangeStart = 0.0, rangeEnd = 0.0;
+        double moveCell = 0.0, lastDt = 0.0;          // Verschieben markierter Noten (Build 66)
+        int moveLane = -1, lastDl = 0;
+        std::set<std::pair<int, double>> origSel;
     };
 
     // ---------- Velocity-Lane ----------
