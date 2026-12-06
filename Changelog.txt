@@ -1,9 +1,14 @@
-Drummed v0.0.11.0 · Build 53 · 2026-12-06
+Drummed v0.0.11.1 · Build 54 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.1 · Build 54 · 06.12.2026 13:06
+- Kopfzeile rechts (Wunsch Housi 06.12.2026): Knöpfe ? und Menü gleich hoch (30) auf derselben Zeile wie Profil und Mapping,
+  rechtsbündig: Instrumente (112), Mapping (150), ?, Menü. Beschriftungen „Profil“ und „Ziel-Mapping“ entfernt.
+  Mapping-Knopf zeigt „MAP - Name“ (Kurzname des Ziel-Mappings). Transport-Bereich dadurch breiter (A.viewX)
 
 v0.0.11.0 · Build 53 · 06.12.2026 12:51
 - Neu: MIDI ziehen (F6 Weg 2, Wunsch Housi 06.12.2026): Knopf festhalten und ziehen startet Drag & Drop einer .mid-Datei

@@ -1,4 +1,4 @@
-// Drummed v0.0.11.0 · Build 53 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.1 · Build 54 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -705,7 +705,7 @@ void DrummedEditor::openMappings()
 void DrummedEditor::updateTargetButton()
 {
     const int t = processor.target.load();
-    bZiel->setButtonText (targetShort (t));
+    bZiel->setButtonText ("Map - " + targetShort (t));                 // Wunsch Housi 06.12.2026: MAP - Name
     bZiel->setTooltip (de ("Ziel-Mapping: ") + targetName (t)
                        + (targetVerified (t) ? juce::String() : de (" (ungepr\xc3\xbc" "ft, Quelle drumverter.com: Noten im Drum-Plugin nachh\xc3\xb6ren)"))
                        + de (". Drummed gibt die Noten f\xc3\xbcr dieses Drum-Plugin aus, die Hauptnoten links folgen dem Mapping. "
@@ -1518,7 +1518,8 @@ void DrummedEditor::resized()
     // Kopfzeile. Bei schmalem Fenster entfaellt der Titel, damit der Transport Platz hat.
     A.showTitle = W >= 1000.0f;
     A.title = { 24.0f, 16.0f, 172.0f, 40.0f };
-    A.viewX = W - 518.0f;
+    // Kopfzeile rechts (Wunsch Housi 06.12.2026): Profil, Mapping, ? und Menue auf einer Zeile, gleich hoch, ohne Beschriftungen
+    A.viewX = W - 16.0f - 30.0f - 6.0f - 30.0f - 8.0f - 150.0f - 8.0f - 112.0f;
     const float tx = A.showTitle ? 210.0f : 24.0f;
     A.transport = { tx, 16.0f, juce::jmax (150.0f, A.viewX - 16.0f - tx), 40.0f };
     {
@@ -1533,13 +1534,13 @@ void DrummedEditor::resized()
     }
 
     const float vx = A.viewX;
-    profilAnchor = { vx + 246.0f, 26.0f, 112.0f, 30.0f };
+    profilAnchor = { vx, 26.0f, 112.0f, 30.0f };
     place (*bProfil, profilAnchor);
-    zielAnchor = { vx + 366.0f, 26.0f, 92.0f, 30.0f };
+    zielAnchor = { vx + 120.0f, 26.0f, 150.0f, 30.0f };
     place (*bZiel, zielAnchor);
-    place (*bTipps,   { W - 54.0f,   16.0f, 34.0f, 18.0f });
-    place (*bMenu,    { W - 54.0f,   38.0f, 34.0f, 18.0f });
-    menuAnchor = { W - 54.0f, 38.0f, 34.0f, 18.0f };
+    place (*bTipps, { W - 16.0f - 30.0f - 6.0f - 30.0f, 26.0f, 30.0f, 30.0f });
+    menuAnchor = { W - 16.0f - 30.0f, 26.0f, 30.0f, 30.0f };
+    place (*bMenu, menuAnchor);
 
     // Eine offene Knopf-Tafel passt nicht mehr zur neuen Groesse: schliessen
     popup.reset();
@@ -1641,8 +1642,6 @@ void DrummedEditor::paint (juce::Graphics& g)
         drawTransport (g);
 
     // Beschriftungen der Kopfzeile
-    label (g, { A.viewX + 246.0f, 11.0f, 110.0f, 13.0f }, "Profil");
-    label (g, { A.viewX + 366.0f, 11.0f, 110.0f, 13.0f }, "Ziel-Mapping");
 
     drawSongTrack (g);
     drawLanesAndGrid (g);
