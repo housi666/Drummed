@@ -1,9 +1,14 @@
-Drummed v0.0.12.4 · Build 65 · 2026-12-06
+Drummed v0.0.12.5 · Build 66 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.5 · Build 66 · 06.12.2026 16:11
+- Grid: markierte Noten verschieben (Wunsch Housi 06.12.2026). Mit dem Wählen-Werkzeug eine markierte Note greifen und ziehen:
+  waagrecht im Raster, senkrecht um so viele sichtbare Lanes wie die Maus (eingeklappte Gruppen bleiben in ihrer Lane).
+  Noten am Ziel werden ersetzt, nicht vor Takt 1. Ein Rückgängig-Schritt pro Ziehen (Mode::moveSel, moveSelection)
 
 v0.0.12.4 · Build 65 · 06.12.2026 16:06
 - Grid: dichte Schläge optisch getrennt (Meldung Housi 06.12.2026: bei Raster 1/4 verschmolzen 1/16-Schläge zu einem Balken).
