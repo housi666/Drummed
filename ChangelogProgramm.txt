@@ -1,6 +1,9 @@
-Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.5 · Build 46 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.10.5 · Build 46 · 06.12.2026
+- besser: Displays Position und BPM nur so breit wie nötig, Beschriftung nur „Position“
 
 # v0.0.10.4 · Build 45 · 06.12.2026
 - fix: Kein Ruckeln mehr beim Editieren, während Reaper abspielt: Drummed zeichnet nur noch neu, was sich bewegt

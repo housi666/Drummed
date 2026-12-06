@@ -1,4 +1,4 @@
-// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.5 · Build 46 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1091,7 +1091,8 @@ juce::String DrummedEditor::getTooltip()
     if (A.showTitle && A.title.contains (d))
         return "Drummed " + juce::String (DRUMMED_VERSION) + " " + middot() + " Build " + DRUMMED_BUILD + " " + middot() + " Made by Housi";
     if (A.tPos.contains (d))
-        return de ("Position im Song: Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1). Folgt Reaper.");
+        return de ("Position im Song: Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1). Folgt Reaper.")
+             + (processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone ? de (" Standalone: ohne Host, Position steht.") : juce::String());
     if (A.tBpm.contains (d))
         return de ("Tempo von Reaper in BPM (Schl\xc3\xa4ge pro Minute)");
     if (A.tSig.contains (d))
@@ -1335,13 +1336,14 @@ void DrummedEditor::resized()
     const float tx = A.showTitle ? 210.0f : 24.0f;
     A.transport = { tx, 16.0f, juce::jmax (150.0f, A.viewX - 16.0f - tx), 40.0f };
     {
-        // Drei Displays (Wunsch Housi 29.11.2026): Position flexibel, Tempo und Taktart je ein eigenes Display
+        // Drei Displays (Wunsch Housi 29.11.2026), je so breit wie der laengste Wert braucht (Wunsch Housi 06.12.2026)
+        auto need = [] (const char* widest) { return juce::GlyphArrangement::getStringWidth (displayFont (17.0f), widest) + 26.0f; };
         auto t = A.transport;
-        A.tSig = t.removeFromRight (juce::jmin (64.0f, t.getWidth() * 0.22f));
-        t.removeFromRight (8.0f);
-        A.tBpm = t.removeFromRight (juce::jmin (96.0f, t.getWidth() * 0.4f));
-        t.removeFromRight (8.0f);
-        A.tPos = t;
+        A.tPos = t.removeFromLeft (need ("888 . 8 . 8"));
+        t.removeFromLeft (8.0f);
+        A.tBpm = t.removeFromLeft (need ("888.8"));
+        t.removeFromLeft (8.0f);
+        A.tSig = t.removeFromLeft (juce::jmax (64.0f, need ("16/16")));
     }
 
     const float vx = A.viewX;
@@ -1539,7 +1541,6 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
 {
     auto& t = processor.transport;
     const bool known = t.known.load();
-    const bool standalone = processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
 
     juce::String posText ("-"), bpmText ("-"), sigText ("-");
     if (known)
@@ -1571,8 +1572,7 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
         drawGloss (g, r, 8.0f, currentSweep());
     };
 
-    display (A.tPos, standalone ? juce::String ("Position ") + middot() + " Standalone (ohne Host)"
-                                : juce::String ("Position (Takt . Schlag . 1/16)"), posText, 17.0f);
+    display (A.tPos, "Position", posText, 17.0f);                   // nur "Position" (Wunsch Housi 06.12.2026), Rest in der Info
     display (A.tBpm, "BPM", bpmText, 17.0f);
     display (A.tSig, "Takt", sigText, 17.0f);
 }

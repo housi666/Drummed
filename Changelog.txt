@@ -1,9 +1,15 @@
-Drummed v0.0.10.4 · Build 45 · 2026-12-06
+Drummed v0.0.10.5 · Build 46 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.5 · Build 46 · 06.12.2026 11:58
+- Displays Position, BPM und Takt (Wunsch Housi 06.12.2026): je so breit wie der längste Wert („888 . 8 . 8“, „888.8“, „16/16“),
+  links bündig nach dem Titel. Beschriftung nur noch „Position“; Erklärung (Takt . Schlag . 1/16, Standalone) in der Info
+- RoadMap: Zusatztool Patterns (öffnen, MIDI hineinziehen, Noten aus Drummed hineinziehen) unter Zukunft; F29 Knöpfe Ansicht;
+  Erledigt-Eintrag Build 45 (Mittel) nachgetragen
 
 v0.0.10.4 · Build 45 · 06.12.2026 11:44
 - Fix (Housi 06.12.2026: Lag beim Editieren, während Reaper spielt): Das Hauptfenster zeichnete 30x pro Sekunde komplett neu

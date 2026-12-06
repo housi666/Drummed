@@ -1,4 +1,4 @@
-Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.10.5 · Build 46 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -55,7 +55,8 @@ Mittel
 Optional
 [ ]
 Zukunft
-[ ]
+[ ] Zusatztool nur zum Erstellen und Verwalten von Patterns (Housi 06.12.2026): Patterns öffnen, MIDI-Dateien hineinziehen,
+    Noten aus Drummed hineinziehen. Details siehe PATTERNS
 
 
 GRUNDIDEE
@@ -96,6 +97,11 @@ PATTERNS (ersetzen den Metal-Pinsel, Housi 05.12.2026: „anstatt den Metal-Pins
   Ordner/Kategorien für viele Patterns erst bei Bedarf; Pattern-Fenster und Einsetzen im Grid noch nicht angeklickt getestet
 - Früherer Plan Metal-Pinsel (F7, 28.11.2026), abgelöst: feste Zeichenhilfen Blast/Hammer/Gravity, Double Bass 16tel/32tel/
   Triolen/Galopp, Breakdown-Akzente. Lassen sich jetzt als eigene Patterns speichern
+- Zusatztool Patterns (Housi 06.12.2026, Eigener Eintrag Zukunft): eigenes Programm nur für Patterns, ohne Reaper.
+  Funktionen: Pattern-Dateien öffnen (.drummedpattern), MIDI-Dateien hineinziehen (werden zu Patterns), Noten aus Drummed
+  hineinziehen (Drag & Drop aus dem Grid). Offen  (C): eigenes Programm (eigenes Setup) oder Standalone-Modus von Drummed;
+  gleicher Ordner %APPDATA%\Drummed\Patterns, damit Drummed die Patterns sofort sieht; MIDI-Noten über das Mapping (EZD3/MT Power)
+  den Lanes zuordnen; Drag & Drop aus Drummed hängt am gleichen Bau wie „MIDI ziehen“ (F6 Weg 2)
 
 HUMANIZER
 - Problem bei EZD3: springt durch Fehlbedienung immer wieder auf „Normal“, gewünscht ist „Blast hard“
@@ -178,6 +184,8 @@ F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren ges
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
+F29 Knöpfe Ansicht (Lanes, Kompakt, Belegte zeigen) sind noch Platzhalter. „Belegte zeigen“ macht seit Build 41 dasselbe wie
+    „Nur belegte“ im Fenster Instrumente. Behalten (Kompakt bauen), umbauen oder entfernen? Housi entscheidet (Frage 06.12.2026)  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
@@ -212,6 +220,7 @@ Gross
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
+- 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
 - 06.12.2026 Mappings: Klick auf Instrument oder Note öffnet die Liste, Knöpfe -/+ entfernt (Build 45)
