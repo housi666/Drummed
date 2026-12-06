@@ -1,9 +1,15 @@
-Drummed v0.0.11.6 · Build 59 · 2026-12-06
+Drummed v0.0.11.7 · Build 60 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.7 · Build 60 · 06.12.2026 14:11
+- Werkzeug Wählen: Markieren wirkt auch bei eingeklappten Gruppen (Wunsch Housi 06.12.2026). Rahmen erfasst die Marken im
+  Gruppenkopf, Klick auf eine Marke wählt alle Noten der Gruppe in dieser Zelle (Strg: dazu/weg), gewählte Marken mit weissem Rand
+- RoadMap: Cursor in Reaper getestet (Housi 06.12.2026): Reapers Cursor folgt, Play startet am Cursor, Drummed folgt Reaper,
+  nach Stopp wie in Reaper eingestellt, Strg+V am Cursor: alles i. O.
 
 v0.0.11.6 · Build 59 · 06.12.2026 13:45
 - Cursor (Freigabe Housi 06.12.2026, Konzept Cursor + Pattern-Spur): neue Taktleiste über dem Grid (18 hoch, Lanes und Grid

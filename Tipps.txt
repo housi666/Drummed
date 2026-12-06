@@ -1,4 +1,4 @@
-Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.11.7 · Build 60 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -7,7 +7,7 @@ Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Tipps im Programm (UTF-8, wird be
 Mit dem runden Stift-Knopf (Bearbeiten, oben links neben dem Raster): Klick in ein leeres Feld setzt eine Note, Klick auf eine Note löscht sie. Mit gedrückter Maustaste ziehen malt mehrere Noten in einem Zug (oder löscht sie, wenn du auf einer Note angefangen hast). Rechtsklick löscht immer. Neue Noten haben Velocity 100. Auf der Kopfzeile einer Gruppe (z. B. SNARE) setzt und löscht ein Klick die Note der obersten Lane dieser Gruppe, auch wenn die Gruppe zugeklappt ist. Welche Lane zuoberst steht, bestimmst du durch Verschieben in der Liste links.
 
 ## Noten wählen (Werkzeug Wählen)
-Mit dem runden Pfeil-Knopf (Wählen): Klick auf eine Note wählt sie, Strg + Klick nimmt sie dazu oder wieder weg. Rahmen ziehen markiert alle Noten darin. Gewählte Noten haben einen weissen Rand. Esc hebt die Auswahl auf, Strg+A wählt alles.
+Mit dem runden Pfeil-Knopf (Wählen): Klick auf eine Note wählt sie, Strg + Klick nimmt sie dazu oder wieder weg. Rahmen ziehen markiert alle Noten darin, auch bei eingeklappten Gruppen (die Marken im Gruppenkopf). Klick auf eine solche Marke wählt alle Noten der Gruppe an dieser Stelle. Gewählte Noten haben einen weissen Rand. Esc hebt die Auswahl auf, Strg+A wählt alles.
 
 ## Tastatur
 Ein Klick ins Grid setzt den Cursor (Rahmen in Amber). Pfeiltasten bewegen ihn: links/rechts um einen Rasterschritt, hoch/runter zur nächsten Lane. Enter setzt am Cursor eine Note, Umschalt+Enter setzt sie und geht einen Schritt weiter. Entf oder Rücktaste löscht die gewählten Noten (ohne Auswahl die Note am Cursor). Strg+X schneidet aus, Strg+C kopiert, Strg+V fügt am Cursor ein (Lanes bleiben gleich). In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten.
