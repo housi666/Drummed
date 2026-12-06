@@ -1,4 +1,4 @@
-// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -124,7 +124,8 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                               de ("Knopf festhalten und auf eine Spur in Reaper ziehen: dort entsteht ein MIDI-Item mit den Noten "
                                   "(gew\xc3\xa4hlte Noten, sonst alle) im Ziel-Mapping dieser Spur, Kanal 10. Die Datei bleibt in Dokumente\\Drummed\\MIDI."), true);
     midiDrag.onStart = [this] { startMidiDrag(); };
-    bZiehen->addMouseListener (&midiDrag, false);    bSchreiben = &makeButton ("Ins Projekt schreiben", colAusgabe, de ("Noten als MIDI-Item ins Reaper-Projekt schreiben"));
+    bZiehen->addMouseListener (&midiDrag, false);
+    // "Ins Projekt schreiben" entfernt (Housi 06.12.2026: MIDI ziehen reicht)
     // Phasen-Abzeichen als Knopf: Klick oeffnet den Changelog (spart Platz in der rechten Spalte)
     bPhase = &makeButton ("Pre-Alpha", colPinsel, de ("Phase Pre-Alpha: Funktionen k\xc3\xb6nnen sich \xc3\xa4ndern oder fehlen noch. "
                                                        "Klick zeigt den Changelog."), true);
@@ -1581,17 +1582,14 @@ void DrummedEditor::resized()
 
     // Ausgabe; Status als fuenf runde Symbole rechts davon (Host, Play, Pause, Rec, MIDI Out)
     const float oy = 584.0f;
-    if (gw >= 416.0f + 5.0f * 40.0f + 4.0f * 12.0f)
+    if (gw >= 208.0f + 5.0f * 40.0f + 4.0f * 12.0f)
     {
-        place (*bZiehen,    { gx, oy, 200.0f, 40.0f });
-        place (*bSchreiben, { gx + 208.0f, oy, 200.0f, 40.0f });
-        A.status = { gx + 416.0f, oy, gw - 416.0f, 40.0f };
+        place (*bZiehen, { gx, oy, 200.0f, 40.0f });
+        A.status = { gx + 208.0f, oy, gw - 208.0f, 40.0f };
     }
     else
     {
-        const float bw = (gw - 8.0f) * 0.5f;
-        place (*bZiehen,    { gx, oy, bw, 40.0f });
-        place (*bSchreiben, { gx + bw + 8.0f, oy, bw, 40.0f });
+        place (*bZiehen, { gx, oy, gw, 40.0f });
         A.status = {};
     }
     for (int i = 0; i < lamps.size(); ++i)

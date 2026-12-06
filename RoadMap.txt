@@ -1,4 +1,4 @@
-Drummed v0.0.11.4 · Build 57 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -34,13 +34,15 @@ Pre-Alpha
 [x] Lanes pro Artikulation vollständig: alle 66 Schläge aus EZD3, ein-/ausblendbar pro Projekt, Vorlagen (v0.0.10.0 · Build 41, 05.12.2026)
 [x] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper (Ziel-Mapping wählbar je Spur, v0.0.6.0 · Build 37, 05.12.2026)
 [x] MIDI ziehen (Drag & Drop in Reaper, v0.0.11.0 · Build 53, 06.12.2026). Test in Reaper durch Housi offen
-[ ] „Ins Projekt schreiben“ (Machbarkeit über Reaper-Schnittstelle prüfen)
+[x] „Ins Projekt schreiben“ verworfen (Housi 06.12.2026: MIDI ziehen reicht), Knopf entfernt in Build 58
+[ ] Pattern-Spur: Patterns direkt als Song-Teile einfügen, wie die Song-Spur unten in EZD3 (Housi 06.12.2026, vor Alpha;
+    zieht den Song-Track vor). Konzept von Claude vorgelegt, Freigabe durch Housi offen
 
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
 [ ] Eigener Humanizer mit Presets und Sperre
 [x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
-[ ] Song-Track (Teile anordnen)
+[ ] Song-Track (Teile anordnen): vorgezogen als Pattern-Spur in Pre-Alpha (06.12.2026)
 
 Beta / Prerelease / Release 1.0.0
 [x] Mapping-Editor (eigene Mappings, Import/Export .drummedmap) vorgezogen in Pre-Alpha (v0.0.8.0 · Build 39, 05.12.2026, Wunsch Housi)
@@ -153,14 +155,14 @@ MAPPING
 ARBEITSABLAUF VON HOUSI (28.11.2026)
 - Der Drum-Editor wird nur gebraucht, bis der Song gebaut und produziert ist
 - Danach wird alles kompakt: 1 Spur pro Instrument (Drums, Vocals, Bass, Guitar L, Guitar R, Bassdrop, Samples, evtl. weitere)
-- Folge: Knopf „Ins Projekt schreiben“: das Ergebnis landet als normales MIDI-Item in Reaper, danach kann Drummed raus; das Projekt hängt später nicht mehr vom Plugin ab  (C)
+- Folge: Knopf „Ins Projekt schreiben“: das Ergebnis landet als normales MIDI-Item in Reaper, danach kann Drummed raus; das Projekt hängt später nicht mehr vom Plugin ab  (C). Verworfen 06.12.2026 (MIDI ziehen reicht)
 - Ziel am Ende: 1 MIDI-Drum-Spur mit allen Noten, zum Versenden fürs Mastering und für den Release
 
 AUSGABE-WEGE (F6, 28.11.2026)
 - Beim Bauen läuft Drummed live mit dem Reaper-Transport mit und schickt MIDI an die Drum-Plugins
 - Weg 1: Aufnahme. Bisheriger Weg von Housi: Song mit MIDI-Aufnahme durchlaufen lassen (Reaper: Spur auf „Record: output (MIDI)“). Braucht keine Sonderfunktion, geht ab der ersten Version
 - Weg 2: Noten per Drag & Drop aus Drummed in Reaper ziehen (ganzer Song, Song-Teil oder Auswahl)
-- Weg 3: Knopf „Ins Projekt schreiben“ (cooles Extra). Nur in Reaper möglich, über Reapers Schnittstelle für Plugins; Machbarkeit vor dem Bau prüfen  (C)
+- Weg 3: Knopf „Ins Projekt schreiben“ (cooles Extra). Nur in Reaper möglich, über Reapers Schnittstelle für Plugins; Machbarkeit vor dem Bau prüfen  (C). Verworfen 06.12.2026 (MIDI ziehen reicht)
 - Vorschlag Reihenfolge: Weg 1 und 2 in Pre-Alpha, Weg 3 erst nach geprüfter Machbarkeit  (C)
 
 REAPER-SETUP VON HOUSI (Wiring Diagram, Projekt Egojam 11.10, 28.11.2026)
@@ -231,6 +233,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 „Ins Projekt schreiben“ verworfen und Knopf entfernt (Build 58)
 - 06.12.2026 Mappings: Aus behält die Note (An holt sie zurück), Transport-Anzeigen mittig, Fix 66 Lanes (Build 56)
 - 06.12.2026 Mappings: Mausrad verstellt keine Noten mehr (Build 55)
 - 06.12.2026 Kopfzeile: ? und Menü auf der Zeile von Instrumente/Mapping, Beschriftungen weg, „MAP - Name“ (Build 54)

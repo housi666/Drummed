@@ -1,4 +1,4 @@
-// Drummed v0.0.11.0 · Build 53 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -218,7 +218,7 @@ private:
 
     juce::OwnedArray<Drummed::DisplayButton> buttons;
     Drummed::DisplayButton *bFold {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
-                           *bPlus {}, *bLock {}, *bZiehen {}, *bSchreiben {}, *bUpdate {};
+                           *bPlus {}, *bLock {}, *bZiehen {}, *bUpdate {};
 
     void showMenu();
     void showRasterChoice();
