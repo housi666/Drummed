@@ -1,9 +1,19 @@
-Drummed v0.0.11.7 · Build 60 · 2026-12-06
+Drummed v0.0.12.0 · Build 61 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.0 · Build 61 · 06.12.2026 14:17
+- Songteile (Pattern-Spur wie die Song-Spur in EZD3, Konzept freigegeben 06.12.2026): Song-Spur unter der Taktleiste (22 hoch,
+  Lanes und Grid beginnen 20 tiefer). Klick auf einen Takt: Pattern-Tafel, gewähltes Pattern wird als Block eingesetzt,
+  Noten als Kopie ins Grid, Bereich wird ersetzt (Noten gelöscht, Blöcke entfernt oder gekürzt). Ziehen verschiebt (Takt-Raster),
+  Strg kopiert, rechter Rand ändert die Länge (Verlängern wiederholt den ersten Durchgang), Doppelklick benennt um,
+  Entf löscht mit Noten, Esc hebt die Wahl auf, Rechtsklick: Umbenennen, Kopie dahinter, Löschen. Farbe nach Name
+- Speichern im Projekt (<Song><P s len name pattern plen>), Rückgängig über den Snapshot (parts), Projekt laden lädt die Blöcke
+- Grid: Callback onGridPress hebt die Block-Wahl auf. Song-Track-Zeile zeigt eine Kurzhilfe statt des Platzhalters
+- Noch nicht in Reaper getestet
 
 v0.0.11.7 · Build 60 · 06.12.2026 14:11
 - Werkzeug Wählen: Markieren wirkt auch bei eingeklappten Gruppen (Wunsch Housi 06.12.2026). Rahmen erfasst die Marken im

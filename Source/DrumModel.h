@@ -1,4 +1,4 @@
-// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -1127,6 +1127,46 @@ namespace Drummed
     private:
         mutable juce::SpinLock lock;
         std::vector<Note> notes;
+        std::atomic<int> version { 0 };
+    };
+
+    // Songteil (Build 61, Pattern-Spur wie die Song-Spur in EZD3): Block auf der Zeitachse. Die Noten stehen als Kopie im Grid,
+    // der Block merkt sich nur Lage, Laenge, Namen, Herkunfts-Pattern und dessen Laenge (fuer das Wiederholen beim Verlaengern).
+    struct SongPart
+    {
+        double start = 0.0, length = 4.0;          // Viertel
+        juce::String name, patternKey;
+        double patternLen = 4.0;                   // Laenge des Patterns beim Einfuegen (Viertel)
+        double end() const { return start + length; }
+        bool operator== (const SongPart& o) const
+        {
+            return start == o.start && length == o.length && name == o.name && patternKey == o.patternKey && patternLen == o.patternLen;
+        }
+    };
+
+    // Songteile eines Projekts; Editor (Message-Thread) schreibt, Speichern kann aus einem anderen Thread lesen
+    class SongTrack
+    {
+    public:
+        void set (std::vector<SongPart> p)
+        {
+            std::sort (p.begin(), p.end(), [] (const SongPart& a, const SongPart& b) { return a.start < b.start; });
+            {
+                const juce::SpinLock::ScopedLockType l (lock);
+                std::swap (parts, p);
+            }
+            version.fetch_add (1);
+        }
+        std::vector<SongPart> get() const
+        {
+            const juce::SpinLock::ScopedLockType l (lock);
+            return parts;
+        }
+        int getVersion() const { return version.load(); }
+
+    private:
+        mutable juce::SpinLock lock;
+        std::vector<SongPart> parts;
         std::atomic<int> version { 0 };
     };
 }

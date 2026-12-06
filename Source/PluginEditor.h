@@ -1,4 +1,4 @@
-// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -199,6 +199,34 @@ private:
     void repaintRulerAt (double ppq);                            // schmaler Streifen der Taktleiste
     bool rulerDrag = false;
     double lastHostPpq = -1.0;                                   // Host-Position im Stillstand: aendert sie sich, folgt der Cursor
+
+    // Songteile (Pattern-Spur unter der Taktleiste, Build 61). Noten stehen als Kopie im Grid, Bloecke nur als Rahmen.
+    std::vector<Drummed::SongPart> parts;
+    int seenSongVersion = -1;
+    int selectedPart = -1;
+    enum class PartDrag { none, move, resize };
+    PartDrag partDrag = PartDrag::none;
+    int dragPart = -1;
+    bool partDragged = false, insertOnUp = false;
+    float partPressX = 0.0f;
+    double partPressPpq = 0.0, ghostStart = 0.0, ghostLen = 0.0, insertBar = 0.0;
+    int renamePart = -1;
+    void drawSongLane (juce::Graphics&);
+    float laneXOf (double ppq) const;                            // Zeit -> x in Taktleiste/Song-Spur (Entwurf)
+    double lanePpqAt (float x) const;
+    int partAt (float x) const;
+    void publishParts();
+    void clearSongRange (double from, double to);                // Noten und Bloecke im Bereich [from, to) entfernen bzw. kuerzen
+    void insertPart (const juce::String& patternKey, double at);
+    void movePart (int idx, double newStart, bool copy);
+    void resizePart (int idx, double newLen);
+    void deletePart (int idx);
+    void showInsertMenu (double at);
+    void showPartMenu (int idx);
+    void startPartRename (int idx);
+    void songLaneMouseDown (const juce::MouseEvent&, juce::Point<float> d);
+    void songLaneMouseDrag (const juce::MouseEvent&, juce::Point<float> d);
+    void songLaneMouseUp (const juce::MouseEvent&);
     void drawLanesAndGrid (juce::Graphics&);
     void drawVelocity (juce::Graphics&);
     void drawHumanizer (juce::Graphics&);
@@ -211,7 +239,7 @@ private:
     {
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
-        juce::Rectangle<float> title, transport, song, ruler, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
+        juce::Rectangle<float> title, transport, song, ruler, songLane, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
         juce::Rectangle<float> tPos, tBpm, tSig;   // drei Displays im Bereich transport (Position, Tempo, Taktart)
     } A;
 
@@ -307,11 +335,12 @@ private:
         std::vector<bool> collapsed;
         std::vector<int> laneNotes;
         std::vector<juce::String> laneNames, groupNames;
+        std::vector<Drummed::SongPart> parts;                    // Songteile (Build 61)
         bool operator== (const Snapshot& o) const
         {
             // Klapp-Zustand ist nur Ansicht und zaehlt nicht als Aenderung
             return notes == o.notes && order == o.order && laneOrder == o.laneOrder
-                && laneNotes == o.laneNotes && laneNames == o.laneNames && groupNames == o.groupNames;
+                && laneNotes == o.laneNotes && laneNames == o.laneNames && groupNames == o.groupNames && parts == o.parts;
         }
     };
     Snapshot takeSnapshot() const;
