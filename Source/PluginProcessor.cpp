@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -187,6 +187,7 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("laneOrder", layout.laneOrderToString());
     xml.setAttribute ("shownLanes", layout.shownToString());               // eingeblendete Lanes (seit Build 41)
     xml.setAttribute ("shownVer", 2);                                       // 2 = ab Build 42 (Standard: alle Lanes)
+    xml.setAttribute ("laneH", (double) layout.laneH);                      // Hoehen-Zoom der Lanes (Build 68)
     if (laneProfile.isNotEmpty())
         xml.setAttribute ("laneProfile", laneProfile);                    // Name der zuletzt geladenen Instrument-Vorlage
     xml.setAttribute ("hostOn", hostOn.load());
@@ -296,6 +297,7 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
                 groupNames[(size_t) g] = e->getStringAttribute ("name").trim();
         }
 
+    layout.laneH = juce::jlimit (Drummed::LaneLayout::minLaneH, Drummed::LaneLayout::maxLaneH, (float) xml->getDoubleAttribute ("laneH", Drummed::laneRowH));
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
     layout.shownFromString (xml->getStringAttribute ("shownLanes"));      // fehlt (vor Build 41): alle Lanes

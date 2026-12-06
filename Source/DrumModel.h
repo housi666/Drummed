@@ -1,4 +1,4 @@
-// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -744,6 +744,22 @@ namespace Drummed
         std::vector<bool> shown;         // je Lane: eingeblendet (Fenster Instrumente, im Projekt gespeichert)
         std::vector<Row> rows;
         float scrollY = 0.0f, viewH = 382.0f, contentH = 0.0f;
+        float laneH = laneRowH;          // Zeilenhoehe der Lanes, Hoehen-Zoom (Alt + Mausrad, Build 68), im Projekt gespeichert
+        static constexpr float minLaneH = 12.0f, maxLaneH = 48.0f;
+
+        // Hoehen-Zoom: Lane-Hoehe mal factor, die Zeile unter anchorY (Ansichtskoordinate) bleibt moeglichst an ihrem Platz
+        void zoomHeight (float factor, float anchorY)
+        {
+            const float oldH = laneH;
+            const float newH = juce::jlimit (minLaneH, maxLaneH, std::round (laneH * factor));
+            if (newH == oldH)
+                return;
+            const float contentY = scrollY + anchorY;
+            laneH = newH;
+            scrollY = contentY * (newH / oldH) - anchorY;
+            relayout();
+        }
+        void setLaneHeight (float h) { laneH = juce::jlimit (minLaneH, maxLaneH, h); relayout(); }
 
         LaneLayout()
         {
@@ -798,8 +814,8 @@ namespace Drummed
                 for (int l : laneOrder)
                     if (laneDefs()[(size_t) l].group == g && listed (l))
                     {
-                        rows.push_back ({ false, g, l, y, laneRowH });
-                        y += laneRowH;
+                        rows.push_back ({ false, g, l, y, laneH });
+                        y += laneH;
                     }
             }
             contentH = y + lanesTopPad;

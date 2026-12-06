@@ -1,4 +1,4 @@
-// Drummed v0.0.12.6 · Build 67 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1129,7 +1129,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent& e)
             const float dropY = laneDragY - A.lanes.getY();
             int index = 0;
             for (int l : lay.laneOrder)
-                if (l != pressedLane && laneDefs()[(size_t) l].group == grp && lay.hasLane (l) && lay.laneY (l) + laneRowH * 0.5f < dropY)
+                if (l != pressedLane && laneDefs()[(size_t) l].group == grp && lay.hasLane (l) && lay.laneY (l) + lay.laneH * 0.5f < dropY)
                     ++index;
             lay.moveLane (pressedLane, index);
             commitSnapshot (before);
@@ -2328,6 +2328,14 @@ void DrummedEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::Mouse
     if (A.ruler.getUnion (A.songLane).contains (e.position / uiScale()))
     {
         gridState.wheel (e, wheel, juce::jlimit (0.0f, 1.0f, (e.position.x / uiScale() - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth())));
+        return;
+    }
+
+    // Ueber der Lane-Liste mit Strg oder Alt: Hoehen-Zoom der Lanes (Build 68)
+    if (A.lanes.contains (e.position / uiScale()) && (e.mods.isCtrlDown() || e.mods.isCommandDown() || e.mods.isAltDown()))
+    {
+        processor.layout.zoomHeight (wheel.deltaY > 0.0f ? 1.15f : 1.0f / 1.15f, e.position.y / uiScale() - A.lanes.getY());
+        repaint();
         return;
     }
 
