@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -770,12 +770,15 @@ namespace Drummed
         }
 
         bool isShown (int lane) const { return lane >= 0 && lane < (int) shown.size() && shown[(size_t) lane]; }
+        // Lane steht in der Liste: eingeblendet und nicht im eigenen Mapping auf Aus (ohne Noten), Wunsch Housi 06.12.2026, Build 63
+        std::vector<bool> mapOff;
+        bool listed (int lane) const { return isShown (lane) && ! (lane < (int) mapOff.size() && mapOff[(size_t) lane]); }
 
         int shownInGroup (int group) const
         {
             int c = 0;
             for (int l = 0; l < numLanes(); ++l)
-                if (laneDefs()[(size_t) l].group == group && shown[(size_t) l])
+                if (laneDefs()[(size_t) l].group == group && listed (l))
                     ++c;
             return c;
         }
@@ -793,7 +796,7 @@ namespace Drummed
                 if (collapsed[(size_t) g])
                     continue;
                 for (int l : laneOrder)
-                    if (laneDefs()[(size_t) l].group == g && shown[(size_t) l])
+                    if (laneDefs()[(size_t) l].group == g && listed (l))
                     {
                         rows.push_back ({ false, g, l, y, laneRowH });
                         y += laneRowH;
@@ -848,7 +851,7 @@ namespace Drummed
             // Einfuegestelle: vor der newIndex-ten eingeblendeten Lane, sonst hinter der letzten eingeblendeten
             int pos = (int) inGroup.size(), seen = 0, lastShown = -1;
             for (int i = 0; i < (int) inGroup.size(); ++i)
-                if (shown[(size_t) inGroup[(size_t) i]])
+                if (listed (inGroup[(size_t) i]))
                 {
                     if (seen == newIndexAmongShown) { pos = i; break; }
                     ++seen;
@@ -946,7 +949,7 @@ namespace Drummed
         int topLane (int group) const
         {
             for (int l : laneOrder)
-                if (laneDefs()[(size_t) l].group == group && shown[(size_t) l])
+                if (laneDefs()[(size_t) l].group == group && listed (l))
                     return l;
             return -1;
         }

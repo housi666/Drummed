@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -199,6 +199,10 @@ private:
     void repaintRulerAt (double ppq);                            // schmaler Streifen der Taktleiste
     bool rulerDrag = false;
     double lastHostPpq = -1.0;                                   // Host-Position im Stillstand: aendert sie sich, folgt der Cursor
+
+    // Lanes, die im eigenen Mapping auf Aus stehen und keine Noten haben, nicht in der Liste zeigen (Build 63)
+    void updateMapOffLanes();
+    int lastMapOffKey = -1;
 
     // Songteile (Pattern-Spur unter der Taktleiste, Build 61). Noten stehen als Kopie im Grid, Bloecke nur als Rahmen.
     std::vector<Drummed::SongPart> parts;
