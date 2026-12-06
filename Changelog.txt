@@ -1,9 +1,17 @@
-Drummed v0.0.10.10 · Build 51 · 2026-12-06
+Drummed v0.0.10.11 · Build 52 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.11 · Build 52 · 06.12.2026 12:40
+- Fix F30 Lag beim Klicken (Ursache per Messprotokoll gefunden, Housi 06.12.2026 12:38): „Schritt für Rückgängig 693.8 ms“ bei 31 Noten,
+  Fenster so lange blockiert. Grund: UndoManager::perform ruft applySnapshot, das setzte die Hauptnoten aller Ziele × 66 Lanes neu;
+  bei eigenen Mappings speichert setLaneNote jedes Mal die .drummedmap-Datei (66 Dateizugriffe pro Klick, dazu je eine Änderungsmeldung).
+  Jetzt: applySnapshot setzt nur geänderte Hauptnoten, setLaneNote speichert nur bei geändertem Wert.
+  Trat auch ohne Abspielen auf, fiel aber beim Abspielen auf (Abspiellinie stand still). Build 45 und 50 (Zeichnen, Grafik) waren nicht die Ursache
+- Menü: Messprotokoll zeigt den Zustand („Messprotokoll: an/aus“), vorher die Aktion (verwirrend)
 
 v0.0.10.10 · Build 51 · 06.12.2026 12:31
 - F30: Grafik Software macht keinen Unterschied (Housi 06.12.2026), Verdacht Direct2D damit unwahrscheinlich. Umschalter bleibt.
