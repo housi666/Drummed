@@ -1,9 +1,13 @@
-Drummed v0.0.11.3 · Build 56 · 2026-12-06
+Drummed v0.0.11.4 · Build 57 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.4 · Build 57 · 06.12.2026 13:23
+- RoadMap: Eintrag „Mappingwahl: Cubase, Reaper usw.“ richtiggestellt (Housi 06.12.2026): gemeint ist die wählbare
+  Notennamen-Schreibweise (Oktavzählung je DAW, 60 = C3 oder C4), nicht Drum-Map-Import/Export
 
 v0.0.11.3 · Build 56 · 06.12.2026 13:19
 - Fenster Mappings: „Aus“ merkt sich die Note (Wunsch Housi 06.12.2026). Das Notenfeld zeigt sie grau in Klammern,
