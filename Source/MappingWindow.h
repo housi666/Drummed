@@ -1,4 +1,4 @@
-// Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -20,9 +20,10 @@ namespace Drummed
         std::function<void()> onClick;          // Klick ohne Ziehen: Liste oeffnen (seit Build 45, statt -/+)
         std::function<juce::String (int)> labelFor;
 
-        void setNote (int n, bool editable)
+        void setNote (int n, bool editable, int keptNote = -1)
         {
             note = n;
+            kept = keptNote;
             canEdit = editable;
             setMouseCursor (editable ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
             repaint();
@@ -43,14 +44,17 @@ namespace Drummed
             g.drawRoundedRectangle (r, 4.0f, 1.0f);
             g.setFont (interFont (13.0f));
             g.setColour (note < 0 ? mutedCol : textCol);
-            const auto text = note < 0 ? juce::String ("-   Aus") : juce::String (note) + "   " + (labelFor ? labelFor (note) : juce::String());
+            // Aus: hinterlegte Note bleibt sichtbar (Build 56)
+            const auto text = note >= 0 ? juce::String (note) + "   " + (labelFor ? labelFor (note) : juce::String())
+                            : kept >= 0 ? "Aus   (" + juce::String (kept) + "   " + (labelFor ? labelFor (kept) : juce::String()) + ")"
+                                        : juce::String ("-   Aus");
             g.drawText (text, r.reduced (8.0f, 0.0f), juce::Justification::centredLeft, true);
         }
 
         // Kein Mausrad mehr (Wunsch Housi 06.12.2026: verstellt sich beim Scrollen aus Versehen).
         // Ohne eigenes mouseWheelMove reicht JUCE das Rad an die Liste weiter, sie scrollt.
 
-        void mouseDown (const juce::MouseEvent& e) override { dragStart = e.position.y; dragNote = note; dragged = false; }
+        void mouseDown (const juce::MouseEvent& e) override { dragStart = e.position.y; dragNote = note >= 0 ? note : kept; dragged = false; }
 
         void mouseDrag (const juce::MouseEvent& e) override
         {
@@ -73,7 +77,7 @@ namespace Drummed
         }
 
     private:
-        int note = -1, dragNote = -1;
+        int note = -1, dragNote = -1, kept = -1;
         float dragStart = 0.0f;
         bool canEdit = false, dragged = false;
     };
@@ -252,7 +256,16 @@ namespace Drummed
                 row->field.onChange = [this, l] (int n) { setNote (l, n); };
                 row->field.onClick = [this, l] { showNoteList (l); };
                 row->name.onClick  = [this, l] { showNoteList (l); };
-                row->off.onClick   = [this, l] { setNote (l, -1); };
+                row->off.onClick   = [this, l]                        // Aus/An: Note bleibt hinterlegt (Wunsch Housi 06.12.2026)
+                {
+                    if (! targetCustom (selected))
+                        return;
+                    MappingRegistry::get().toggleLane (selected, l);
+                    const int n = MappingRegistry::get().noteOf (selected, l);
+                    if (n >= 0 && hear)
+                        hear (n);
+                    refresh();
+                };
                 row->play.onClick  = [this, l]
                 {
                     const int n = MappingRegistry::get().noteOf (selected, l);
@@ -436,9 +449,11 @@ namespace Drummed
 
             for (auto* r : rows)
             {
-                r->field.setNote (MappingRegistry::get().noteOf (selected, r->lane), editable);
+                const int n = MappingRegistry::get().noteOf (selected, r->lane), k = MappingRegistry::get().keptNote (selected, r->lane);
+                r->field.setNote (n, editable, k);
                 r->name.setClickable (editable);
-                r->off.setEnabled (editable);
+                r->off.setButtonText (n < 0 && k >= 0 ? "An" : "Aus");
+                r->off.setEnabled (editable && (n >= 0 || k >= 0));
             }
             bDelete.setEnabled (editable);
             const int cur = getCurrent ? getCurrent() : -1;

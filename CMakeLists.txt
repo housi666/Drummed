@@ -1,4 +1,4 @@
-# Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Pre-Alpha
+# Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.11.2)
-set(DRUMMED_BUILD 55)
+project(Drummed VERSION 0.0.11.3)
+set(DRUMMED_BUILD 56)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")

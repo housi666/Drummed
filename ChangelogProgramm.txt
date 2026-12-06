@@ -1,6 +1,11 @@
-Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.11.3 · Build 56 · 06.12.2026
+- besser: Eigene Mappings: „Aus“ behält die Note, „An“ holt sie zurück
+- besser: Position, BPM und Takt mittig
+- fix: Eigene Mappings verloren die letzten zwei Lanes
 
 # v0.0.11.2 · Build 55 · 06.12.2026
 - besser: Fenster Mappings: Das Mausrad verstellt keine Noten mehr, es scrollt nur noch die Liste

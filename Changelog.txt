@@ -1,9 +1,17 @@
-Drummed v0.0.11.2 · Build 55 · 2026-12-06
+Drummed v0.0.11.3 · Build 56 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.3 · Build 56 · 06.12.2026 13:19
+- Fenster Mappings: „Aus“ merkt sich die Note (Wunsch Housi 06.12.2026). Das Notenfeld zeigt sie grau in Klammern,
+  der Knopf heisst dann „An“ und holt sie zurück. Gespeichert in .drummedmap als „off“ (Lane-id -> Note), ältere Dateien laden wie bisher
+- Fix: Eigene Mappings speicherten nur die ersten 64 von 66 Lanes in den Speicher (Schleife bis 64 statt maxLanes)
+- Position, BPM und Takt: Beschriftung und Wert mittig (Wunsch Housi 06.12.2026)
+- Tipps: Ziel-Mapping-Knopf heisst jetzt „MAP - …“, Aus/An bei eigenen Mappings
+- RoadMap: Eigene Einträge Zukunft „Mappingwahl: Cubase, Reaper usw.“ (Auslegung offen) und „MIDI-Import“
 
 v0.0.11.2 · Build 55 · 06.12.2026 13:15
 - Fenster Mappings: Mausrad über dem Notenfeld verstellt die Note nicht mehr (Wunsch Housi 06.12.2026, beim Scrollen
