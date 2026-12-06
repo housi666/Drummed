@@ -1,4 +1,4 @@
-// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.0 · Build 53 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -160,6 +160,24 @@ private:
     juce::ComponentPeer* graphicsPeer = nullptr;                 // Grafik-Engine schon gesetzt fuer diesen Peer
     void applyGraphics();                                        // Direct2D oder Software (Menue, global)
     void setGraphics (int mode);
+
+    // MIDI ziehen (Build 53): Knopf festhalten und ziehen startet Drag & Drop einer .mid-Datei nach Reaper
+    struct DragStarter : public juce::MouseListener
+    {
+        std::function<void()> onStart;
+        bool started = false;
+        void mouseDown (const juce::MouseEvent&) override { started = false; }
+        void mouseDrag (const juce::MouseEvent& e) override
+        {
+            if (! started && e.getDistanceFromDragStart() > 6 && onStart)
+            {
+                started = true;
+                onStart();
+            }
+        }
+    } midiDrag;
+    juce::File writeMidiFile (int& count);                       // gewaehlte Noten (sonst alle) als .mid
+    void startMidiDrag();
     double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
     int lastSigNum = 0, lastSigDen = 0;
     void focusGained (FocusChangeType) override;

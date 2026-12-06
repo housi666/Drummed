@@ -1,4 +1,4 @@
-// Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.0 · Build 53 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -120,8 +120,11 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     updateProfileButton();
 
     // Ausgabe
-    bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe, de ("Noten per Drag & Drop als MIDI in Reaper ziehen"));
-    bSchreiben = &makeButton ("Ins Projekt schreiben", colAusgabe, de ("Noten als MIDI-Item ins Reaper-Projekt schreiben"));
+    bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe,
+                              de ("Knopf festhalten und auf eine Spur in Reaper ziehen: dort entsteht ein MIDI-Item mit den Noten "
+                                  "(gew\xc3\xa4hlte Noten, sonst alle) im Ziel-Mapping dieser Spur, Kanal 10. Die Datei bleibt in Dokumente\\Drummed\\MIDI."), true);
+    midiDrag.onStart = [this] { startMidiDrag(); };
+    bZiehen->addMouseListener (&midiDrag, false);    bSchreiben = &makeButton ("Ins Projekt schreiben", colAusgabe, de ("Noten als MIDI-Item ins Reaper-Projekt schreiben"));
     // Phasen-Abzeichen als Knopf: Klick oeffnet den Changelog (spart Platz in der rechten Spalte)
     bPhase = &makeButton ("Pre-Alpha", colPinsel, de ("Phase Pre-Alpha: Funktionen k\xc3\xb6nnen sich \xc3\xa4ndern oder fehlen noch. "
                                                        "Klick zeigt den Changelog."), true);
@@ -313,6 +316,8 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
 DrummedEditor::~DrummedEditor()
 {
     stopTimer();
+    if (bZiehen != nullptr)
+        bZiehen->removeMouseListener (&midiDrag);
     setSavedWindowSize (getWidth(), getHeight());
     setLookAndFeel (nullptr);
 }
@@ -1306,6 +1311,88 @@ void DrummedEditor::updateFoldButton()
     bFold->setTooltip (anyGroupCollapsed() ? de ("Alle Gruppen aufklappen (Klick auf einen Gruppenkopf klappt nur diese Gruppe)")
                                            : de ("Alle Gruppen zuklappen: jede Gruppe zeigt dann nur ihre Kopfzeile mit allen Noten"));
     bFold->repaint();
+}
+
+// ---------- MIDI ziehen (Build 53) ----------
+// Noten als Standard-MIDI-Datei (Typ 1, 960 Ticks pro Viertel, Kanal 10) mit Tempo und Taktart von Reaper.
+// Gewaehlte Noten, sonst alle. Noten im Ziel-Mapping der Spur; Lanes ohne Ausgabe (Aus) fehlen.
+// Auswahl: Datei beginnt beim Takt der ersten Note (Item laesst sich taktgenau ablegen); alles: ab Takt 1.
+juce::File DrummedEditor::writeMidiFile (int& count)
+{
+    count = 0;
+    std::vector<Note> notes;
+    for (const auto& n : gridState.notes)
+        if (gridState.selection.empty() || gridState.isSelected (n))
+            notes.push_back (n);
+    if (notes.empty())
+        return {};
+
+    const double bar = gridState.ppqPerBar();
+    double offset = 0.0;
+    if (! gridState.selection.empty())
+    {
+        double first = notes.front().ppq;
+        for (const auto& n : notes)
+            first = juce::jmin (first, n.ppq);
+        offset = std::floor (first / bar + 1e-9) * bar;
+    }
+
+    constexpr int tpq = 960;
+    juce::MidiMessageSequence seq;
+    auto& t = processor.transport;
+    const double bpm = t.bpm.load() > 0.0 ? t.bpm.load() : 120.0;
+    auto tempo = juce::MidiMessage::tempoMetaEvent (juce::roundToInt (60000000.0 / bpm));
+    tempo.setTimeStamp (0.0);
+    seq.addEvent (tempo);
+    auto sig = juce::MidiMessage::timeSignatureMetaEvent (gridState.sigNum, gridState.sigDen);
+    sig.setTimeStamp (0.0);
+    seq.addEvent (sig);
+    auto name = juce::MidiMessage::textMetaEvent (3, "Drummed");
+    name.setTimeStamp (0.0);
+    seq.addEvent (name);
+
+    const double len = 0.125;                                   // 1/32: Drum-Plugins spielen One-Shots, die Laenge zaehlt nicht
+    for (const auto& n : notes)
+    {
+        const int note = processor.noteForLane (n.lane);
+        if (note < 0)
+            continue;
+        const double on = (n.ppq - offset) * tpq, off = (n.ppq - offset + len) * tpq;
+        auto a = juce::MidiMessage::noteOn (outputChannel, note, (juce::uint8) juce::jlimit (1, 127, n.velocity));
+        a.setTimeStamp (on);
+        auto b = juce::MidiMessage::noteOff (outputChannel, note);
+        b.setTimeStamp (off);
+        seq.addEvent (a);
+        seq.addEvent (b);
+        ++count;
+    }
+    if (count == 0)
+        return {};
+    seq.updateMatchedPairs();
+
+    juce::MidiFile mf;
+    mf.setTicksPerQuarterNote (tpq);
+    mf.addTrack (seq);
+
+    // Dokumente\Drummed\MIDI (nicht Temp: Reaper kann die Datei im Projekt referenzieren, sie darf nicht verschwinden)
+    auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Drummed").getChildFile ("MIDI");
+    dir.createDirectory();
+    auto file = dir.getNonexistentChildFile ("Drummed " + juce::Time::getCurrentTime().formatted ("%Y-%m-%d %H-%M-%S"), ".mid", false);
+    juce::FileOutputStream out (file);
+    if (! out.openedOk() || ! mf.writeTo (out))
+        return {};
+    out.flush();
+    return file;
+}
+
+void DrummedEditor::startMidiDrag()
+{
+    int count = 0;
+    const auto file = writeMidiFile (count);
+    Diag::log ("MIDI ziehen: " + juce::String (count) + " Noten, " + (file.existsAsFile() ? file.getFullPathName() : juce::String ("keine Datei")));
+    if (! file.existsAsFile())
+        return;
+    juce::DragAndDropContainer::performExternalDragDropOfFiles ({ file.getFullPathName() }, false, bZiehen);
 }
 
 void DrummedEditor::repaintDesign (juce::Rectangle<float> r)
