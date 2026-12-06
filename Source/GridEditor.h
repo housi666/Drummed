@@ -1,4 +1,4 @@
-// Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -32,6 +32,8 @@ namespace Drummed
         float scale = 1.0f;               // Entwurf -> Pixel
         double playheadPpq = -1.0;        // < 0: keine Abspielposition
         double editCursor = 0.0;          // Cursor aus der Taktleiste (Einfuegestelle; in Reaper auch dessen Bearbeitungs-Cursor, Build 59)
+        double selStart = 0.0, selEnd = 0.0;   // Zeitauswahl (selEnd <= selStart: keine), in Reaper abgeglichen (Build 64)
+        bool hasTimeSel() const { return selEnd > selStart + 1e-9; }
 
         // Auswahl (Lane + Zeit als Schluessel) und Tastatur-Cursor
         std::set<std::pair<int, double>> selection;
@@ -398,6 +400,17 @@ namespace Drummed
                 g.fillRect (marquee);
                 g.setColour (accent);
                 g.drawRect (marquee, 1.0f);
+            }
+
+            // Zeitauswahl: leicht hinterlegt, Raender als Linien (Build 64)
+            if (st.hasTimeSel() && st.selEnd > st.startPpq && st.selStart < st.startPpq + view)
+            {
+                const float x1 = xOf (st.selStart), x2 = xOf (st.selEnd);
+                g.setColour (juce::Colours::white.withAlpha (0.05f));
+                g.fillRect (x1, 0.0f, x2 - x1, H);
+                g.setColour (juce::Colours::white.withAlpha (0.35f));
+                g.fillRect (x1, 0.0f, 1.0f, H);
+                g.fillRect (x2 - 1.0f, 0.0f, 1.0f, H);
             }
 
             // Cursor aus der Taktleiste: feine Linie (die Abspielposition darueber ist breiter)

@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -87,6 +87,7 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
             playing = pos->getIsPlaying();
             transport.playing.store (playing);
             transport.recording.store (pos->getIsRecording());
+            transport.looping.store (pos->getIsLooping());
         }
     }
     transport.known.store (known);

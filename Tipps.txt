@@ -1,4 +1,4 @@
-Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -58,7 +58,7 @@ Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Cen
 Der Raster-Knopf (z. B. 1/16) links neben dem + oben rechts öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
 
 ## Cursor und Taktleiste
-Über dem Grid steht die Taktleiste mit den Taktnummern. Ein Klick oder Ziehen dort setzt den Cursor (Dreieck und feine Linie, auf das Raster, mit Umschalt frei). Der Cursor ist die Einfügestelle, Strg+V fügt dort ein. In Reaper wandert Reapers Cursor mit, Play startet dann dort. Beim Abspielen gilt die Position von Reaper. Setzt du in Reaper den Cursor, folgt Drummed.
+Über dem Grid steht die Taktleiste mit den Taktnummern. Ein Klick dort setzt den Cursor (Dreieck und feine Linie), Ziehen zieht eine Zeitauswahl auf (hell hinterlegt), Rechtsklick entfernt sie. Beides rastet ein, mit Umschalt frei. In Reaper wandert die Zeitauswahl mit, und eine Zeitauswahl aus Reaper erscheint auch in Drummed. Der Cursor ist die Einfügestelle, Strg+V fügt dort ein. In Reaper wandert Reapers Cursor mit, Play startet dann dort. Beim Abspielen gilt die Position von Reaper. Setzt du in Reaper den Cursor, folgt Drummed.
 
 ## Scrollen und Grid-Zoom
 Mausrad über dem Grid, der Taktleiste oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
@@ -78,8 +78,8 @@ Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlauf
 ## MIDI ziehen
 Schneller als Aufnehmen: Knopf „MIDI ziehen“ festhalten und auf eine Spur in Reaper ziehen. Dort entsteht ein MIDI-Item mit den Noten im Ziel-Mapping der Spur (EZD3, MT Power …), Kanal 10. Sind Noten gewählt (Werkzeug Wählen), kommen nur diese, ab dem Takt der ersten Note; sonst alle Noten ab Takt 1, dann das Item auf Takt 1 ablegen. Die Datei bleibt in Dokumente\Drummed\MIDI.
 
-## Runde Symbole unten: Host, Play, Pause, Rec, MIDI Out
-Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info). Host (H im Ring): Klick schaltet Drummed an oder aus. Aus heisst: Drummed gibt beim Abspielen keine Noten aus, Vorhören geht weiter. Die Einstellung wird im Projekt gespeichert. Play (grün): Klick startet Reaper, leuchtet während Reaper abspielt. Pause (Amber): Klick hält Reaper an, nochmals Klick spielt weiter; leuchtet, wenn Reaper steht. Play und Pause steuern nur Reaper (nicht andere Hosts, nicht die Standalone-App). Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
+## Runde Symbole unten: Host, Play, Pause, Loop, Rec, MIDI Out
+Die sechs runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info). Host (H im Ring): Klick schaltet Drummed an oder aus. Aus heisst: Drummed gibt beim Abspielen keine Noten aus, Vorhören geht weiter. Die Einstellung wird im Projekt gespeichert. Play (grün): Klick startet Reaper, leuchtet während Reaper abspielt. Pause (Amber): Klick hält Reaper an, nochmals Klick spielt weiter; leuchtet, wenn Reaper steht. Play und Pause steuern nur Reaper (nicht andere Hosts, nicht die Standalone-App). Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt. Loop (violett, zwei Pfeile im Kreis): Klick schaltet Reapers Loop an oder aus, leuchtet, wenn er an ist. Gespielt wird die Zeitauswahl, solange sie in Reaper mit den Loop-Punkten verknüpft ist (Standard).
 
 ## Transport
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.

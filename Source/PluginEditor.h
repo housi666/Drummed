@@ -1,4 +1,4 @@
-// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -23,7 +23,7 @@ namespace Drummed
     class StatusLamp : public juce::Component, public juce::SettableTooltipClient
     {
     public:
-        enum Kind { host, play, pause, rec, midiOut };
+        enum Kind { host, play, pause, loop, rec, midiOut };
 
         StatusLamp (Kind k, juce::Colour c, std::function<bool()> isOn, const juce::String& tip)
             : kind (k), colour (c), on (std::move (isOn))
@@ -99,6 +99,26 @@ namespace Drummed
                 case pause: g.fillRoundedRectangle (ic.getX() + ic.getWidth() * 0.1f, ic.getY(), ic.getWidth() * 0.28f, ic.getHeight(), 1.0f);
                             g.fillRoundedRectangle (ic.getRight() - ic.getWidth() * 0.38f, ic.getY(), ic.getWidth() * 0.28f, ic.getHeight(), 1.0f); break;
                 case rec:   g.fillEllipse (ic.reduced (ic.getWidth() * 0.05f)); break;
+                case loop:  // zwei Pfeile im Kreis (Build 64)
+                {
+                    const auto c = ic.getCentre();
+                    const float rr = ic.getWidth() * 0.42f;
+                    for (int k = 0; k < 2; ++k)
+                    {
+                        const float a0 = juce::MathConstants<float>::pi * (0.15f + (float) k);
+                        const float a1 = a0 + juce::MathConstants<float>::pi * 0.72f;
+                        juce::Path arc;
+                        arc.addCentredArc (c.x, c.y, rr, rr, 0.0f, a0, a1, true);
+                        g.strokePath (arc, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                        const juce::Point<float> tip (c.x + rr * std::sin (a1), c.y - rr * std::cos (a1));
+                        const juce::Point<float> dir (std::cos (a1), std::sin (a1));          // Richtung entlang des Bogens
+                        const juce::Point<float> nrm (-dir.y, dir.x);
+                        juce::Path head;
+                        head.addTriangle (tip + dir * 3.2f, tip - dir * 1.0f + nrm * 2.6f, tip - dir * 1.0f - nrm * 2.6f);
+                        g.fillPath (head);
+                    }
+                    break;
+                }
                 default:
                     g.drawEllipse (ic, 1.4f);                              // MIDI-Buchse (5-Pol)
                     for (int k = 0; k < 5; ++k)
@@ -197,7 +217,11 @@ private:
     void drawRuler (juce::Graphics&);                            // Taktleiste ueber dem Grid mit Cursor (Build 59)
     void setEditCursor (double ppq, bool toHost);                // Cursor setzen; toHost: in Reaper auch dessen Cursor
     void repaintRulerAt (double ppq);                            // schmaler Streifen der Taktleiste
-    bool rulerDrag = false;
+    bool rulerDrag = false, rulerSelecting = false;
+    double rulerPressPpq = 0.0;
+    double rulerPpqAt (float x, bool free) const;                // x in der Taktleiste -> Zeit (Raster, free = ohne Raster)
+    void setTimeSelection (double from, double to, bool toHost); // Zeitauswahl (to <= from: keine); toHost: in Reaper setzen
+    double lastHostSelStart = -1.0, lastHostSelEnd = -1.0;       // zuletzt von Reaper gelesen (Build 64)
     double lastHostPpq = -1.0;                                   // Host-Position im Stillstand: aendert sie sich, folgt der Cursor
 
     // Lanes, die im eigenen Mapping auf Aus stehen und keine Noten haben, nicht in der Liste zeigen (Build 63)

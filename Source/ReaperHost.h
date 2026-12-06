@@ -1,7 +1,8 @@
-// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
 // Verbindung zu Reaper (nur VST3 in Reaper ab v5.02): Reaper gibt dem Plugin ueber IReaperHostApplication
-// Funktionen seiner Extension-API. Drummed nutzt die Transport-Knoepfe (OnPlayButton, OnPauseButton) und setzt
-// den Bearbeitungs-Cursor (SetEditCurPos, Umrechnung Viertel -> Sekunden mit TimeMap2_QNToTime, seit Build 59).
+// Funktionen seiner Extension-API. Drummed nutzt die Transport-Knoepfe (OnPlayButton, OnPauseButton), setzt
+// den Bearbeitungs-Cursor (SetEditCurPos, seit Build 59), liest und setzt die Zeitauswahl (GetSet_LoopTimeRange2)
+// und den Loop (GetSetRepeat, beide seit Build 64). Umrechnung Viertel <-> Sekunden mit TimeMap2_QNToTime / TimeMap2_timeToQN.
 // In anderen Hosts und in der Standalone-App bleibt alles leer, die Knoepfe tun dann nichts.
 #pragma once
 
@@ -14,8 +15,10 @@ namespace Drummed
     public:
         void setIHostApplication (Steinberg::FUnknown* host) override;   // ReaperHost.cpp
 
-        bool available() const       { return onPlay != nullptr && onPause != nullptr; }
-        bool cursorAvailable() const { return qnToTime != nullptr && setEditCurPos != nullptr; }
+        bool available() const        { return onPlay != nullptr && onPause != nullptr; }
+        bool cursorAvailable() const  { return qnToTime != nullptr && setEditCurPos != nullptr; }
+        bool timeSelAvailable() const { return qnToTime != nullptr && timeToQN != nullptr && loopTimeRange != nullptr; }
+        bool repeatAvailable() const  { return getSetRepeat != nullptr; }
 
         // Nur im Message-Thread aufrufen (Reaper-API ist nicht threadsicher)
         void play()  const { if (onPlay  != nullptr) onPlay(); }
@@ -28,10 +31,40 @@ namespace Drummed
                 setEditCurPos (qnToTime (nullptr, qn), false, false);
         }
 
+        // Zeitauswahl (nicht die Loop-Punkte; in Reaper meist verknuepft) in Vierteln. Keine Auswahl: false
+        bool getTimeSelection (double& qnStart, double& qnEnd) const
+        {
+            if (! timeSelAvailable())
+                return false;
+            double s = 0.0, e = 0.0;
+            loopTimeRange (nullptr, false, false, &s, &e, false);
+            if (e <= s)
+                return false;
+            qnStart = timeToQN (nullptr, s);
+            qnEnd = timeToQN (nullptr, e);
+            return true;
+        }
+
+        // Zeitauswahl setzen (qnEnd <= qnStart: Auswahl entfernen)
+        void setTimeSelection (double qnStart, double qnEnd) const
+        {
+            if (! timeSelAvailable())
+                return;
+            double s = qnEnd > qnStart ? qnToTime (nullptr, qnStart) : 0.0;
+            double e = qnEnd > qnStart ? qnToTime (nullptr, qnEnd) : 0.0;
+            loopTimeRange (nullptr, true, false, &s, &e, false);
+        }
+
+        int  repeat() const              { return getSetRepeat != nullptr ? getSetRepeat (-1) : -1; }   // 1 = Loop an
+        void toggleRepeat() const        { if (getSetRepeat != nullptr) getSetRepeat (2); }
+
     private:
         void (*onPlay)()  = nullptr;                                   // Reaper: wie der Play-Knopf
         void (*onPause)() = nullptr;                                   // Reaper: wie der Pause-Knopf (Pause / weiter)
         double (*qnToTime) (void* proj, double qn) = nullptr;          // TimeMap2_QNToTime (proj nullptr = aktives Projekt)
+        double (*timeToQN) (void* proj, double tpos) = nullptr;        // TimeMap2_timeToQN
         void (*setEditCurPos) (double time, bool moveView, bool seekPlay) = nullptr;
+        void (*loopTimeRange) (void* proj, bool isSet, bool isLoop, double* start, double* end, bool allowAutoSeek) = nullptr;   // GetSet_LoopTimeRange2
+        int (*getSetRepeat) (int val) = nullptr;                       // -1 abfragen, 0 aus, 1 an, 2 umschalten
     };
 }
