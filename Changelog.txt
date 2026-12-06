@@ -1,9 +1,15 @@
-Drummed v0.0.12.5 · Build 66 · 2026-12-06
+Drummed v0.0.12.6 · Build 67 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.6 · Build 67 · 06.12.2026 16:24
+- Song-Spur: mehrere Songteile wählen (Wunsch Housi 06.12.2026). Strg + Klick nimmt einen Block dazu oder weg, Shift + Klick wählt
+  alle Blöcke vom zuletzt gewählten bis zum angeklickten. Ziehen eines gewählten Blocks verschiebt alle gewählten zusammen (Strg + Ziehen
+  kopiert), Vorschau für jeden Block. Entf und Rechtsklick (Kopie dahinter, Löschen) gelten für alle gewählten.
+  selectedPart ersetzt durch selParts, moveParts und deleteParts für mehrere Blöcke
 
 v0.0.12.5 · Build 66 · 06.12.2026 16:11
 - Grid: markierte Noten verschieben (Wunsch Housi 06.12.2026). Mit dem Wählen-Werkzeug eine markierte Note greifen und ziehen:

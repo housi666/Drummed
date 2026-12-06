@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.6 · Build 67 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -231,11 +231,14 @@ private:
     // Songteile (Pattern-Spur unter der Taktleiste, Build 61). Noten stehen als Kopie im Grid, Bloecke nur als Rahmen.
     std::vector<Drummed::SongPart> parts;
     int seenSongVersion = -1;
-    int selectedPart = -1;
+    std::set<int> selParts;                                      // gewaehlte Songteile (Index in parts); Strg/Shift + Klick = mehrere (Build 67)
+    int partAnchor = -1;                                         // Ausgangspunkt fuer Shift + Klick
+    void selectParts (const std::vector<Drummed::SongPart>& wanted);   // Auswahl nach einer Aenderung wieder finden
+    void clearPartSelection();
     enum class PartDrag { none, move, resize };
     PartDrag partDrag = PartDrag::none;
     int dragPart = -1;
-    bool partDragged = false, insertOnUp = false;
+    bool partDragged = false, insertOnUp = false, partToggleOnUp = false, partSingleOnUp = false;
     float partPressX = 0.0f;
     double partPressPpq = 0.0, ghostStart = 0.0, ghostLen = 0.0, insertBar = 0.0;
     int renamePart = -1;
@@ -246,9 +249,9 @@ private:
     void publishParts();
     void clearSongRange (double from, double to);                // Noten und Bloecke im Bereich [from, to) entfernen bzw. kuerzen
     void insertPart (const juce::String& patternKey, double at);
-    void movePart (int idx, double newStart, bool copy);
+    void moveParts (std::set<int> idx, double delta, bool copy); // mehrere zusammen verschieben oder kopieren
     void resizePart (int idx, double newLen);
-    void deletePart (int idx);
+    void deleteParts (std::set<int> idx);
     void showInsertMenu (double at);
     void showPartMenu (int idx);
     void startPartRename (int idx);
