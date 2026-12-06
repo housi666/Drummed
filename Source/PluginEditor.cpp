@@ -1,4 +1,4 @@
-// Drummed v0.0.10.10 · Build 51 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -350,7 +350,7 @@ void DrummedEditor::showMenu()
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
         { "Direct2D",                colInfo,    [this] { setGraphics (0); },   graphicsMode() == 0, "Grafik (bei Ruckeln umstellen)" },
         { "Software",                colInfo,    [this] { setGraphics (1); },   graphicsMode() == 1, "Grafik (bei Ruckeln umstellen)" },
-        { Diag::enabled() ? "Messprotokoll aus" : "Messprotokoll an", colPinsel,
+        { Diag::enabled() ? "Messprotokoll: an" : "Messprotokoll: aus", colPinsel,   // zeigt den Zustand, Klick schaltet um
           [] { Diag::setEnabled (! Diag::enabled()); },                     Diag::enabled(), "Fehlersuche" },
         { "Protokoll-Ordner",        colPinsel,  [] { auto d = Diag::folder(); d.createDirectory(); d.startAsProcess(); }, false, "Fehlersuche" },    };
     showPopup ("Drummed " + juce::String (DRUMMED_VERSION), std::move (items), 1, 220.0f, 34.0f, menuAnchor);
@@ -796,7 +796,8 @@ void DrummedEditor::applySnapshot (const Snapshot& s)
     lay.relayout();
     for (int t = 0; t < numTargets(); ++t)
         for (int i = 0; i < numLanes(); ++i)
-            if ((size_t) (t * numLanes() + i) < s.laneNotes.size())
+            if ((size_t) (t * numLanes() + i) < s.laneNotes.size()
+                && processor.noteForLane (i, t) != s.laneNotes[(size_t) (t * numLanes() + i)])   // nur Geaendertes (F30)
                 processor.setNoteForLane (i, s.laneNotes[(size_t) (t * numLanes() + i)], t);
     for (int i = 0; i < numLanes() && i < (int) s.laneNames.size(); ++i)
         processor.laneNames[(size_t) i] = s.laneNames[(size_t) i];

@@ -1,6 +1,10 @@
-Drummed v0.0.10.10 · Build 51 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.10.11 · Build 52 · 06.12.2026
+- fix: Anzeige hängt nicht mehr bei jedem Klick ins Grid (mit eigenen Mappings dauerte jeder Klick fast eine Sekunde)
+- besser: Menü zeigt „Messprotokoll: an“ oder „aus“
 
 # v0.0.10.10 · Build 51 · 06.12.2026
 - intern: Menü > Fehlersuche: Messprotokoll ein- und ausschalten, Protokoll in Dokumente\Drummed

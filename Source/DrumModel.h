@@ -1,4 +1,4 @@
-// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -318,7 +318,11 @@ namespace Drummed
         {
             if (! isCustom (t))
                 return;
-            notes[(size_t) t][(size_t) juce::jlimit (0, maxLanes - 1, lane)].store (note < 0 ? -1 : juce::jlimit (0, 127, note));
+            auto& slot = notes[(size_t) t][(size_t) juce::jlimit (0, maxLanes - 1, lane)];
+            const int value = note < 0 ? -1 : juce::jlimit (0, 127, note);
+            if (slot.load() == value)
+                return;                        // unveraendert: nicht speichern (Build 52, F30: 66 Dateizugriffe pro Klick)
+            slot.store (value);
             save (t);
             changed();
         }
