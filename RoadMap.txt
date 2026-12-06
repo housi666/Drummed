@@ -1,4 +1,4 @@
-Drummed v0.0.10.6 · Build 47 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -185,8 +185,6 @@ F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren ges
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
-F29 Knopf „Belegte zeigen“ ist noch Platzhalter und macht seit Build 41 dasselbe wie „Nur belegte“ im Fenster Instrumente.
-    Behalten (als Schalter bauen) oder entfernen? Lanes/Kompakt entfernt (Housi 06.12.2026, Build 47)  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
@@ -224,6 +222,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 F29 geklärt (Housi: „Entfernen“): Knopf „Belegte zeigen“ und Beschriftung Ansicht entfernt, dafür gibt es „Nur belegte“ im Fenster Instrumente (Build 48)
 - 06.12.2026 Knöpfe Lanes/Kompakt entfernt, Knopf alle Gruppen auf/zu über der Lane-Liste (Build 47)
 - 06.12.2026 Displays Position und BPM schmal, nur „Position“ (Build 46)
 - 06.12.2026 Mappings: Klick auf Instrument oder Note öffnet die Liste, Knöpfe -/+ entfernt (Build 45)

@@ -1,4 +1,4 @@
-// Drummed v0.0.10.6 · Build 47 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -37,7 +37,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
 
     // Kopfzeile: Ansicht, Profil, Ziel-Mapping, Info. Jeder Knopf hat eine Info beim Darueberfahren.
     // Ansicht Lanes / Kompakt entfernt (Housi 06.12.2026): Kompakt wird nicht gebaut, Lanes allein waere ohne Wahl
-    bBelegte  = &makeButton ("Belegte zeigen", colAnsicht, de ("Nur Lanes mit Noten zeigen"));
+    // "Belegte zeigen" entfernt (Housi 06.12.2026, F29): dasselbe macht "Nur belegte" im Fenster Instrumente
     bProfil   = &makeButton ("Instrumente", colAnsicht, {}, true);
     bProfil->onClick = [this] { showProfileChoice(); };
     bZiel     = &makeButton ("EZD3", colZiel, {}, true);
@@ -53,8 +53,6 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         for (int i = 0; i < 3; ++i)
             g.fillRoundedRectangle (r.getCentreX() - w * 0.5f, r.getY() + r.getHeight() * (0.15f + 0.35f * (float) i) - h * 0.5f, w, h, h * 0.5f);
     });
-
-    bBelegte->setClickingTogglesState (true);
 
     // Alle Gruppen auf- oder zuklappen (Wunsch Housi 06.12.2026): Symbol zeigt, was ein Klick macht
     bFold = &makeButton ({}, colAnsicht, {}, true);
@@ -1392,7 +1390,6 @@ void DrummedEditor::resized()
     }
 
     const float vx = A.viewX;
-    place (*bBelegte, { vx + 142.0f, 26.0f, 98.0f, 30.0f });
     profilAnchor = { vx + 246.0f, 26.0f, 112.0f, 30.0f };
     place (*bProfil, profilAnchor);
     zielAnchor = { vx + 366.0f, 26.0f, 92.0f, 30.0f };
@@ -1495,7 +1492,6 @@ void DrummedEditor::paint (juce::Graphics& g)
         drawTransport (g);
 
     // Beschriftungen der Kopfzeile
-    label (g, { A.viewX + 142.0f, 11.0f, 98.0f, 13.0f }, "Ansicht");
     label (g, { A.viewX + 246.0f, 11.0f, 110.0f, 13.0f }, "Profil");
     label (g, { A.viewX + 366.0f, 11.0f, 110.0f, 13.0f }, "Ziel-Mapping");
 
