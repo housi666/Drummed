@@ -1,9 +1,14 @@
-Drummed v0.0.12.6 · Build 67 · 2026-12-06
+Drummed v0.0.12.7 · Build 68 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.7 · Build 68 · 06.12.2026 17:39
+- Grid: Höhen-Zoom der Lanes (Wunsch Housi 06.12.2026). Alt + Mausrad im Grid oder Strg/Alt + Mausrad über der Lane-Liste ändert
+  die Zeilenhöhe der Lanes (12 bis 48, Standard 19), die Zeile unter der Maus bleibt stehen. Gruppenköpfe bleiben gleich hoch.
+  Höhe im Projekt gespeichert (Attribut laneH). LaneLayout::laneH, zoomHeight, setLaneHeight
 
 v0.0.12.6 · Build 67 · 06.12.2026 16:24
 - Song-Spur: mehrere Songteile wählen (Wunsch Housi 06.12.2026). Strg + Klick nimmt einen Block dazu oder weg, Shift + Klick wählt

@@ -1,4 +1,4 @@
-// Drummed v0.0.12.5 · Build 66 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -259,6 +259,14 @@ namespace Drummed
             if (d == 0.0f)
                 return;
 
+            // Alt + Mausrad: Hoehen-Zoom der Lanes, Zeile unter der Maus bleibt stehen (Wunsch Housi 06.12.2026, Build 68)
+            if (e.mods.isAltDown() && layout != nullptr)
+            {
+                layout->zoomHeight (d > 0.0f ? 1.15f : 1.0f / 1.15f, juce::jlimit (0.0f, layout->viewH, e.position.y / scale));
+                view();
+                return;
+            }
+
             // Umschalt + Mausrad: Lanes senkrecht scrollen (wenn nicht alle Platz haben)
             if (e.mods.isShiftDown() && layout != nullptr)
             {
@@ -389,7 +397,7 @@ namespace Drummed
                     }
                     continue;
                 }
-                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (sN - wN) * 0.5f, ly + 3.0f, wN, laneRowH - 6.0f);
+                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (sN - wN) * 0.5f, ly + 3.0f, wN, st.layout->laneH - 6.0f);
                 const bool tight = space < noteW + 5.0f;                 // eng: kein Schein, der die Luecke fuellt
                 if (! tight)
                 {
@@ -413,7 +421,7 @@ namespace Drummed
             if (lay.hasLane (st.cursorLane) && hasKeyboardContext())
             {
                 const double cell = st.cellAt (st.cursorPpq);
-                const auto cr = juce::Rectangle<float> (xOf (cell), cy + 1.0f, juce::jmax (4.0f, (float) (r / view) * W), laneRowH - 2.0f);
+                const auto cr = juce::Rectangle<float> (xOf (cell), cy + 1.0f, juce::jmax (4.0f, (float) (r / view) * W), st.layout->laneH - 2.0f);
                 g.setColour (accent.withAlpha (0.18f));
                 g.fillRect (cr);
                 g.setColour (accent);
@@ -692,7 +700,7 @@ namespace Drummed
                 const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + (GridState::noteSlot (cellW) - noteW) * 0.5f;
                 juce::Rectangle<float> rect;
                 if (st.layout->hasLane (n.lane))
-                    rect = { x, st.layout->laneY (n.lane) + 3.0f, noteW, laneRowH - 6.0f };
+                    rect = { x, st.layout->laneY (n.lane) + 3.0f, noteW, st.layout->laneH - 6.0f };
                 else if (st.layout->hasHeader (laneDefs()[(size_t) n.lane].group))
                     rect = { x, st.layout->headerY (laneDefs()[(size_t) n.lane].group) + 3.0f, noteW, groupHeaderH - 6.0f };   // eingeklappt: Marke im Gruppenkopf (Build 60)
                 else
