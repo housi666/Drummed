@@ -1,4 +1,4 @@
-Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.6 · Build 47 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -76,7 +76,7 @@ Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leu
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
 ## Noch Platzhalter (Pre-Alpha)
-Ohne Funktion sind noch: Lanes, Kompakt, Belegte zeigen, Song-Track, Humanizer, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
+Ohne Funktion sind noch: Belegte zeigen, Song-Track, Humanizer, MIDI ziehen und Ins Projekt schreiben. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
 
 ## Gross und klein
 Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.

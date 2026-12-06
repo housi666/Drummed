@@ -1,9 +1,15 @@
-Drummed v0.0.10.5 · Build 46 · 2026-12-06
+Drummed v0.0.10.6 · Build 47 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.6 · Build 47 · 06.12.2026 12:03
+- Ansicht (Housi 06.12.2026): Knöpfe „Lanes“ und „Kompakt“ entfernt, Kompakt-Ansicht wird nicht gebaut. „Belegte zeigen“ bleibt
+  vorerst (Platzhalter, F29), Beschriftung „Ansicht“ steht jetzt darüber
+- Neu: runder Knopf rechts über der Lane-Liste (Zeile Song-Track): alle Gruppen auf- oder zuklappen. Symbol zwei Winkel
+  (nach unten = alle öffnen, wenn eine Gruppe zu ist; nach oben = alle schliessen). Nur Ansicht, kein Schritt für Rückgängig
 
 v0.0.10.5 · Build 46 · 06.12.2026 11:58
 - Displays Position, BPM und Takt (Wunsch Housi 06.12.2026): je so breit wie der längste Wert („888 . 8 . 8“, „888.8“, „16/16“),
