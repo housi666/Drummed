@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.3 · Build 44 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -48,6 +48,12 @@ namespace Drummed
         double ppqPerBeat() const { return 4.0 / (double) sigDen; }
         double viewPpq() const    { return bars * ppqPerBar(); }
         double rasterPpq() const  { return rasters()[(size_t) juce::jlimit (0, (int) rasters().size() - 1, raster)].ppq; }
+
+        // Breite des Feldes, in dem eine Note ab ihrer Zeit mittig gezeichnet wird (Entwurf): eine Rasterzelle, aber hoechstens 16.
+        // Feines Raster: Note mittig in der Zelle (Wunsch Housi Build 37). Grobes Raster (z. B. 1/1): Note bleibt an ihrer
+        // echten Zeit statt einen halben Takt weiter rechts (fix Build 44).
+        static float noteSlot (float cellW)  { return juce::jmin (cellW, 16.0f); }
+        static float noteWidth (float cellW) { return juce::jlimit (3.0f, 14.0f, noteSlot (cellW) - 2.0f); }
 
         static std::pair<int, double> key (const Note& n) { return { n.lane, n.ppq }; }
         bool isSelected (const Note& n) const { return selection.count (key (n)) > 0; }
@@ -323,7 +329,7 @@ namespace Drummed
             // Noten: Gruppenfarbe, Helligkeit = Velocity, gewaehlt = weisser Rand. Zugeklappte Gruppen: kleine Marken im Gruppenkopf.
             // Noten mittig in ihrer Rasterzelle (Wunsch Housi 05.12.2026)
             const float cellW = (float) (r / view) * W;
-            const float noteW = juce::jlimit (3.0f, 14.0f, cellW - 2.0f);
+            const float slotW = GridState::noteSlot (cellW), noteW = GridState::noteWidth (cellW);
             for (const auto& n : st.notes)
             {
                 if (n.ppq < st.startPpq - r || n.ppq > st.startPpq + view)
@@ -337,10 +343,10 @@ namespace Drummed
                     const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
                     g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
                     const float mw = juce::jmax (2.0f, noteW * 0.6f);
-                    g.fillRoundedRectangle (xOf (n.ppq) + (cellW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f, 1.5f);
+                    g.fillRoundedRectangle (xOf (n.ppq) + (slotW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f, 1.5f);
                     continue;
                 }
-                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (cellW - noteW) * 0.5f, ly + 3.0f, noteW, laneRowH - 6.0f);
+                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (slotW - noteW) * 0.5f, ly + 3.0f, noteW, laneRowH - 6.0f);
                 g.setColour (c.withAlpha (0.25f));
                 g.fillRoundedRectangle (rect.expanded (1.5f), 4.0f);
                 g.setColour (c.withAlpha (0.35f + 0.65f * (float) n.velocity / 127.0f));
@@ -532,8 +538,8 @@ namespace Drummed
                 if (! st.layout->hasLane (n.lane))
                     continue;
                 const float cellW = (float) (st.rasterPpq() / st.viewPpq()) * W;
-                const float noteW = juce::jlimit (3.0f, 14.0f, cellW - 2.0f);
-                const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + (cellW - noteW) * 0.5f;
+                const float noteW = GridState::noteWidth (cellW);
+                const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + (GridState::noteSlot (cellW) - noteW) * 0.5f;
                 if (marquee.intersects (juce::Rectangle<float> (x, ly + 3.0f, noteW, laneRowH - 6.0f)))
                     st.selection.insert (GridState::key (n));
             }
@@ -607,7 +613,7 @@ namespace Drummed
                 if (n.lane != st.selectedLane || n.ppq < st.startPpq || n.ppq > st.startPpq + view)
                     continue;
                 // mittig in der Rasterzelle, passend zu den Noten im Grid
-                const float cx = (float) ((n.ppq - st.startPpq) / view) * W + (float) (st.rasterPpq() / view) * W * 0.5f;
+                const float cx = (float) ((n.ppq - st.startPpq) / view) * W + GridState::noteSlot ((float) (st.rasterPpq() / view) * W) * 0.5f;
                 const float h = (H - 8.0f) * (float) n.velocity / 127.0f;
                 g.setColour (c.withAlpha (0.85f));
                 g.fillRoundedRectangle (cx - 2.0f, H - 4.0f - h, 4.0f, h, 2.0f);
