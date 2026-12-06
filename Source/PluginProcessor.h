@@ -1,4 +1,4 @@
-// Drummed v0.0.10.0 · Build 41 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -8,6 +8,7 @@
 #include <atomic>
 #include "DrumModel.h"
 #include "ReaperHost.h"
+#include "Diagnose.h"
 
 class DrummedProcessor : public juce::AudioProcessor
 {
@@ -50,6 +51,11 @@ public:
         std::atomic<juce::uint32> notesOut { 0 };  // Zaehler der ausgegebenen Noten (Anzeige MIDI Out)
     };
     Transport transport;
+
+    // Messprotokoll (Diagnose.h): Audio-Bloecke, vom Editor-Timer einmal pro Sekunde ausgegeben
+    std::atomic<double> diagMaxBlockMs { 0.0 }, diagMaxGapMs { 0.0 }, diagBlockLenMs { 0.0 };
+    std::atomic<int> diagBlocks { 0 };
+    double diagLastBlock = 0.0;                                   // nur Audio-Thread
 
     // Noten des Grid-Editors (im Reaper-Projekt gespeichert)
     Drummed::Pattern pattern;
