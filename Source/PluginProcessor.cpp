@@ -1,4 +1,4 @@
-// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -7,6 +7,8 @@ DrummedProcessor::DrummedProcessor()
 {
     resetLaneNotes();
     previewQueue.reserve (64);
+    Drummed::Diag::log ("Drummed " + juce::String (DRUMMED_VERSION) + " Build " + juce::String (DRUMMED_BUILD) + " geladen ("
+                        + juce::String (juce::AudioProcessor::getWrapperTypeDescription (wrapperType)) + ")");
 }
 
 void DrummedProcessor::resetLaneNotes()

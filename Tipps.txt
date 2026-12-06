@@ -1,4 +1,4 @@
-Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -87,7 +87,7 @@ Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe 
 Die Noten werden im Reaper-Projekt gespeichert. Nach dem Neuladen des Projekts sind sie wieder da.
 
 ## Menü oben rechts
-Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update, Changelog und Mappings (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, das Abzeichen „Pre-Alpha“ unten rechts direkt den Changelog.
+Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update, Changelog und Mappings (Programm), Tipps, Support & Social Media und Rechtstexte (Hilfe), dazu Grafik: Direct2D oder Software. Ruckelt die Anzeige von Drummed beim Abspielen, stell auf Software um (gilt für alle Drummed-Fenster). Klick daneben oder Esc schliesst die Tafel. Der Knopf mit dem Fragezeichen öffnet direkt diese Tipps, das Abzeichen „Pre-Alpha“ unten rechts direkt den Changelog.
 
 ## In Reaper
 Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.

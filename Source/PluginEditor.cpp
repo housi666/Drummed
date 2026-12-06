@@ -1,4 +1,4 @@
-// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -348,6 +348,8 @@ void DrummedEditor::showMenu()
         { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
         { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
+        { "Direct2D",                colInfo,    [this] { setGraphics (0); },   graphicsMode() == 0, "Grafik (bei Ruckeln umstellen)" },
+        { "Software",                colInfo,    [this] { setGraphics (1); },   graphicsMode() == 1, "Grafik (bei Ruckeln umstellen)" },
     };
     showPopup ("Drummed " + juce::String (DRUMMED_VERSION), std::move (items), 1, 220.0f, 34.0f, menuAnchor);
 }
@@ -1139,8 +1141,32 @@ juce::String DrummedEditor::getTooltip()
     return {};
 }
 
+// Grafik-Engine des Fensters setzen (Windows: "Software Renderer" oder "Direct2D"), sobald das Fenster einen Peer hat
+void DrummedEditor::applyGraphics()
+{
+    auto* peer = getPeer();
+    if (peer == nullptr || peer == graphicsPeer)
+        return;
+    graphicsPeer = peer;
+    const auto engines = peer->getAvailableRenderingEngines();
+    const int want = engines.indexOf (graphicsMode() == 1 ? "Software Renderer" : "Direct2D");
+    if (want >= 0 && want != peer->getCurrentRenderingEngine())
+        peer->setCurrentRenderingEngine (want);
+    if (Diag::enabled())
+        Diag::log ("Fenster offen, Grafik: " + engines[peer->getCurrentRenderingEngine()] + " (verfuegbar: " + engines.joinIntoString (", ") + ")");
+}
+
+void DrummedEditor::setGraphics (int mode)
+{
+    setGraphicsMode (mode);
+    graphicsPeer = nullptr;                                      // neu anwenden
+    applyGraphics();
+    repaint();
+}
+
 void DrummedEditor::timerCallback()
 {
+    applyGraphics();
     // Messprotokoll: Timer-Luecke = Message-Thread war blockiert (von Drummed oder vom Host); Audio einmal pro Sekunde
     if (Diag::enabled())
     {

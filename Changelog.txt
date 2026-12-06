@@ -1,9 +1,18 @@
-Drummed v0.0.10.8 · Build 49 · 2026-12-06
+Drummed v0.0.10.9 · Build 50 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.9 · Build 50 · 06.12.2026 12:23
+- F30 Lag: Housi 06.12.2026: laggt schon im leeren Projekt nur mit Drummed, nur die Anzeige (Sound und Ausgabe in Ordnung).
+  Damit ist der Verdacht „Reaper holt den Zustand“ unwahrscheinlich (Zustand im leeren Projekt winzig). Neuer Verdacht (C), unbestätigt:
+  JUCE 8 zeichnet unter Windows mit Direct2D; beim Abspielen wird jedes Bild ein Teil neu gezeichnet, Direct2D wartet beim Anzeigen
+  auf den Bildschirmtakt und kann den gemeinsamen Message-Thread von Reaper bremsen.
+- Neu: Menü > Grafik: Direct2D (bisher) oder Software, global in Drummed.settings („graphics“), wirkt sofort auf offene Fenster
+- Messprotokoll: Eintrag beim Laden („Drummed … geladen“) und beim Öffnen des Fensters (Grafik-Engine); bisher kam in Reaper
+  kein Protokoll, unklar ob nie gemessen oder ob das Schreiben im Plugin scheitert
 
 v0.0.10.8 · Build 49 · 06.12.2026 12:15
 - Host-Symbol: H statt R im Ring (Wunsch Housi 06.12.2026), Tipps nachgeführt
