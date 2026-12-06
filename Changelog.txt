@@ -1,9 +1,14 @@
-Drummed v0.0.11.1 · Build 54 · 2026-12-06
+Drummed v0.0.11.2 · Build 55 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.2 · Build 55 · 06.12.2026 13:15
+- Fenster Mappings: Mausrad über dem Notenfeld verstellt die Note nicht mehr (Wunsch Housi 06.12.2026, beim Scrollen
+  aus Versehen verstellt). Das Rad scrollt nur noch die Liste. Wählen per Klick (Liste), Feinschritt per Ziehen.
+  Hinweistext und Tipp angepasst (Tipp nannte noch die seit Build 45 entfernten Knöpfe - und +)
 
 v0.0.11.1 · Build 54 · 06.12.2026 13:06
 - Kopfzeile rechts (Wunsch Housi 06.12.2026): Knöpfe ? und Menü gleich hoch (30) auf derselben Zeile wie Profil und Mapping,
