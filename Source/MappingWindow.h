@@ -1,4 +1,4 @@
-// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -12,7 +12,7 @@
 
 namespace Drummed
 {
-    // Notenfeld: zeigt "36  Kick"; Klick oeffnet die Liste der Instrumente, Mausrad oder Ziehen aendert um 1 (Umschalt: Oktave)
+    // Notenfeld: zeigt "36  Kick"; Klick oeffnet die Liste der Instrumente, Ziehen aendert in Einzelschritten (kein Mausrad seit Build 55)
     class NoteField : public juce::Component
     {
     public:
@@ -47,12 +47,8 @@ namespace Drummed
             g.drawText (text, r.reduced (8.0f, 0.0f), juce::Justification::centredLeft, true);
         }
 
-        void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override
-        {
-            if (! canEdit || w.deltaY == 0.0f)
-                return;
-            step ((w.deltaY > 0 ? 1 : -1) * (e.mods.isShiftDown() ? 12 : 1));
-        }
+        // Kein Mausrad mehr (Wunsch Housi 06.12.2026: verstellt sich beim Scrollen aus Versehen).
+        // Ohne eigenes mouseWheelMove reicht JUCE das Rad an die Liste weiter, sie scrollt.
 
         void mouseDown (const juce::MouseEvent& e) override { dragStart = e.position.y; dragNote = note; dragged = false; }
 
@@ -434,7 +430,7 @@ namespace Drummed
             juce::String kind = d.kind == kindCustom ? "Eigenes Mapping" : d.kind == kindVerified ? de ("Mitgeliefert, gepr\xc3\xbc" "ft")
                                                                                                     : de ("Mitgeliefert, ungepr\xc3\xbc" "ft");
             info.setText (kind + (d.source.isNotEmpty() ? juce::String::fromUTF8 (" \xc2\xb7 ") + d.source : juce::String()), juce::dontSendNotification);
-            hint.setText (editable ? de ("Name oben \xc3\xa4ndern. Klick auf Instrument oder Note: Liste w\xc3\xa4hlen. Feinschritt: Mausrad oder Ziehen (Umschalt + Mausrad: Oktave). Wird sofort gespeichert.")
+            hint.setText (editable ? de ("Name oben \xc3\xa4ndern. Klick auf Instrument oder Note: Liste w\xc3\xa4hlen. Feinschritt: Ziehen. Wird sofort gespeichert.")
                                    : de ("Mitgeliefert: nicht \xc3\xa4nderbar. \xe2\x80\x9eKopieren\xe2\x80\x9c erstellt eine eigene Version zum Bearbeiten."),
                           juce::dontSendNotification);
 

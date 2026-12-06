@@ -1,4 +1,4 @@
-Drummed v0.0.11.1 · Build 54 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -225,6 +225,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Mappings: Mausrad verstellt keine Noten mehr (Build 55)
 - 06.12.2026 Kopfzeile: ? und Menü auf der Zeile von Instrumente/Mapping, Beschriftungen weg, „MAP - Name“ (Build 54)
 - 06.12.2026 F29 geklärt (Housi: „Entfernen“): Knopf „Belegte zeigen“ und Beschriftung Ansicht entfernt, dafür gibt es „Nur belegte“ im Fenster Instrumente (Build 48)
 - 06.12.2026 Knöpfe Lanes/Kompakt entfernt, Knopf alle Gruppen auf/zu über der Lane-Liste (Build 47)
