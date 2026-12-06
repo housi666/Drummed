@@ -1,4 +1,4 @@
-// Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -921,11 +921,21 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
     pressedLane = -1;
     laneDragged = false;
     splitterDrag = false;
+    rulerDrag = false;
 
     // Grenze Lanes/Grid ziehen
     if (splitterArea().expanded (2.0f, 0.0f).contains (d))
     {
         splitterDrag = true;
+        return;
+    }
+
+    // Taktleiste: Klick oder Ziehen setzt den Cursor (auf das Raster, mit Umschalt frei), Build 59
+    if (A.ruler.contains (d))
+    {
+        grabKeyboardFocus();
+        rulerDrag = true;
+        mouseDrag (e);
         return;
     }
 
@@ -967,6 +977,16 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
         repaint();
         return;
     }
+    if (rulerDrag)
+    {
+        const float rel = juce::jlimit (0.0f, 1.0f, (d.x - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth()));
+        double ppq = gridState.startPpq + (double) rel * gridState.viewPpq();
+        if (! e.mods.isShiftDown())
+            ppq = std::round (ppq / gridState.rasterPpq()) * gridState.rasterPpq();
+        if (std::abs (ppq - gridState.editCursor) > 1e-9 || ! e.mouseWasDraggedSinceMouseDown())
+            setEditCursor (ppq, true);
+        return;
+    }
     if (pressedHeader >= 0)
     {
         headerDragY = d.y;
@@ -991,6 +1011,11 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
     {
         splitterDrag = false;
         setLanesWidth (lanesW);
+        return;
+    }
+    if (rulerDrag)
+    {
+        rulerDrag = false;
         return;
     }
 
@@ -1105,6 +1130,11 @@ void DrummedEditor::finishRename (bool save)
 juce::String DrummedEditor::getTooltip()
 {
     const auto d = getMouseXYRelative().toFloat() / uiScale();
+
+    if (A.ruler.contains (d))
+        return de ("Taktleiste: Klick oder Ziehen setzt den Cursor (auf das Raster, mit Umschalt frei). Dort wird eingef\xc3\xbcgt. ")
+             + (processor.reaperHost.cursorAvailable() ? de ("In Reaper wandert dessen Cursor mit, Play startet dort. ") : juce::String())
+             + de ("Beim Abspielen gilt die Position des Hosts, setzt du im Host den Cursor, folgt Drummed.");
 
     if (auto* r = laneListRowAt (d))
     {
@@ -1248,16 +1278,33 @@ void DrummedEditor::timerCallback()
             gridState.startPpq = std::floor (ph / gridState.ppqPerBar()) * gridState.ppqPerBar();
     }
 
+    // Cursor: Im Stillstand folgt er dem Host nur, wenn dieser seine Position aendert (z. B. Klick in Reapers Zeitleiste).
+    // Sonst bleibt der in Drummed gesetzte Cursor stehen. Beim Abspielen gilt die Abspielposition, der Cursor bleibt (Build 59).
+    if (hostTime && ! t.playing.load())
+    {
+        const double hp = juce::jmax (0.0, t.ppq.load());
+        if (lastHostPpq >= 0.0 && std::abs (hp - lastHostPpq) > 1e-6 && std::abs (hp - gridState.editCursor) > 1e-4)
+            setEditCursor (hp, false);                           // (Rundung Viertel -> Sekunden -> Viertel nicht als Bewegung werten)
+        else if (lastHostPpq < 0.0)
+            setEditCursor (hp, false);                           // erster Wert vom Host
+        lastHostPpq = hp;
+    }
+    else if (! hostTime)
+        lastHostPpq = -1.0;
+
     // Nur neu zeichnen, was sich bewegt hat (vorher: ganzes Fenster 30x pro Sekunde, Lag in Reaper beim Abspielen)
     if (gridState.startPpq != oldStart || gridState.sigNum != lastSigNum || gridState.sigDen != lastSigDen)
     {
         gridComp.repaint();                                      // Ansicht verschoben: ganzes Grid
         veloComp.repaint();
+        repaintDesign (A.ruler.expanded (2.0f));
     }
     else if (gridState.playheadPpq != oldPlayhead)
     {
         repaintPlayhead (oldPlayhead);                           // nur die Abspiellinie: alte und neue Lage
         repaintPlayhead (gridState.playheadPpq);
+        repaintRulerAt (oldPlayhead);
+        repaintRulerAt (gridState.playheadPpq);
     }
     lastSigNum = gridState.sigNum;
     lastSigDen = gridState.sigDen;
@@ -1405,7 +1452,77 @@ void DrummedEditor::repaintDesign (juce::Rectangle<float> r)
 
 void DrummedEditor::repaintEditArea()
 {
-    repaintDesign (A.lanes.getUnion (A.grid).getUnion (A.velo).expanded (4.0f));
+    repaintDesign (A.lanes.getUnion (A.grid).getUnion (A.velo).getUnion (A.ruler).expanded (4.0f));
+}
+
+void DrummedEditor::repaintRulerAt (double ppq)
+{
+    const double view = gridState.viewPpq();
+    if (ppq < gridState.startPpq - 1e-9 || ppq > gridState.startPpq + view + 1e-9)
+        return;
+    const float x = A.ruler.getX() + (float) ((ppq - gridState.startPpq) / view) * A.ruler.getWidth();
+    repaintDesign ({ x - 8.0f, A.ruler.getY() - 2.0f, 16.0f, A.ruler.getHeight() + 4.0f });
+}
+
+// Cursor setzen (Taktleiste oder Host). toHost: in Reaper auch dessen Bearbeitungs-Cursor, damit Play dort startet
+void DrummedEditor::setEditCursor (double ppq, bool toHost)
+{
+    ppq = juce::jmax (0.0, ppq);
+    const double old = gridState.editCursor;
+    if (std::abs (ppq - old) < 1e-9 && ! toHost)
+        return;
+    gridState.editCursor = ppq;
+    gridState.cursorPpq = ppq;                                   // Tastatur-Cursor (Einfuegen) springt mit
+    if (toHost)
+        processor.reaperHost.setCursor (ppq);
+    repaintRulerAt (old);
+    repaintRulerAt (ppq);
+    repaintPlayhead (old);
+    repaintPlayhead (ppq);
+}
+
+// Taktleiste: Taktnummern, Schlagstriche, Cursor (Dreieck + Linie) und Abspielposition
+void DrummedEditor::drawRuler (juce::Graphics& g)
+{
+    const auto R = A.ruler;
+    drawScreen (g, R, 5.0f);
+    const double view = gridState.viewPpq(), bar = gridState.ppqPerBar(), beat = gridState.ppqPerBeat();
+    auto xOf = [&] (double p) { return R.getX() + (float) ((p - gridState.startPpq) / view) * R.getWidth(); };
+
+    juce::Graphics::ScopedSaveState st (g);
+    g.reduceClipRegion (R.toNearestInt());
+    const bool beats = (beat / view) * R.getWidth() >= 8.0;
+    for (double p = std::floor (gridState.startPpq / beat) * beat; p <= gridState.startPpq + view + 1e-9; p += beat)
+    {
+        const bool isBar = std::abs (std::fmod (p + 1e-7, bar)) < 1e-6;
+        if (! isBar && ! beats)
+            continue;
+        const float x = xOf (p);
+        g.setColour (juce::Colours::white.withAlpha (isBar ? 0.35f : 0.15f));
+        g.fillRect (x, isBar ? R.getY() + 3.0f : R.getBottom() - 5.0f, 1.0f, isBar ? R.getHeight() - 3.0f : 5.0f);
+        if (isBar)
+        {
+            g.setColour (dimCol);
+            g.setFont (interFont (9.5f, true));
+            g.drawText (juce::String ((int) std::round (p / bar) + 1), juce::Rectangle<float> (x + 4.0f, R.getY() + 2.0f, 34.0f, 12.0f),
+                        juce::Justification::centredLeft, false);
+        }
+    }
+
+    if (gridState.playheadPpq >= gridState.startPpq && gridState.playheadPpq <= gridState.startPpq + view)
+    {
+        g.setColour (accent.withAlpha (0.5f));
+        g.fillRect (xOf (gridState.playheadPpq) - 1.0f, R.getY(), 2.0f, R.getHeight());
+    }
+    if (gridState.editCursor >= gridState.startPpq && gridState.editCursor <= gridState.startPpq + view)
+    {
+        const float x = xOf (gridState.editCursor);
+        juce::Path tri;
+        tri.addTriangle (x - 6.0f, R.getY() + 2.0f, x + 6.0f, R.getY() + 2.0f, x, R.getY() + 10.0f);
+        g.setColour (accent);
+        g.fillPath (tri);
+        g.fillRect (x - 0.5f, R.getY() + 2.0f, 1.0f, R.getHeight() - 2.0f);
+    }
 }
 
 // Glanzband: schraeges Band (Breite glossBandW, Steigung glossSlope, Lage sweep auf Hoehe 0) in Streifen zerlegt,
@@ -1493,6 +1610,13 @@ void DrummedEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::Mouse
     if (wheel.deltaY == 0.0f)
         return;
 
+    // Ueber der Taktleiste: wie im Grid (scrollen, Strg = Grid-Zoom)
+    if (A.ruler.contains (e.position / uiScale()))
+    {
+        gridState.wheel (e, wheel, juce::jlimit (0.0f, 1.0f, (e.position.x / uiScale() - A.ruler.getX()) / juce::jmax (1.0f, A.ruler.getWidth())));
+        return;
+    }
+
     // Ueber der Lane-Liste: Lanes senkrecht scrollen, wenn nicht alle Platz haben (sonst Fenster-Zoom wie ueberall)
     if (A.lanes.contains (e.position / uiScale()) && processor.layout.maxScroll() > 0.0f)
     {
@@ -1558,8 +1682,10 @@ void DrummedEditor::resized()
     A.song = { gx, 66.0f, juce::jmax (40.0f, followAnchor.getX() - 14.0f - 66.0f - 8.0f - gx), 30.0f };
 
     // Lanes, Grid, Velocity
-    A.lanes = { 16.0f, 108.0f, lanesW, 382.0f };
-    A.grid  = { gx, 108.0f, gw, 382.0f };
+    // Taktleiste ueber dem Grid (Build 59): Taktnummern, Klick setzt den Cursor. Lanes und Grid beginnen darunter.
+    A.ruler = { gx, 106.0f, gw, 18.0f };
+    A.lanes = { 16.0f, 128.0f, lanesW, 362.0f };
+    A.grid  = { gx, 128.0f, gw, 362.0f };
     A.velo  = { gx, 498.0f, gw, 64.0f };
     place (*bFold, { 16.0f + lanesW - 30.0f, 66.0f, 30.0f, 30.0f });   // rechts ueber der Lane-Liste
     gridState.scale = uiScale();
@@ -1642,6 +1768,8 @@ void DrummedEditor::paint (juce::Graphics& g)
     // Beschriftungen der Kopfzeile
 
     drawSongTrack (g);
+    if (hit (A.ruler))
+        drawRuler (g);
     drawLanesAndGrid (g);
     drawVelocity (g);
     drawHumanizer (g);

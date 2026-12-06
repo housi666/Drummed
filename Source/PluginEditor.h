@@ -1,4 +1,4 @@
-// Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -194,6 +194,11 @@ private:
     void drawTitle (juce::Graphics&);
     void drawTransport (juce::Graphics&);
     void drawSongTrack (juce::Graphics&);
+    void drawRuler (juce::Graphics&);                            // Taktleiste ueber dem Grid mit Cursor (Build 59)
+    void setEditCursor (double ppq, bool toHost);                // Cursor setzen; toHost: in Reaper auch dessen Cursor
+    void repaintRulerAt (double ppq);                            // schmaler Streifen der Taktleiste
+    bool rulerDrag = false;
+    double lastHostPpq = -1.0;                                   // Host-Position im Stillstand: aendert sie sich, folgt der Cursor
     void drawLanesAndGrid (juce::Graphics&);
     void drawVelocity (juce::Graphics&);
     void drawHumanizer (juce::Graphics&);
@@ -206,7 +211,7 @@ private:
     {
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
-        juce::Rectangle<float> title, transport, song, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
+        juce::Rectangle<float> title, transport, song, ruler, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
         juce::Rectangle<float> tPos, tBpm, tSig;   // drei Displays im Bereich transport (Position, Tempo, Taktart)
     } A;
 
