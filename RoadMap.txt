@@ -1,4 +1,4 @@
-Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -237,6 +237,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Velocity-Lane zeigt die markierten Noten aller Lanes (Build 62)
 - 06.12.2026 Markieren auch bei eingeklappten Gruppen (Build 60)
 - 06.12.2026 Cursor mit Taktleiste, Reaper-Cursor wandert mit (Build 59)
 - 06.12.2026 „Ins Projekt schreiben“ verworfen und Knopf entfernt (Build 58)

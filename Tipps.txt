@@ -1,4 +1,4 @@
-Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -64,7 +64,7 @@ Der Raster-Knopf (z. B. 1/16) links neben dem + oben rechts öffnet die Raster-A
 Mausrad über dem Grid, der Taktleiste oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
 
 ## Velocity
-Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du mit einem Klick auf ihren Namen links oder indem du im Grid in ihr eine Note setzt. In der Velocity-Lane die Höhe einer Note ziehen ändert ihre Velocity (1 bis 127). Helle Noten im Grid sind laut, dunkle leise.
+Sind Noten markiert, zeigt die Velocity-Lane unten alle markierten Noten (aus allen Lanes, in ihrer Farbe), und Ziehen ändert alle markierten an dieser Stelle. Ohne Markierung zeigt sie die Noten der gewählten Lane. Die Lane wählst du mit einem Klick auf ihren Namen links oder indem du im Grid in ihr eine Note setzt. In der Velocity-Lane die Höhe einer Note ziehen ändert ihre Velocity (1 bis 127). Helle Noten im Grid sind laut, dunkle leise.
 
 ## Rückgängig
 „Zurück“ und „Wieder“ unter der Velocity-Beschriftung machen den letzten Schritt rückgängig oder wiederholen ihn: Noten, Velocity, Verschieben von Lanes und Gruppen, Umbenennen und Hauptnote. Auf- und Zuklappen zählt nicht als Schritt. Mit Tastatur: Strg+Z und Strg+Y. In Reaper gehen Tasten zuerst an Reaper: im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten, sonst macht Strg+Z den letzten Schritt in Reaper rückgängig.

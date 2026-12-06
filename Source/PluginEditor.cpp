@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -2484,8 +2484,12 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
 void DrummedEditor::drawVelocity (juce::Graphics& g)
 {
     const int lane = juce::jlimit (0, numLanes() - 1, gridState.selectedLane);
-    drawSection (g, { 22.0f, A.velo.getY() + 4.0f, lanesW - 10.0f, 13.0f },
-                 "Velocity " + middot() + " " + processor.laneName (lane), laneColour (lane));
+    if (! gridState.selection.empty())                           // markierte Noten aller Lanes (Build 62)
+        drawSection (g, { 22.0f, A.velo.getY() + 4.0f, lanesW - 10.0f, 13.0f },
+                     "Velocity " + middot() + " Auswahl (" + juce::String ((int) gridState.selection.size()) + ")", accent);
+    else
+        drawSection (g, { 22.0f, A.velo.getY() + 4.0f, lanesW - 10.0f, 13.0f },
+                     "Velocity " + middot() + " " + processor.laneName (lane), laneColour (lane));
     g.setColour (dimCol);
     g.setFont (interFont (10.0f));
     g.drawText (de ("H\xc3\xb6he ziehen = Velocity"), juce::Rectangle<float> (22.0f, A.velo.getY() + 20.0f, lanesW - 10.0f, 14.0f),

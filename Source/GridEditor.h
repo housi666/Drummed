@@ -1,4 +1,4 @@
-// Drummed v0.0.12.0 · Build 61 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -638,7 +638,8 @@ namespace Drummed
         explicit VelocityComponent (GridState& s) : st (s)
         {
             setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
-            setTooltip (juce::String::fromUTF8 ("Velocity der gew\xc3\xa4hlten Lane: H\xc3\xb6he ziehen \xc3\xa4ndert die Lautst\xc3\xa4rke (1 bis 127)."));
+            setTooltip (juce::String::fromUTF8 ("Velocity der markierten Noten (alle Lanes), ohne Markierung der gew\xc3\xa4hlten Lane: "
+                                                "H\xc3\xb6he ziehen \xc3\xa4ndert die Lautst\xc3\xa4rke (1 bis 127)."));
         }
 
         void paint (juce::Graphics& g) override
@@ -647,25 +648,28 @@ namespace Drummed
             g.addTransform (juce::AffineTransform::scale (s));
             const float W = (float) getWidth() / s, H = (float) getHeight() / s;
             const double view = st.viewPpq();
-            const auto c = laneColour (st.selectedLane);
-
             g.setColour (juce::Colour (0x1cffffff));
             for (int i = 1; i < 4; ++i)
                 g.fillRect (0.0f, H * (float) i / 4.0f, W, 1.0f);
 
+            // Sind Noten markiert, zeigt die Lane alle markierten (Farbe je Lane), sonst die gewaehlte Lane (Build 62)
+            const bool sel = showsSelection();
             for (const auto& n : st.notes)
             {
-                if (n.lane != st.selectedLane || n.ppq < st.startPpq || n.ppq > st.startPpq + view)
+                if ((sel ? ! st.isSelected (n) : n.lane != st.selectedLane) || n.ppq < st.startPpq || n.ppq > st.startPpq + view)
                     continue;
+                const auto c = laneColour (n.lane);
                 // mittig in der Rasterzelle, passend zu den Noten im Grid
                 const float cx = (float) ((n.ppq - st.startPpq) / view) * W + GridState::noteSlot ((float) (st.rasterPpq() / view) * W) * 0.5f;
                 const float h = (H - 8.0f) * (float) n.velocity / 127.0f;
                 g.setColour (c.withAlpha (0.85f));
                 g.fillRoundedRectangle (cx - 2.0f, H - 4.0f - h, 4.0f, h, 2.0f);
-                g.setColour (st.isSelected (n) ? accent : juce::Colours::white.withAlpha (0.8f));
+                g.setColour (! sel && st.isSelected (n) ? accent : juce::Colours::white.withAlpha (0.8f));
                 g.fillRoundedRectangle (cx - 4.0f, H - 6.0f - h, 8.0f, 4.0f, 2.0f);
             }
         }
+
+        bool showsSelection() const { return ! st.selection.empty(); }
 
         void mouseDown (const juce::MouseEvent& e) override
         {
@@ -693,19 +697,22 @@ namespace Drummed
         {
             const float W = (float) getWidth() / st.scale, H = (float) getHeight() / st.scale;
             const double ppq = st.startPpq + (double) (d.x / W) * st.viewPpq();
-            const int idx = st.findNote (st.selectedLane, st.cellAt (ppq));
-            if (idx < 0)
-                return;
+            const double cell = st.cellAt (ppq), r = st.rasterPpq();
             const int v = juce::jlimit (1, 127, juce::roundToInt ((1.0f - (d.y - 4.0f) / (H - 8.0f)) * 127.0f));
-            if (st.notes[(size_t) idx].velocity != v)
+            bool changedNow = false;
+            // Markierte Noten: alle markierten in dieser Rasterzelle (alle Lanes), sonst die Note der gewaehlten Lane (Build 62)
+            for (auto& n : st.notes)
             {
-                const bool wasSelected = st.isSelected (st.notes[(size_t) idx]);
-                st.notes[(size_t) idx].velocity = v;
-                if (wasSelected)
-                    st.selection.insert (GridState::key (st.notes[(size_t) idx]));
-                if (st.onNotesChanged)
-                    st.onNotesChanged();
+                const bool inCell = n.ppq >= cell - 1e-6 && n.ppq < cell + r - 1e-6;
+                const bool hit = showsSelection() ? st.isSelected (n) : n.lane == st.selectedLane;
+                if (inCell && hit && n.velocity != v)
+                {
+                    n.velocity = v;
+                    changedNow = true;
+                }
             }
+            if (changedNow && st.onNotesChanged)
+                st.onNotesChanged();
         }
 
         GridState& st;
