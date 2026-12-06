@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.4 · Build 65 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -58,6 +58,28 @@ namespace Drummed
         // echten Zeit statt einen halben Takt weiter rechts (fix Build 44).
         static float noteSlot (float cellW)  { return juce::jmin (cellW, 16.0f); }
         static float noteWidth (float cellW) { return juce::jlimit (3.0f, 14.0f, noteSlot (cellW) - 2.0f); }
+
+        // Platz je Note (Index wie notes): Abstand zur naechsten Note derselben Lane in Pixeln (Entwurf), Build 65
+        std::vector<float> noteRoom (float W) const
+        {
+            std::vector<float> room (notes.size(), 1.0e6f);
+            std::vector<int> last ((size_t) maxLanes, -1);
+            for (int i = 0; i < (int) notes.size(); ++i)
+            {
+                const int l = notes[(size_t) i].lane;
+                if (l < 0 || l >= maxLanes)
+                    continue;
+                const int p = last[(size_t) l];
+                if (p >= 0)
+                {
+                    const float gap = (float) ((notes[(size_t) i].ppq - notes[(size_t) p].ppq) / viewPpq()) * W;
+                    room[(size_t) i] = juce::jmin (room[(size_t) i], gap);
+                    room[(size_t) p] = juce::jmin (room[(size_t) p], gap);
+                }
+                last[(size_t) l] = i;
+            }
+            return room;
+        }
 
         static std::pair<int, double> key (const Note& n) { return { n.lane, n.ppq }; }
         bool isSelected (const Note& n) const { return selection.count (key (n)) > 0; }
@@ -333,8 +355,17 @@ namespace Drummed
             // Noten mittig in ihrer Rasterzelle (Wunsch Housi 05.12.2026)
             const float cellW = (float) (r / view) * W;
             const float slotW = GridState::noteSlot (cellW), noteW = GridState::noteWidth (cellW);
-            for (const auto& n : st.notes)
+
+            // Platz je Note: Abstand zur naechsten Note derselben Lane in Pixeln. Bei grobem Raster (z. B. 1/4) und dichten
+            // Schlaegen (1/16) wird die Note schmaler, damit eine Luecke bleibt (Meldung Housi 06.12.2026, Build 65)
+            const auto room = st.noteRoom (W);
+
+            for (int ni = 0; ni < (int) st.notes.size(); ++ni)
             {
+                const auto& n = st.notes[(size_t) ni];
+                const float space = room[(size_t) ni];
+                const float wN = juce::jmin (noteW, juce::jmax (2.0f, space - 2.0f));   // mind. 1 bis 2 Pixel Luecke
+                const float sN = juce::jmin (slotW, space);
                 if (n.ppq < st.startPpq - r || n.ppq > st.startPpq + view)
                     continue;
                 const float nx = xOf (n.ppq);
@@ -348,8 +379,8 @@ namespace Drummed
                         continue;
                     const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
                     g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
-                    const float mw = juce::jmax (2.0f, noteW * 0.6f);
-                    const auto mark = juce::Rectangle<float> (xOf (n.ppq) + (slotW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f);
+                    const float mw = juce::jmin (juce::jmax (2.0f, noteW * 0.6f), wN);
+                    const auto mark = juce::Rectangle<float> (xOf (n.ppq) + (sN - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f);
                     g.fillRoundedRectangle (mark, 1.5f);
                     if (st.isSelected (n))                       // gewaehlt auch im eingeklappten Gruppenkopf sichtbar (Build 60)
                     {
@@ -358,15 +389,22 @@ namespace Drummed
                     }
                     continue;
                 }
-                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (slotW - noteW) * 0.5f, ly + 3.0f, noteW, laneRowH - 6.0f);
-                g.setColour (c.withAlpha (0.25f));
-                g.fillRoundedRectangle (rect.expanded (1.5f), 4.0f);
+                const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (sN - wN) * 0.5f, ly + 3.0f, wN, laneRowH - 6.0f);
+                const bool tight = space < noteW + 5.0f;                 // eng: kein Schein, der die Luecke fuellt
+                if (! tight)
+                {
+                    g.setColour (c.withAlpha (0.25f));
+                    g.fillRoundedRectangle (rect.expanded (1.5f), 4.0f);
+                }
                 g.setColour (c.withAlpha (0.35f + 0.65f * (float) n.velocity / 127.0f));
-                g.fillRoundedRectangle (rect, 3.0f);
+                g.fillRoundedRectangle (rect, juce::jmin (3.0f, wN * 0.4f));
                 if (st.isSelected (n))
                 {
                     g.setColour (juce::Colours::white);
-                    g.drawRoundedRectangle (rect.expanded (1.0f), 3.5f, 1.5f);
+                    if (tight)
+                        g.drawRoundedRectangle (rect, juce::jmin (3.0f, wN * 0.4f), 1.0f);
+                    else
+                        g.drawRoundedRectangle (rect.expanded (1.0f), 3.5f, 1.5f);
                 }
             }
 
@@ -667,18 +705,23 @@ namespace Drummed
 
             // Sind Noten markiert, zeigt die Lane alle markierten (Farbe je Lane), sonst die gewaehlte Lane (Build 62)
             const bool sel = showsSelection();
-            for (const auto& n : st.notes)
+            const auto room = st.noteRoom (W);
+            const float slotW = GridState::noteSlot ((float) (st.rasterPpq() / view) * W);
+            for (int ni = 0; ni < (int) st.notes.size(); ++ni)
             {
+                const auto& n = st.notes[(size_t) ni];
                 if ((sel ? ! st.isSelected (n) : n.lane != st.selectedLane) || n.ppq < st.startPpq || n.ppq > st.startPpq + view)
                     continue;
                 const auto c = laneColour (n.lane);
-                // mittig in der Rasterzelle, passend zu den Noten im Grid
-                const float cx = (float) ((n.ppq - st.startPpq) / view) * W + GridState::noteSlot ((float) (st.rasterPpq() / view) * W) * 0.5f;
+                // mittig unter der Note im Grid (Platz wie dort, Build 65)
+                const float space = room[(size_t) ni];
+                const float cx = (float) ((n.ppq - st.startPpq) / view) * W + juce::jmin (slotW, space) * 0.5f;
+                const float bw = juce::jlimit (2.0f, 8.0f, space - 2.0f);
                 const float h = (H - 8.0f) * (float) n.velocity / 127.0f;
                 g.setColour (c.withAlpha (0.85f));
-                g.fillRoundedRectangle (cx - 2.0f, H - 4.0f - h, 4.0f, h, 2.0f);
+                g.fillRoundedRectangle (cx - juce::jmin (2.0f, bw * 0.5f), H - 4.0f - h, juce::jmin (4.0f, bw), h, 1.0f);
                 g.setColour (! sel && st.isSelected (n) ? accent : juce::Colours::white.withAlpha (0.8f));
-                g.fillRoundedRectangle (cx - 4.0f, H - 6.0f - h, 8.0f, 4.0f, 2.0f);
+                g.fillRoundedRectangle (cx - bw * 0.5f, H - 6.0f - h, bw, 4.0f, 1.5f);
             }
         }
 
