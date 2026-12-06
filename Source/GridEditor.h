@@ -1,4 +1,4 @@
-// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -31,6 +31,7 @@ namespace Drummed
         int sigNum = 4, sigDen = 4;       // Taktart vom Host
         float scale = 1.0f;               // Entwurf -> Pixel
         double playheadPpq = -1.0;        // < 0: keine Abspielposition
+        double editCursor = 0.0;          // Cursor aus der Taktleiste (Einfuegestelle; in Reaper auch dessen Bearbeitungs-Cursor, Build 59)
 
         // Auswahl (Lane + Zeit als Schluessel) und Tastatur-Cursor
         std::set<std::pair<int, double>> selection;
@@ -323,14 +324,7 @@ namespace Drummed
                 g.fillRect (x, 0.0f, isBar ? 1.5f : 1.0f, H);
             }
 
-            // Taktnummern oben
-            g.setFont (interFont (9.0f, true));
-            for (double p = std::ceil (st.startPpq / bar - 1e-9) * bar; p <= st.startPpq + view; p += bar)
-            {
-                g.setColour (dimCol);
-                g.drawText (juce::String ((int) std::round (p / bar) + 1), juce::Rectangle<float> (xOf (p) + 3.0f, 1.0f, 30.0f, 12.0f),
-                            juce::Justification::centredLeft, false);
-            }
+            // Taktnummern stehen seit Build 59 in der Taktleiste ueber dem Grid (Hauptfenster)
 
             // Noten: Gruppenfarbe, Helligkeit = Velocity, gewaehlt = weisser Rand. Zugeklappte Gruppen: kleine Marken im Gruppenkopf.
             // Noten mittig in ihrer Rasterzelle (Wunsch Housi 05.12.2026)
@@ -397,6 +391,13 @@ namespace Drummed
                 g.fillRect (marquee);
                 g.setColour (accent);
                 g.drawRect (marquee, 1.0f);
+            }
+
+            // Cursor aus der Taktleiste: feine Linie (die Abspielposition darueber ist breiter)
+            if (st.editCursor >= st.startPpq && st.editCursor <= st.startPpq + view)
+            {
+                g.setColour (accent.withAlpha (0.7f));
+                g.fillRect (xOf (st.editCursor) - 0.5f, 0.0f, 1.0f, H);
             }
 
             // Abspielposition

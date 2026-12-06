@@ -1,4 +1,4 @@
-Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -54,8 +54,11 @@ Jeder Schlag hat seine eigene Zeile, es gibt keine Klappmenüs. Unter SNARE: Cen
 ## Raster
 Der Raster-Knopf (z. B. 1/16) links neben dem + oben rechts öffnet die Raster-Auswahl: gerade 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64 und Triolen 1/4T, 1/8T, 1/16T, 1/32T, 1/64T. Das aktuelle Raster ist umrandet. Noten werden auf den Anfang der Rasterzelle gesetzt. Klick daneben oder Esc schliesst die Auswahl.
 
+## Cursor und Taktleiste
+Über dem Grid steht die Taktleiste mit den Taktnummern. Ein Klick oder Ziehen dort setzt den Cursor (Dreieck und feine Linie, auf das Raster, mit Umschalt frei). Der Cursor ist die Einfügestelle, Strg+V fügt dort ein. In Reaper wandert Reapers Cursor mit, Play startet dann dort. Beim Abspielen gilt die Position von Reaper. Setzt du in Reaper den Cursor, folgt Drummed.
+
 ## Scrollen und Grid-Zoom
-Mausrad über dem Grid oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
+Mausrad über dem Grid, der Taktleiste oder der Velocity-Lane scrollt waagrecht. Strg + Mausrad zeigt mehr oder weniger Takte (1 bis 32). Ausserhalb des Grids zoomt das Mausrad wie gewohnt das ganze Fenster.
 
 ## Velocity
 Die Velocity-Lane unten zeigt die Noten der gewählten Lane. Die Lane wählst du mit einem Klick auf ihren Namen links oder indem du im Grid in ihr eine Note setzt. In der Velocity-Lane die Höhe einer Note ziehen ändert ihre Velocity (1 bis 127). Helle Noten im Grid sind laut, dunkle leise.

@@ -1,4 +1,4 @@
-// Drummed v0.0.5.0 · Build 34 · 2026-11-29 · Pre-Alpha
+// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
 // IReaperHostApplication aus dem REAPER-SDK (sdk/reaper_vst3_interfaces.h, github.com/justinfrankel/reaper-sdk),
 // gleich wie in JUCE examples/Plugins/extern/reaper_vst3_interfaces.h. IID dort geprueft (29.11.2026).
 #include "ReaperHost.h"
@@ -34,5 +34,7 @@ void Drummed::ReaperHost::setIHostApplication (Steinberg::FUnknown* host)
     auto* reaper = static_cast<IReaperHostApplication*> (obj);
     onPlay  = reinterpret_cast<void (*)()> (reaper->getReaperApi ("OnPlayButton"));
     onPause = reinterpret_cast<void (*)()> (reaper->getReaperApi ("OnPauseButton"));
+    qnToTime      = reinterpret_cast<double (*) (void*, double)> (reaper->getReaperApi ("TimeMap2_QNToTime"));
+    setEditCurPos = reinterpret_cast<void (*) (double, bool, bool)> (reaper->getReaperApi ("SetEditCurPos"));
     // Kein release(): wie im JUCE-Beispiel (ReaperEmbeddedViewPluginDemo); das Objekt gehoert Reaper und lebt so lange wie Reaper
 }

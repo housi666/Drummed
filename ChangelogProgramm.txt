@@ -1,6 +1,9 @@
-Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.11.6 · Build 59 · 06.12.2026
+- neu: Taktleiste über dem Grid: Klick setzt den Cursor, in Reaper wandert Reapers Cursor mit
 
 # v0.0.11.5 · Build 58 · 06.12.2026
 - besser: Knopf „Ins Projekt schreiben“ entfernt, MIDI ziehen reicht

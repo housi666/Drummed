@@ -1,9 +1,17 @@
-Drummed v0.0.11.5 · Build 58 · 2026-12-06
+Drummed v0.0.11.6 · Build 59 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.6 · Build 59 · 06.12.2026 13:45
+- Cursor (Freigabe Housi 06.12.2026, Konzept Cursor + Pattern-Spur): neue Taktleiste über dem Grid (18 hoch, Lanes und Grid
+  beginnen 20 tiefer). Taktnummern dorthin verschoben. Klick/Ziehen setzt den Cursor (Raster, Umschalt frei), Dreieck in der
+  Leiste und feine Amber-Linie im Grid; Tastatur-Cursor (Einfügen) springt mit. Mausrad über der Leiste wie im Grid
+- Reaper: SetEditCurPos + TimeMap2_QNToTime über IReaperHostApplication (ReaperHost.h/.cpp). Reapers Cursor wandert mit,
+  Play startet dort. Im Stillstand folgt der Drummed-Cursor dem Host nur, wenn dieser seine Position ändert; beim Abspielen
+  gilt die Host-Position, der Cursor bleibt. Standalone: Cursor nur in Drummed. In Reaper noch nicht getestet
 
 v0.0.11.5 · Build 58 · 06.12.2026 13:35
 - Knopf „Ins Projekt schreiben“ entfernt (Housi 06.12.2026: MIDI ziehen reicht). MIDI ziehen steht allein, Status-Symbole

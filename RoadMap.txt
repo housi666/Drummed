@@ -1,4 +1,4 @@
-Drummed v0.0.11.5 · Build 58 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -35,8 +35,10 @@ Pre-Alpha
 [x] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper (Ziel-Mapping wählbar je Spur, v0.0.6.0 · Build 37, 05.12.2026)
 [x] MIDI ziehen (Drag & Drop in Reaper, v0.0.11.0 · Build 53, 06.12.2026). Test in Reaper durch Housi offen
 [x] „Ins Projekt schreiben“ verworfen (Housi 06.12.2026: MIDI ziehen reicht), Knopf entfernt in Build 58
+[x] Cursor: Taktleiste über dem Grid, Klick setzt den Cursor, in Reaper auch Reapers Cursor (v0.0.11.6 · Build 59, 06.12.2026).
+    Test in Reaper durch Housi offen
 [ ] Pattern-Spur: Patterns direkt als Song-Teile einfügen, wie die Song-Spur unten in EZD3 (Housi 06.12.2026, vor Alpha;
-    zieht den Song-Track vor). Konzept von Claude vorgelegt, Freigabe durch Housi offen
+    zieht den Song-Track vor). Konzept freigegeben 06.12.2026 (Kopien, Noten ohne Block erlaubt, Name per Doppelklick)
 
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
@@ -233,6 +235,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Cursor mit Taktleiste, Reaper-Cursor wandert mit (Build 59)
 - 06.12.2026 „Ins Projekt schreiben“ verworfen und Knopf entfernt (Build 58)
 - 06.12.2026 Mappings: Aus behält die Note (An holt sie zurück), Transport-Anzeigen mittig, Fix 66 Lanes (Build 56)
 - 06.12.2026 Mappings: Mausrad verstellt keine Noten mehr (Build 55)
