@@ -1,4 +1,4 @@
-// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -260,9 +260,9 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     gridState.layout = &processor.layout;
     seenPatternVersion = processor.pattern.getVersion();
     seenLayoutVersion = processor.layoutVersion.load();
-    gridState.onNotesChanged = [this] { publishNotes(); repaint(); };
+    gridState.onNotesChanged = [this] { publishNotes(); repaintEditArea(); };
     gridState.onCommit = [this] (std::vector<Note> before) { commitNotes (std::move (before)); };
-    gridState.onViewChanged = [this] { repaint(); };
+    gridState.onViewChanged = [this] { repaintEditArea(); };
     addAndMakeVisible (gridComp);
     addAndMakeVisible (veloComp);
     setWantsKeyboardFocus (true);
@@ -1155,6 +1155,7 @@ void DrummedEditor::timerCallback()
 
     // Taktart und Abspielposition vom Host; beim Abspielen blaettert das Grid taktweise mit
     auto& t = processor.transport;
+    const double oldStart = gridState.startPpq, oldPlayhead = gridState.playheadPpq;
     gridState.sigNum = juce::jmax (1, t.sigNum.load());
     gridState.sigDen = juce::jmax (1, t.sigDen.load());
     const bool hostTime = t.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
@@ -1169,7 +1170,106 @@ void DrummedEditor::timerCallback()
             gridState.startPpq = std::floor (ph / gridState.ppqPerBar()) * gridState.ppqPerBar();
     }
 
-    repaint();
+    // Nur neu zeichnen, was sich bewegt hat (vorher: ganzes Fenster 30x pro Sekunde, Lag in Reaper beim Abspielen)
+    if (gridState.startPpq != oldStart || gridState.sigNum != lastSigNum || gridState.sigDen != lastSigDen)
+    {
+        gridComp.repaint();                                      // Ansicht verschoben: ganzes Grid
+        veloComp.repaint();
+    }
+    else if (gridState.playheadPpq != oldPlayhead)
+    {
+        repaintPlayhead (oldPlayhead);                           // nur die Abspiellinie: alte und neue Lage
+        repaintPlayhead (gridState.playheadPpq);
+    }
+    lastSigNum = gridState.sigNum;
+    lastSigDen = gridState.sigDen;
+
+    const auto key = transportKey();                             // Displays Position, BPM, Takt
+    if (key != lastTransportKey)
+    {
+        lastTransportKey = key;
+        repaintDesign (A.tPos.getUnion (A.tBpm).getUnion (A.tSig).expanded (4.0f));
+    }
+
+    for (auto* l : lamps)                                        // Status-Symbole: leuchtend oder umgeschaltet
+        l->tick();
+
+    const float sw = currentSweep();                             // gemeinsames Glanzband
+    if (sw != lastSweep)
+    {
+        repaintSweep (lastSweep, sw);
+        lastSweep = sw;
+    }
+
+}
+
+// Tastatur-Cursor im Grid zeigt sich nur mit Fokus: bei Fokuswechsel neu zeichnen (vorher erledigte das der Timer)
+void DrummedEditor::focusGained (FocusChangeType)                  { repaintEditArea(); }
+void DrummedEditor::focusLost (FocusChangeType)                    { repaintEditArea(); }
+void DrummedEditor::focusOfChildComponentChanged (FocusChangeType) { repaintEditArea(); }
+
+void DrummedEditor::repaintDesign (juce::Rectangle<float> r)
+{
+    const float s = uiScale();
+    repaint (juce::Rectangle<float> (r.getX() * s, r.getY() * s, r.getWidth() * s, r.getHeight() * s)
+                 .getSmallestIntegerContainer().expanded (2));
+}
+
+void DrummedEditor::repaintEditArea()
+{
+    repaintDesign (A.lanes.getUnion (A.grid).getUnion (A.velo).expanded (4.0f));
+}
+
+// Glanzband: schraeges Band (Breite glossBandW, Steigung glossSlope, Lage sweep auf Hoehe 0) in Streifen zerlegt,
+// damit nicht das ganze umschliessende Rechteck neu gezeichnet wird
+void DrummedEditor::repaintSweep (float from, float to)
+{
+    const float bw = Drummed::glossBandW, sl = Drummed::glossSlope, W = designWidth();
+    auto band = [&] (float a, float b)
+    {
+        const float lo = juce::jmin (a, b), hi = juce::jmax (a, b);
+        constexpr int slabs = 10;
+        const float h = baseH / (float) slabs;
+        for (int i = 0; i < slabs; ++i)
+        {
+            const float y0 = h * (float) i, y1 = y0 + h;
+            const float x0 = lo - sl * y1 - 3.0f, x1 = hi - sl * y0 + bw + 3.0f;
+            if (x1 < 0.0f || x0 > W)
+                continue;
+            repaintDesign ({ x0, y0, x1 - x0, h });
+        }
+    };
+    if (std::abs (to - from) < 60.0f)
+        band (from, to);
+    else
+    {
+        band (from, from);                                       // Sprung (neuer Durchgang): beide Lagen einzeln
+        band (to, to);
+    }
+}
+
+void DrummedEditor::repaintPlayhead (double ppq)
+{
+    const double view = gridState.viewPpq();
+    if (ppq < gridState.startPpq || ppq > gridState.startPpq + view)
+        return;
+    const float s = gridState.scale;
+    const float x = (float) ((ppq - gridState.startPpq) / view) * (float) gridComp.getWidth();
+    gridComp.repaint (juce::Rectangle<float> (x - 6.0f * s - 2.0f, 0.0f, 12.0f * s + 4.0f, (float) gridComp.getHeight())
+                          .getSmallestIntegerContainer());
+}
+
+juce::String DrummedEditor::transportKey() const
+{
+    auto& t = processor.transport;
+    if (! t.known.load())
+        return "-";
+    const int num = t.sigNum.load(), den = juce::jmax (1, t.sigDen.load());
+    const double beatLen = 4.0 / (double) den;
+    const double barStart = t.barStartPpq.load(), inBar = juce::jmax (0.0, t.ppq.load() - barStart);
+    return juce::String ((int) std::floor (barStart / ((double) num * beatLen) + 1e-6)) + "|"
+         + juce::String ((int) std::floor (inBar / beatLen)) + "|" + juce::String ((int) std::floor (std::fmod (inBar, beatLen) / 0.25)) + "|"
+         + juce::String (t.bpm.load(), 1) + "|" + juce::String (num) + "/" + juce::String (den);
 }
 
 juce::Rectangle<int> DrummedEditor::scaledInt (juce::Rectangle<float> r) const
@@ -1341,9 +1441,12 @@ void DrummedEditor::paint (juce::Graphics& g)
     g.addTransform (juce::AffineTransform::scale (uiScale()));
     drawCarbonPanel (g, weaveTile, juce::Rectangle<float> (0.0f, 0.0f, designWidth(), baseH).reduced (8.0f), 10.0f);
 
-    if (A.showTitle)
+    // Teile ausserhalb des neu zu zeichnenden Bereichs ueberspringen (Build 45: oft nur Glanzband oder Abspiellinie)
+    auto hit = [&g] (juce::Rectangle<float> r) { return g.clipRegionIntersects (r.getSmallestIntegerContainer().expanded (4)); };
+    if (A.showTitle && hit (A.title))
         drawTitle (g);
-    drawTransport (g);
+    if (hit (A.tPos.getUnion (A.tBpm).getUnion (A.tSig)))
+        drawTransport (g);
 
     // Beschriftungen der Kopfzeile
     label (g, { A.viewX, 11.0f, 120.0f, 13.0f }, "Ansicht");
@@ -1499,6 +1602,8 @@ void DrummedEditor::drawLanesAndGrid (juce::Graphics& g)
         const auto row = juce::Rectangle<float> (L.getX(), L.getY() + r.y, L.getWidth(), r.h);
         if (row.getBottom() < L.getY() || row.getY() > L.getBottom())
             continue;
+        if (! g.clipRegionIntersects (row.getSmallestIntegerContainer().expanded (2)))
+            continue;                                              // nur Zeilen im neu zu zeichnenden Bereich (Build 45)
         if (r.header)
         {
             const bool closed = lay.collapsed[(size_t) r.group];

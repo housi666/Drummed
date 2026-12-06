@@ -1,4 +1,4 @@
-// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -12,14 +12,27 @@
 
 namespace Drummed
 {
-    // Notenfeld: zeigt "36  Kick"; Mausrad oder Ziehen aendert um 1 (Umschalt: Oktave)
+    // Notenfeld: zeigt "36  Kick"; Klick oeffnet die Liste der Instrumente, Mausrad oder Ziehen aendert um 1 (Umschalt: Oktave)
     class NoteField : public juce::Component
     {
     public:
         std::function<void (int)> onChange;     // neue Note (-1 = Aus)
+        std::function<void()> onClick;          // Klick ohne Ziehen: Liste oeffnen (seit Build 45, statt -/+)
         std::function<juce::String (int)> labelFor;
 
-        void setNote (int n, bool editable)     { note = n; canEdit = editable; repaint(); }
+        void setNote (int n, bool editable)
+        {
+            note = n;
+            canEdit = editable;
+            setMouseCursor (editable ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+            repaint();
+        }
+
+        void mouseUp (const juce::MouseEvent& e) override
+        {
+            if (canEdit && ! dragged && e.mouseWasClicked() && onClick)
+                onClick();
+        }
 
         void paint (juce::Graphics& g) override
         {
@@ -41,7 +54,7 @@ namespace Drummed
             step ((w.deltaY > 0 ? 1 : -1) * (e.mods.isShiftDown() ? 12 : 1));
         }
 
-        void mouseDown (const juce::MouseEvent& e) override { dragStart = e.position.y; dragNote = note; }
+        void mouseDown (const juce::MouseEvent& e) override { dragStart = e.position.y; dragNote = note; dragged = false; }
 
         void mouseDrag (const juce::MouseEvent& e) override
         {
@@ -50,7 +63,10 @@ namespace Drummed
             const int d = (int) ((dragStart - e.position.y) / 6.0f);
             const int n = juce::jlimit (0, 127, (dragNote < 0 ? 36 : dragNote) + d);
             if (n != note && onChange)
+            {
+                dragged = true;
                 onChange (n);
+            }
         }
 
         void step (int d)
@@ -63,7 +79,144 @@ namespace Drummed
     private:
         int note = -1, dragNote = -1;
         float dragStart = 0.0f;
-        bool canEdit = false;
+        bool canEdit = false, dragged = false;
+    };
+
+    // Lane-Name in einer Zeile: Klick oeffnet die Liste der Instrumente (wie Klick auf die Note)
+    class ClickLabel : public juce::Label
+    {
+    public:
+        std::function<void()> onClick;
+        void setClickable (bool c) { clickable = c; setMouseCursor (c ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor); }
+        void mouseUp (const juce::MouseEvent& e) override
+        {
+            if (clickable && e.mouseWasClicked() && onClick)
+                onClick();
+        }
+    private:
+        bool clickable = false;
+    };
+
+    // Liste der Instrumente eines Mappings als Tafel ueber dem Fenster (Carbon-Stil wie ButtonPopup, aber mit Bildlauf,
+    // weil EZD3 128 Noten hat). Abschnitte nach Gruppe, die Gruppe der Lane zuerst. Klick waehlt, Klick daneben oder Esc schliesst.
+    class NoteListPopup : public juce::Component
+    {
+    public:
+        struct Item { juce::String text; int note; juce::String section; bool marked; };
+
+        NoteListPopup (const juce::String& titleText, std::vector<Item> list, juce::Rectangle<int> area, std::function<void (int)> pick)
+            : title (titleText), items (std::move (list)), onPick (std::move (pick))
+        {
+            setWantsKeyboardFocus (true);
+            const int cols = 2, bw = 200, bh = 26, gap = 6, sectionH = 20;
+            int y = 0, col = 0;
+            juce::String current;
+            int markedY = -1;
+            for (size_t i = 0; i < items.size(); ++i)
+            {
+                if (i == 0 || items[i].section != current)
+                {
+                    if (col != 0) { y += bh + gap; col = 0; }
+                    current = items[i].section;
+                    if (current.isNotEmpty()) { content.sections.push_back ({ current, y }); y += sectionH; }
+                }
+                auto* b = buttons.add (new DisplayButton (items[i].text, items[i].note < 0 ? colInfo : colZiel));
+                b->setMarked (items[i].marked);
+                b->setFontScale (0.85f);
+                b->setBounds (col * (bw + gap), y, bw, bh);
+                if (items[i].marked && markedY < 0)
+                    markedY = y;
+                const int n = items[i].note;
+                b->onClick = [this, n]
+                {
+                    auto cb = onPick;
+                    dismiss();
+                    if (cb) cb (n);
+                };
+                content.addAndMakeVisible (b);
+                if (++col == cols) { col = 0; y += bh + gap; }
+            }
+            if (col != 0)
+                y += bh + gap;
+            content.setSize (cols * bw + (cols - 1) * gap, juce::jmax (10, y - gap));
+
+            const int pad = 12, titleH = 30;
+            const int w = content.getWidth() + 2 * pad + 12;
+            const int h = juce::jmin (area.getHeight() - 20, content.getHeight() + titleH + 2 * pad);
+            card = juce::Rectangle<int> (w, h).withCentre (area.getCentre());
+            view.setViewedComponent (&content, false);
+            view.setScrollBarsShown (true, false);
+            view.setBounds (card.getX() + pad, card.getY() + titleH + 4, w - 2 * pad, h - titleH - pad - 4);
+            addAndMakeVisible (view);
+            if (markedY > 0)
+                view.setViewPosition (0, juce::jmax (0, markedY - view.getHeight() / 3));
+        }
+
+        std::function<void()> onDismiss;
+
+        void paint (juce::Graphics& g) override
+        {
+            g.fillAll (juce::Colour (0x60000000));
+            const auto p = card.toFloat();
+            g.setColour (juce::Colour (0x80000000));
+            g.fillRoundedRectangle (p.translated (0.0f, 4.0f).expanded (2.0f), 12.0f);
+            juce::ColourGradient grad (juce::Colour (0xff162034), 0.0f, p.getY(), juce::Colour (0xff0c111b), 0.0f, p.getBottom(), false);
+            g.setGradientFill (grad);
+            g.fillRoundedRectangle (p, 10.0f);
+            {
+                juce::Graphics::ScopedSaveState s (g);
+                juce::Path clip;
+                clip.addRoundedRectangle (p, 10.0f);
+                g.reduceClipRegion (clip);
+                g.setColour (accent);
+                g.fillRect (p.getX(), p.getY(), p.getWidth(), 3.0f);
+            }
+            g.setColour (juce::Colour (0x30ffffff));
+            g.drawRoundedRectangle (p, 10.0f, 1.0f);
+            g.setColour (textCol);
+            g.setFont (displayFont (14.0f));
+            g.drawText (upperDe (title), juce::Rectangle<float> (p.getX() + 12.0f, p.getY() + 10.0f, p.getWidth() - 24.0f, 18.0f),
+                        juce::Justification::centredLeft, true);
+        }
+
+        void mouseDown (const juce::MouseEvent& e) override
+        {
+            if (! card.contains (e.getPosition()))
+                dismiss();
+        }
+
+        bool keyPressed (const juce::KeyPress& k) override
+        {
+            if (k == juce::KeyPress::escapeKey) { dismiss(); return true; }
+            return false;
+        }
+
+    private:
+        struct Content : public juce::Component
+        {
+            struct Section { juce::String text; int y; };
+            std::vector<Section> sections;
+            void paint (juce::Graphics& g) override
+            {
+                for (auto& s : sections)
+                    drawSection (g, { 2.0f, (float) s.y + 4.0f, (float) getWidth() - 4.0f, 11.0f }, s.text, accent);
+            }
+        };
+
+        void dismiss()
+        {
+            setVisible (false);
+            auto cb = onDismiss;
+            juce::MessageManager::callAsync ([cb] { if (cb) cb(); });
+        }
+
+        juce::String title;
+        std::vector<Item> items;
+        std::function<void (int)> onPick;
+        juce::Rectangle<int> card;
+        juce::Viewport view;
+        Content content;
+        juce::OwnedArray<DisplayButton> buttons;
     };
 
     class MappingPanel : public DialogPanel, private juce::ChangeListener
@@ -101,8 +254,8 @@ namespace Drummed
                 row->name.setColour (juce::Label::textColourId, laneColour (l));
                 row->field.labelFor = [this] (int n) { return labelFor (n); };
                 row->field.onChange = [this, l] (int n) { setNote (l, n); };
-                row->minus.onClick = [this, row] { row->field.step (-1); };
-                row->plus.onClick  = [this, row] { row->field.step (1); };
+                row->field.onClick = [this, l] { showNoteList (l); };
+                row->name.onClick  = [this, l] { showNoteList (l); };
                 row->off.onClick   = [this, l] { setNote (l, -1); };
                 row->play.onClick  = [this, l]
                 {
@@ -110,7 +263,7 @@ namespace Drummed
                     if (n >= 0 && hear)
                         hear (n);
                 };
-                for (auto* c : std::initializer_list<juce::Component*> { &row->name, &row->field, &row->minus, &row->plus, &row->off, &row->play })
+                for (auto* c : std::initializer_list<juce::Component*> { &row->name, &row->field, &row->off, &row->play })
                     rowsContent.addAndMakeVisible (c);
             }
 
@@ -171,10 +324,6 @@ namespace Drummed
                 row.removeFromRight (6);
                 r->off.setBounds (row.removeFromRight (50));
                 row.removeFromRight (6);
-                r->plus.setBounds (row.removeFromRight (30));
-                row.removeFromRight (4);
-                r->minus.setBounds (row.removeFromLeft (30));
-                row.removeFromLeft (4);
                 r->field.setBounds (row);
             }
         }
@@ -189,9 +338,9 @@ namespace Drummed
         struct Row
         {
             int lane = 0;
-            juce::Label name;
+            ClickLabel name;
             NoteField field;
-            DisplayButton minus { "-", colZiel }, plus { "+", colZiel }, off { "Aus", colInfo }, play { "Spielen", colTransport };
+            DisplayButton off { "Aus", colInfo }, play { "Spielen", colTransport };
         };
 
         // Liste links: Abschnitte Eigene, Gepr. und Ungepr., je Mapping ein Knopf
@@ -285,21 +434,64 @@ namespace Drummed
             juce::String kind = d.kind == kindCustom ? "Eigenes Mapping" : d.kind == kindVerified ? de ("Mitgeliefert, gepr\xc3\xbc" "ft")
                                                                                                     : de ("Mitgeliefert, ungepr\xc3\xbc" "ft");
             info.setText (kind + (d.source.isNotEmpty() ? juce::String::fromUTF8 (" \xc2\xb7 ") + d.source : juce::String()), juce::dontSendNotification);
-            hint.setText (editable ? de ("Name oben \xc3\xa4ndern. Note: Mausrad, Ziehen oder -/+ (Umschalt + Mausrad: Oktave). Wird sofort gespeichert.")
+            hint.setText (editable ? de ("Name oben \xc3\xa4ndern. Klick auf Instrument oder Note: Liste w\xc3\xa4hlen. Feinschritt: Mausrad oder Ziehen (Umschalt + Mausrad: Oktave). Wird sofort gespeichert.")
                                    : de ("Mitgeliefert: nicht \xc3\xa4nderbar. \xe2\x80\x9eKopieren\xe2\x80\x9c erstellt eine eigene Version zum Bearbeiten."),
                           juce::dontSendNotification);
 
             for (auto* r : rows)
             {
                 r->field.setNote (MappingRegistry::get().noteOf (selected, r->lane), editable);
-                r->minus.setEnabled (editable);
-                r->plus.setEnabled (editable);
+                r->name.setClickable (editable);
                 r->off.setEnabled (editable);
             }
             bDelete.setEnabled (editable);
             const int cur = getCurrent ? getCurrent() : -1;
             bUse.setMarked (cur == selected);
             bUse.setButtonText (cur == selected ? de ("Aktiv f\xc3\xbcr diese Spur") : de ("F\xc3\xbcr diese Spur verwenden"));
+        }
+
+        // Liste der Instrumente fuer eine Lane: alle Noten des Mappings (leer, z. B. "Neu": die von EZD3), nach Gruppe,
+        // Gruppe der Lane zuerst, dazu "Aus". Klick setzt die Note (und spielt sie zum Vorhoeren).
+        void showNoteList (int lane)
+        {
+            if (! targetCustom (selected) || targetDef (selected).hidden)
+                return;
+            const auto& map = mappingFor (selected).empty() ? ezd3Mapping() : mappingFor (selected);
+            const int cur = MappingRegistry::get().noteOf (selected, lane);
+            const auto own = mapGroupForLane (lane);
+            std::vector<juce::String> groups { own };
+            for (auto* gname : { "Kick", "Snare", "Hi-Hat", "Toms", "Becken", "Percussion" })
+                if (own != gname)
+                    groups.push_back (gname);
+            groups.push_back ({});                                        // ohne erkannte Gruppe: "Weitere"
+
+            std::vector<NoteListPopup::Item> items;
+            items.push_back ({ "Aus", -1, {}, cur < 0 });
+            for (const auto& gname : groups)
+            {
+                std::vector<MappingEntry> in;
+                for (const auto& e : map)
+                {
+                    const bool known = juce::StringArray { "Kick", "Snare", "Hi-Hat", "Toms", "Becken", "Percussion" }.contains (e.group);
+                    if (gname.isEmpty() ? ! known : e.group == gname)
+                        in.push_back (e);
+                }
+                std::sort (in.begin(), in.end(), [] (const MappingEntry& a, const MappingEntry& b) { return a.note < b.note; });
+                for (const auto& e : in)
+                {
+                    const auto l = entryLabel (e);
+                    items.push_back ({ juce::String (e.note) + "  " + (l.isNotEmpty() ? l : e.name), e.note,
+                                       gname.isEmpty() ? juce::String ("Weitere") : gname, e.note == cur });
+                }
+            }
+
+            noteList = std::make_unique<NoteListPopup> (juce::String::fromUTF8 (laneDefs()[(size_t) lane].name) + de (" \xc2\xb7 Instrument w\xc3\xa4hlen"),
+                                                        std::move (items), getLocalBounds(),
+                                                        [this, lane] (int n) { setNote (lane, n); });
+            noteList->onDismiss = [safe = juce::Component::SafePointer<MappingPanel> (this)] { if (safe != nullptr) safe->noteList.reset(); };
+            noteList->setBounds (getLocalBounds());
+            addAndMakeVisible (*noteList);
+            noteList->grabKeyboardFocus();
         }
 
         juce::String labelFor (int note) const
@@ -450,6 +642,7 @@ namespace Drummed
         juce::Viewport rowsView;
         juce::Component rowsContent;
         std::unique_ptr<juce::FileChooser> chooser;
+        std::unique_ptr<NoteListPopup> noteList;                     // Liste der Instrumente (Klick auf Name oder Note)
 
         DisplayButton bNew { "Neu", colAusgabe }, bCopy { "Kopieren", colAusgabe }, bDelete { de ("L\xc3\xb6schen"), colPinsel },
                       bImport { "Importieren", colInfo }, bExport { "Exportieren", colInfo }, bUse { de ("F\xc3\xbcr diese Spur verwenden"), colZiel };
