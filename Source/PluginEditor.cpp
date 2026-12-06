@@ -1,4 +1,4 @@
-// Drummed v0.0.12.1 · Build 62 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.2 · Build 63 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -576,6 +576,25 @@ std::set<int> DrummedEditor::lanesWithNotes() const
     return s;
 }
 
+// Eigenes Mapping: Lanes auf Aus ausblenden, solange sie keine Noten haben (Wunsch Housi 06.12.2026). Mitgelieferte Mappings
+// blenden nichts aus, dort laesst sich eine fehlende Note im Hauptfenster noch von Hand setzen.
+void DrummedEditor::updateMapOffLanes()
+{
+    const int t = processor.target.load();
+    std::vector<bool> off ((size_t) numLanes(), false);
+    if (targetCustom (t))
+    {
+        const auto noted = lanesWithNotes();
+        for (int l = 0; l < numLanes(); ++l)
+            off[(size_t) l] = processor.noteForLane (l, t) < 0 && noted.count (l) == 0;
+    }
+    if (off != processor.layout.mapOff)
+    {
+        processor.layout.mapOff = off;
+        lanesChanged();
+    }
+}
+
 void DrummedEditor::lanesChanged()
 {
     auto& lay = processor.layout;
@@ -583,7 +602,7 @@ void DrummedEditor::lanesChanged()
     const auto vis = lay.visibleLanes();
     if (! vis.empty() && ! lay.hasLane (gridState.cursorLane))
         gridState.cursorLane = vis.front();
-    if (! vis.empty() && ! lay.isShown (gridState.selectedLane))
+    if (! vis.empty() && ! lay.listed (gridState.selectedLane))
         gridState.selectedLane = vis.front();
     updateProfileButton();
     repaint();
@@ -1324,6 +1343,16 @@ void DrummedEditor::timerCallback()
         undoManager.clearUndoHistory();
         updateUndoButtons();
     }
+    // Aus-Lanes des eigenen Mappings: nur pruefen, wenn sich Mapping, Ziel oder Noten geaendert haben
+    {
+        const int key = MappingRegistry::get().getVersion() * 31 + processor.target.load() * 7 + processor.pattern.getVersion() * 131;
+        if (key != lastMapOffKey)
+        {
+            lastMapOffKey = key;
+            updateMapOffLanes();
+        }
+    }
+
     if (processor.song.getVersion() != seenSongVersion)          // Songteile aus dem Projekt geladen
     {
         parts = processor.song.get();
