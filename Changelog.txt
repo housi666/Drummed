@@ -1,9 +1,17 @@
-Drummed v0.0.10.9 · Build 50 · 2026-12-06
+Drummed v0.0.10.10 · Build 51 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.10 · Build 51 · 06.12.2026 12:31
+- F30: Grafik Software macht keinen Unterschied (Housi 06.12.2026), Verdacht Direct2D damit unwahrscheinlich. Umschalter bleibt.
+- Fix Messprotokoll: Es kam nie ein Protokoll aus Reaper, weil Claude als App-Paket läuft und %APPDATA% für Claude umgeleitet wird
+  (…\Packages\Claude_…\LocalCache\Roaming). Die von Claude angelegte Datei diagnose.on lag nur dort, Reaper sah sie nie; Claudes
+  Standalone-Tests liefen ebenfalls in der Umleitung. Jetzt: Einschalten im Menü > Fehlersuche > Messprotokoll (Drummed.settings,
+  „diagnose“), Datei in Dokumente\Drummed\Diagnose.txt (für Housi und Claude sichtbar), Knopf „Protokoll-Ordner“ öffnet den Ordner.
+  diagnose.on gilt nicht mehr
 
 v0.0.10.9 · Build 50 · 06.12.2026 12:23
 - F30 Lag: Housi 06.12.2026: laggt schon im leeren Projekt nur mit Drummed, nur die Anzeige (Sound und Ausgabe in Ordnung).
