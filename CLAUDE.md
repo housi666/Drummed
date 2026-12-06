@@ -1,4 +1,4 @@
-Drummed v0.0.10.10 · Build 51 · 2026-12-06 · CLAUDE.md
+Drummed v0.0.11.5 · Build 58 · 2026-12-06 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -49,7 +49,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Humanizer: Velocity Style wie EZD3 (Normal / Half Time / Double Time / Blast Beat + Soft / Regular / Hard), sperrbar,
   Standard-Style global in %APPDATA%\Drummed (nicht pro Projekt). Housi will „Blast hard“, nicht ständig „Normal“.
 - Ergebnis soll am Ende als normales MIDI-Item in Reaper landen (1 MIDI-Drum-Spur für Mastering und Release), danach braucht das Projekt das Plugin nicht mehr.
-  Drei Wege (F6): Aufnahme der MIDI-Ausgabe (bisheriger Weg von Housi), Drag & Drop, Knopf „Ins Projekt schreiben“ (nur Reaper, Machbarkeit prüfen).
+  Wege (F6): Aufnahme der MIDI-Ausgabe (bisheriger Weg von Housi), Drag & Drop („MIDI ziehen“, seit Build 53). Knopf „Ins Projekt schreiben“ verworfen (Housi 06.12.2026).
 - Repo: github.com/housi666/Drummed (GitHub Desktop). Claude darf committen, pushen und GitHub-Releases anlegen
   (GitHub CLI, Konto housi666): Abweichung von Regel P25 auf Anweisung von Housi, 05.12.2026 (Regelwerk-Tabelle X21).
   Release: Tag vX.Y.Z.R, nur das Setup aus fertig\ anhängen, kein Pre-Release, danach SHA-256 (digest) prüfen.
