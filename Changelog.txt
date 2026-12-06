@@ -1,9 +1,16 @@
-Drummed v0.0.10.2 · Build 43 · 2026-12-05
+Drummed v0.0.10.3 · Build 44 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.3 · Build 44 · 06.12.2026 11:33
+- Fix (Housi, Screenshot 06.12.2026, Raster 1/1): Noten wurden mittig in der ganzen Rasterzelle gezeichnet, bei grobem Raster also
+  bis einen halben Takt neben ihrer echten Zeit (Kicks sahen verschoben aus, Snare auf 31.1 sass nicht auf dem Taktstrich).
+  Jetzt: mittig in einem Feld ab der echten Zeit, eine Rasterzelle breit, höchstens 16 (GridState::noteSlot). Feines Raster wie
+  bisher mittig in der Zelle, grobes Raster an der echten Zeit. Gilt für Grid, zugeklappte Gruppen, Velocity-Lane, Rahmen-Auswahl
+  und Pattern-Fenster. Ausgabe war nie betroffen (nur Anzeige)
 
 v0.0.10.2 · Build 43 · 05.12.2026 15:45
 - Besser (Housi 05.12.2026: „nicht richtig sortiert“, z. B. Closed Edge weit weg von Closed Tip): logische Standard-Reihenfolge
