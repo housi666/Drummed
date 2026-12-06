@@ -1,4 +1,4 @@
-// Drummed v0.0.11.6 · Build 59 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.7 · Build 60 · 2026-12-06 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -346,7 +346,13 @@ namespace Drummed
                     const float hy = lay.headerY (laneDefs()[(size_t) n.lane].group);
                     g.setColour (c.withAlpha (0.3f + 0.5f * (float) n.velocity / 127.0f));
                     const float mw = juce::jmax (2.0f, noteW * 0.6f);
-                    g.fillRoundedRectangle (xOf (n.ppq) + (slotW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f, 1.5f);
+                    const auto mark = juce::Rectangle<float> (xOf (n.ppq) + (slotW - mw) * 0.5f, hy + 4.0f, mw, groupHeaderH - 8.0f);
+                    g.fillRoundedRectangle (mark, 1.5f);
+                    if (st.isSelected (n))                       // gewaehlt auch im eingeklappten Gruppenkopf sichtbar (Build 60)
+                    {
+                        g.setColour (juce::Colours::white);
+                        g.drawRoundedRectangle (mark.expanded (1.0f), 2.0f, 1.2f);
+                    }
                     continue;
                 }
                 const auto rect = juce::Rectangle<float> (xOf (n.ppq) + (slotW - noteW) * 0.5f, ly + 3.0f, noteW, laneRowH - 6.0f);
@@ -444,18 +450,29 @@ namespace Drummed
 
             if (st.tool == GridState::Tool::select)
             {
-                const int idx = lane >= 0 ? st.findNote (lane, cell) : -1;
-                if (idx >= 0)
+                // Treffer: eine Note der Lane, im eingeklappten Gruppenkopf alle Noten der Gruppe in dieser Zelle (Build 60)
+                std::vector<std::pair<int, double>> hits;
+                const int grp = collapsedGroupAt (d.y);
+                for (const auto& n : st.notes)
                 {
-                    const auto k = GridState::key (st.notes[(size_t) idx]);
+                    const bool inCell = n.ppq >= cell - 1e-6 && n.ppq < cell + st.rasterPpq() - 1e-6;
+                    if (inCell && (grp >= 0 ? laneDefs()[(size_t) n.lane].group == grp : n.lane == lane))
+                        hits.push_back (GridState::key (n));
+                }
+                if (lane >= 0 && ! hits.empty())
+                {
+                    bool allSelected = true;
+                    for (const auto& k : hits)
+                        allSelected = allSelected && st.selection.count (k) > 0;
                     if (e.mods.isCtrlDown() || e.mods.isCommandDown())
                     {
-                        if (st.selection.count (k) > 0) st.selection.erase (k);
-                        else                            st.selection.insert (k);
+                        for (const auto& k : hits)
+                            if (allSelected) st.selection.erase (k);
+                            else             st.selection.insert (k);
                     }
-                    else if (st.selection.count (k) == 0)
+                    else if (! allSelected)
                     {
-                        st.selection = { k };
+                        st.selection = std::set<std::pair<int, double>> (hits.begin(), hits.end());
                     }
                     st.view();
                     return;
@@ -538,19 +555,34 @@ namespace Drummed
             return st.startPpq + (double) (designX / W) * st.viewPpq();
         }
 
+        // Gruppe, deren eingeklappter Kopf an dieser Hoehe liegt (oder -1)
+        int collapsedGroupAt (float y) const
+        {
+            if (st.layout == nullptr)
+                return -1;
+            for (const auto& r : st.layout->rows)
+                if (r.header && y >= r.y && y < r.y + r.h)
+                    return st.layout->collapsed[(size_t) r.group] ? r.group : -1;
+            return -1;
+        }
+
         void updateMarqueeSelection()
         {
             st.selection = marqueeBase;
             const float W = (float) getWidth() / st.scale;
             for (const auto& n : st.notes)
             {
-                const float ly = st.layout->laneY (n.lane);
-                if (! st.layout->hasLane (n.lane))
-                    continue;
                 const float cellW = (float) (st.rasterPpq() / st.viewPpq()) * W;
                 const float noteW = GridState::noteWidth (cellW);
                 const float x = (float) ((n.ppq - st.startPpq) / st.viewPpq()) * W + (GridState::noteSlot (cellW) - noteW) * 0.5f;
-                if (marquee.intersects (juce::Rectangle<float> (x, ly + 3.0f, noteW, laneRowH - 6.0f)))
+                juce::Rectangle<float> rect;
+                if (st.layout->hasLane (n.lane))
+                    rect = { x, st.layout->laneY (n.lane) + 3.0f, noteW, laneRowH - 6.0f };
+                else if (st.layout->hasHeader (laneDefs()[(size_t) n.lane].group))
+                    rect = { x, st.layout->headerY (laneDefs()[(size_t) n.lane].group) + 3.0f, noteW, groupHeaderH - 6.0f };   // eingeklappt: Marke im Gruppenkopf (Build 60)
+                else
+                    continue;
+                if (marquee.intersects (rect))
                     st.selection.insert (GridState::key (n));
             }
         }
