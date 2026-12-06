@@ -1,4 +1,4 @@
-// Drummed v0.0.10.5 · Build 46 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.6 · Build 47 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -36,8 +36,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     weaveTile = makeWeaveTile();
 
     // Kopfzeile: Ansicht, Profil, Ziel-Mapping, Info. Jeder Knopf hat eine Info beim Darueberfahren.
-    bLanes    = &makeButton ("Lanes", colAnsicht, de ("Ansicht Lanes: eine Zeile pro Artikulation"));
-    bKompakt  = &makeButton ("Kompakt", colAnsicht, de ("Ansicht Kompakt: eine Zeile pro Instrument"));
+    // Ansicht Lanes / Kompakt entfernt (Housi 06.12.2026): Kompakt wird nicht gebaut, Lanes allein waere ohne Wahl
     bBelegte  = &makeButton ("Belegte zeigen", colAnsicht, de ("Nur Lanes mit Noten zeigen"));
     bProfil   = &makeButton ("Instrumente", colAnsicht, {}, true);
     bProfil->onClick = [this] { showProfileChoice(); };
@@ -55,14 +54,30 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
             g.fillRoundedRectangle (r.getCentreX() - w * 0.5f, r.getY() + r.getHeight() * (0.15f + 0.35f * (float) i) - h * 0.5f, w, h, h * 0.5f);
     });
 
-    // Lanes / Kompakt schliessen sich gegenseitig aus
-    for (auto* b : { bLanes, bKompakt })
-    {
-        b->setClickingTogglesState (true);
-        b->setRadioGroupId (1);
-    }
-    bLanes->setToggleState (true, juce::dontSendNotification);
     bBelegte->setClickingTogglesState (true);
+
+    // Alle Gruppen auf- oder zuklappen (Wunsch Housi 06.12.2026): Symbol zeigt, was ein Klick macht
+    bFold = &makeButton ({}, colAnsicht, {}, true);
+    bFold->setRound (true);
+    bFold->setIcon ([this] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c)
+    {
+        // zwei Winkel: nach unten = alle oeffnen, nach oben = alle schliessen
+        const bool open = anyGroupCollapsed();
+        r = r.withSizeKeepingCentre (juce::jmin (r.getWidth(), r.getHeight()), juce::jmin (r.getWidth(), r.getHeight()));
+        const float w = r.getWidth() * 0.62f, h = r.getHeight() * 0.2f, cx = r.getCentreX();
+        juce::Path p;
+        for (int i = 0; i < 2; ++i)
+        {
+            const float y = r.getY() + r.getHeight() * (0.3f + 0.3f * (float) i);
+            p.startNewSubPath (cx - w * 0.5f, open ? y : y + h);
+            p.lineTo (cx, open ? y + h : y);
+            p.lineTo (cx + w * 0.5f, open ? y : y + h);
+        }
+        g.setColour (c);
+        g.strokePath (p, juce::PathStrokeType (juce::jmax (1.4f, r.getWidth() * 0.11f), juce::PathStrokeType::mitered, juce::PathStrokeType::rounded));
+    });
+    bFold->onClick = [this] { foldAllGroups (! anyGroupCollapsed()); };
+    updateFoldButton();
 
     // Song-Track
     bPlus = &makeButton ("+", accent, de ("Song-Teil anlegen"));
@@ -986,6 +1001,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent&)
         // Klappen ist nur Ansicht, kein Schritt fuer Rueckgaengig
         lay.collapsed[(size_t) pressedHeader] = ! lay.collapsed[(size_t) pressedHeader];
         lay.relayout();
+        updateFoldButton();
     }
     else
     {
@@ -1144,6 +1160,7 @@ void DrummedEditor::timerCallback()
         seenLayoutVersion = processor.layoutVersion.load();
         updateTargetButton();                                    // Projekt geladen: Ziel-Mapping kann anders sein
         updateProfileButton();
+        updateFoldButton();                                      // Klapp-Zustand aus dem Projekt
     }
 
     // Anzeige MIDI Out: leuchtet kurz nach jeder ausgegebenen Note
@@ -1208,6 +1225,34 @@ void DrummedEditor::timerCallback()
 void DrummedEditor::focusGained (FocusChangeType)                  { repaintEditArea(); }
 void DrummedEditor::focusLost (FocusChangeType)                    { repaintEditArea(); }
 void DrummedEditor::focusOfChildComponentChanged (FocusChangeType) { repaintEditArea(); }
+
+bool DrummedEditor::anyGroupCollapsed() const
+{
+    for (int g = 0; g < numGroups(); ++g)
+        if (processor.layout.collapsed[(size_t) g])
+            return true;
+    return false;
+}
+
+// Alle Gruppen zu- oder aufklappen (nur Ansicht, kein Schritt fuer Rueckgaengig, im Projekt gespeichert wie einzelnes Klappen)
+void DrummedEditor::foldAllGroups (bool close)
+{
+    auto& lay = processor.layout;
+    for (int g = 0; g < numGroups(); ++g)
+        lay.collapsed[(size_t) g] = close;
+    lay.relayout();
+    updateFoldButton();
+    repaint();
+}
+
+void DrummedEditor::updateFoldButton()
+{
+    if (bFold == nullptr)
+        return;
+    bFold->setTooltip (anyGroupCollapsed() ? de ("Alle Gruppen aufklappen (Klick auf einen Gruppenkopf klappt nur diese Gruppe)")
+                                           : de ("Alle Gruppen zuklappen: jede Gruppe zeigt dann nur ihre Kopfzeile mit allen Noten"));
+    bFold->repaint();
+}
 
 void DrummedEditor::repaintDesign (juce::Rectangle<float> r)
 {
@@ -1347,8 +1392,6 @@ void DrummedEditor::resized()
     }
 
     const float vx = A.viewX;
-    place (*bLanes,   { vx,          26.0f, 64.0f, 30.0f });
-    place (*bKompakt, { vx + 68.0f,  26.0f, 70.0f, 30.0f });
     place (*bBelegte, { vx + 142.0f, 26.0f, 98.0f, 30.0f });
     profilAnchor = { vx + 246.0f, 26.0f, 112.0f, 30.0f };
     place (*bProfil, profilAnchor);
@@ -1376,6 +1419,7 @@ void DrummedEditor::resized()
     A.lanes = { 16.0f, 108.0f, lanesW, 382.0f };
     A.grid  = { gx, 108.0f, gw, 382.0f };
     A.velo  = { gx, 498.0f, gw, 64.0f };
+    place (*bFold, { 16.0f + lanesW - 30.0f, 66.0f, 30.0f, 30.0f });   // rechts ueber der Lane-Liste
     gridState.scale = uiScale();
     gridComp.setBounds (scaledInt (A.grid));
     veloComp.setBounds (scaledInt (A.velo));
@@ -1451,7 +1495,7 @@ void DrummedEditor::paint (juce::Graphics& g)
         drawTransport (g);
 
     // Beschriftungen der Kopfzeile
-    label (g, { A.viewX, 11.0f, 120.0f, 13.0f }, "Ansicht");
+    label (g, { A.viewX + 142.0f, 11.0f, 98.0f, 13.0f }, "Ansicht");
     label (g, { A.viewX + 246.0f, 11.0f, 110.0f, 13.0f }, "Profil");
     label (g, { A.viewX + 366.0f, 11.0f, 110.0f, 13.0f }, "Ziel-Mapping");
 
@@ -1579,7 +1623,7 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
 
 void DrummedEditor::drawSongTrack (juce::Graphics& g)
 {
-    drawSection (g, { 22.0f, 74.0f, lanesW - 10.0f, 13.0f }, "Song-Track", accent);
+    drawSection (g, { 22.0f, 74.0f, lanesW - 46.0f, 13.0f }, "Song-Track", accent);   // rechts davon Knopf alle auf/zu
     drawScreen (g, A.song, 6.0f);
     g.setColour (mutedCol);
     g.setFont (interFont (11.0f));

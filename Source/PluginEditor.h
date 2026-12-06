@@ -1,4 +1,4 @@
-// Drummed v0.0.10.4 · Build 45 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.6 · Build 47 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -158,6 +158,9 @@ private:
     double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
     int lastSigNum = 0, lastSigDen = 0;
     void focusGained (FocusChangeType) override;
+    bool anyGroupCollapsed() const;                              // Knopf alle auf/zu (Build 47)
+    void foldAllGroups (bool close);
+    void updateFoldButton();
     void focusLost (FocusChangeType) override;
     void focusOfChildComponentChanged (FocusChangeType) override;
     juce::String lastTransportKey;
@@ -191,7 +194,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
 
     juce::OwnedArray<Drummed::DisplayButton> buttons;
-    Drummed::DisplayButton *bLanes {}, *bKompakt {}, *bBelegte {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
+    Drummed::DisplayButton *bFold {}, *bBelegte {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
                            *bPlus {}, *bLock {}, *bZiehen {}, *bSchreiben {}, *bUpdate {};
 
     void showMenu();
