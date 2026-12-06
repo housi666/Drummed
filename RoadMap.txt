@@ -1,4 +1,4 @@
-Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.0 · Build 53 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -33,7 +33,8 @@ Pre-Alpha
     Rückgängig. Test in Reaper durch Housi offen
 [x] Lanes pro Artikulation vollständig: alle 66 Schläge aus EZD3, ein-/ausblendbar pro Projekt, Vorlagen (v0.0.10.0 · Build 41, 05.12.2026)
 [x] Mapping EZD3 + MT Power Drum Kit 2, MIDI-Ausgabe an Reaper (Ziel-Mapping wählbar je Spur, v0.0.6.0 · Build 37, 05.12.2026)
-[ ] „Ins Projekt schreiben“, MIDI-Export und Drag & Drop in Reaper
+[x] MIDI ziehen (Drag & Drop in Reaper, v0.0.11.0 · Build 53, 06.12.2026). Test in Reaper durch Housi offen
+[ ] „Ins Projekt schreiben“ (Machbarkeit über Reaper-Schnittstelle prüfen)
 
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
@@ -185,11 +186,6 @@ F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren ges
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
-F30 Lag bei jedem Klick in Drummed, während Reaper spielt (Housi 06.12.2026). Build 45 (weniger Neuzeichnen) half nicht.
-    Nur Anzeige, auch im leeren Projekt. Messprotokoll seit Build 49 (in Reaper noch keins erhalten). Seit Build 50 Menü > Grafik
-    Direct2D/Software: kein Unterschied (Housi 06.12.2026). Protokoll seit Build 51 per Menü, Datei in Dokumente\Drummed.
-    Ursache gefunden (Protokoll 12:38): Rückgängig-Schritt 694 ms, eigene Mappings 66x pro Klick gespeichert. Behoben in Build 52,
-    Bestätigung durch Housi ausstehend  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 
@@ -224,6 +220,8 @@ Gross
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
+- 06.12.2026 F30 geklärt (Housi: „Weg“): Lag bei jedem Klick kam vom Rückgängig-Schritt (eigene Mappings 66x pro Klick gespeichert, 694 ms),
+  behoben in Build 52. Gefunden mit dem Messprotokoll (Menü > Fehlersuche, Dokumente\Drummed\Diagnose.txt)
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein

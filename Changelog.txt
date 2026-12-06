@@ -1,9 +1,17 @@
-Drummed v0.0.10.11 · Build 52 · 2026-12-06
+Drummed v0.0.11.0 · Build 53 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.11.0 · Build 53 · 06.12.2026 12:51
+- Neu: MIDI ziehen (F6 Weg 2, Wunsch Housi 06.12.2026): Knopf festhalten und ziehen startet Drag & Drop einer .mid-Datei
+  (performExternalDragDropOfFiles). Standard-MIDI Typ 1, 960 Ticks/Viertel, Kanal 10, Tempo und Taktart von Reaper, Notenlänge 1/32.
+  Noten im Ziel-Mapping der Spur, Lanes mit Hauptnote Aus fehlen. Gewählte Noten (ab Takt der ersten), sonst alle (ab Takt 1).
+  Datei in Dokumente\Drummed\MIDI\Drummed JJJJ-MM-TT HH-MM-SS.mid (nicht Temp: Reaper kann sie referenzieren). Festlegungen (C), von Housi änderbar.
+  Drag & Drop in Reaper nicht getestet (Claude kann nicht ziehen)
+- RoadMap: F30 als erledigt eingetragen (Housi: „Weg“)
 
 v0.0.10.11 · Build 52 · 06.12.2026 12:40
 - Fix F30 Lag beim Klicken (Ursache per Messprotokoll gefunden, Housi 06.12.2026 12:38): „Schritt für Rückgängig 693.8 ms“ bei 31 Noten,
