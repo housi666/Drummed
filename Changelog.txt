@@ -1,9 +1,15 @@
-Drummed v0.0.12.3 · Build 64 · 2026-12-06
+Drummed v0.0.12.4 · Build 65 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.4 · Build 65 · 06.12.2026 16:06
+- Grid: dichte Schläge optisch getrennt (Meldung Housi 06.12.2026: bei Raster 1/4 verschmolzen 1/16-Schläge zu einem Balken).
+  Notenbreite richtet sich jetzt auch nach dem Abstand zur Nachbarnote derselben Lane (GridState::noteRoom), mind. 1 bis 2 Pixel
+  Lücke, kein Schein bei engen Noten, gewählt dann mit feinem weissem Rand. Gilt auch für Marken im eingeklappten Gruppenkopf.
+  Velocity-Balken stehen mittig unter den Noten
 
 v0.0.12.3 · Build 64 · 06.12.2026 15:36
 - Zeitauswahl (Wunsch Housi 06.12.2026): Ziehen in der Taktleiste zieht sie auf (Raster, Umschalt frei), Rechtsklick entfernt sie,
