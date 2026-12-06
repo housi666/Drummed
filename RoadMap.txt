@@ -1,4 +1,4 @@
-Drummed v0.0.11.2 · Build 55 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -58,6 +58,11 @@ Optional
 Zukunft
 [ ] Zusatztool nur zum Erstellen und Verwalten von Patterns (Housi 06.12.2026): Patterns öffnen, MIDI-Dateien hineinziehen,
     Noten aus Drummed hineinziehen. Details siehe PATTERNS
+[ ] Mappingwahl: Cubase, Reaper usw. (Housi 06.12.2026). Auslegung von Claude, noch zu bestätigen: Mappings auch als
+    Drum-Maps der DAWs nutzen, z. B. Import/Export Cubase-Drum-Map (.drm) und Reaper-Notennamen (.txt), damit dort die
+    Instrumentnamen erscheinen  (C)
+[ ] MIDI-Import (Housi 06.12.2026): MIDI-Datei (oder MIDI-Item aus Reaper) in Drummed laden, Noten über das Ziel-Mapping
+    den Lanes zuordnen. Unbekannte Noten melden  (C: Details ergänzt)
 
 
 GRUNDIDEE
@@ -225,6 +230,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Mappings: Aus behält die Note (An holt sie zurück), Transport-Anzeigen mittig, Fix 66 Lanes (Build 56)
 - 06.12.2026 Mappings: Mausrad verstellt keine Noten mehr (Build 55)
 - 06.12.2026 Kopfzeile: ? und Menü auf der Zeile von Instrumente/Mapping, Beschriftungen weg, „MAP - Name“ (Build 54)
 - 06.12.2026 F29 geklärt (Housi: „Entfernen“): Knopf „Belegte zeigen“ und Beschriftung Ansicht entfernt, dafür gibt es „Nur belegte“ im Fenster Instrumente (Build 48)

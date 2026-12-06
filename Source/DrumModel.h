@@ -1,4 +1,4 @@
-// Drummed v0.0.10.11 · Build 52 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -322,9 +322,28 @@ namespace Drummed
             const int value = note < 0 ? -1 : juce::jlimit (0, 127, note);
             if (slot.load() == value)
                 return;                        // unveraendert: nicht speichern (Build 52, F30: 66 Dateizugriffe pro Klick)
+            if (value < 0 && slot.load() >= 0)  // Ausschalten: Note bleibt hinterlegt (Wunsch Housi 06.12.2026, Build 56)
+                kept[(size_t) t][(size_t) juce::jlimit (0, maxLanes - 1, lane)].store (slot.load());
             slot.store (value);
             save (t);
             changed();
+        }
+
+        // Hinterlegte Note einer ausgeschalteten Lane (eigenes Mapping), -1 = keine
+        int keptNote (int t, int lane) const
+        {
+            if (! isCustom (t))
+                return -1;
+            return kept[(size_t) juce::jlimit (0, maxTargets - 1, t)][(size_t) juce::jlimit (0, maxLanes - 1, lane)].load();
+        }
+
+        // Aus/An umschalten: Aus merkt sich die Note, An holt sie zurueck
+        void toggleLane (int t, int lane)
+        {
+            if (laneNote (t, lane) >= 0)
+                setLaneNote (t, lane, -1);
+            else if (keptNote (t, lane) >= 0)
+                setLaneNote (t, lane, keptNote (t, lane));
         }
 
         int indexForKey (const juce::String& key) const
@@ -401,6 +420,12 @@ namespace Drummed
             for (int l = 0; l < numLanesInModel(); ++l)
                 lanes->setProperty (laneIdOf (l), noteOf (t, l));
             o->setProperty ("lanes", juce::var (lanes.get()));
+            juce::DynamicObject::Ptr off = new juce::DynamicObject();   // ausgeschaltete Lanes: hinterlegte Note (seit Build 56)
+            for (int l = 0; l < numLanesInModel(); ++l)
+                if (noteOf (t, l) < 0 && keptNote (t, l) >= 0)
+                    off->setProperty (laneIdOf (l), keptNote (t, l));
+            if (off->getProperties().size() > 0)
+                o->setProperty ("off", juce::var (off.get()));
             juce::Array<juce::var> arr;
             for (const auto& e : d.map)
             {
@@ -452,7 +477,12 @@ namespace Drummed
                 const auto n = lanes.getProperty (laneIdOf (l), -1);
                 laneNotes[(size_t) l] = juce::jlimit (-1, 127, (int) n);
             }
-            return add (std::move (d), laneNotes, true);
+            std::vector<int> keptNotes ((size_t) numLanesInModel(), -1);
+            const auto off = v.getProperty ("off", {});
+            for (int l = 0; l < numLanesInModel(); ++l)
+                if (laneNotes[(size_t) l] < 0)
+                    keptNotes[(size_t) l] = juce::jlimit (-1, 127, (int) off.getProperty (laneIdOf (l), -1));
+            return add (std::move (d), laneNotes, true, keptNotes);
         }
 
         // Exportieren: jedes Mapping (auch mitgelieferte) als .drummedmap
@@ -476,6 +506,7 @@ namespace Drummed
         {
             for (auto& c : custom) c.store (false);
             for (auto& row : notes) for (auto& n : row) n.store (-1);
+            for (auto& row : kept) for (auto& n : row) n.store (-1);
 
             TargetDef ezd3 { "ezd3", "EZdrummer 3", "EZD3", "Toontrack", "Mapping_EZD3.csv (Export aus EZD3, Kit Bright Room)",
                              kindVerified, true, false,
@@ -540,7 +571,7 @@ namespace Drummed
             return name.length() > 16 ? name.substring (0, 15).trimEnd() + juce::String::fromUTF8 ("\xe2\x80\xa6") : name;
         }
 
-        int add (TargetDef d, const std::vector<int>& laneNotes, bool isCustomMap)
+        int add (TargetDef d, const std::vector<int>& laneNotes, bool isCustomMap, const std::vector<int>& keptNotes = {})
         {
             const juce::ScopedLock sl (lock);
             const int existing = isCustomMap ? indexForKey (d.key) : -1;
@@ -554,8 +585,11 @@ namespace Drummed
             if (isCustomMap)
             {
                 d.file = folder().getChildFile (d.key + ".drummedmap");
-                for (int l = 0; l < 64; ++l)
+                for (int l = 0; l < maxLanes; ++l)            // vorher 64: Lanes 65 und 66 gingen verloren (Fix Build 56)
+                {
                     notes[(size_t) t][(size_t) l].store (l < (int) laneNotes.size() ? laneNotes[(size_t) l] : -1);
+                    kept[(size_t) t][(size_t) l].store (l < (int) keptNotes.size() ? keptNotes[(size_t) l] : -1);
+                }
             }
             list.push_back (std::move (d));
             custom[(size_t) t].store (isCustomMap);
@@ -593,6 +627,7 @@ namespace Drummed
         std::atomic<int> count { 0 };
         std::array<std::atomic<bool>, maxTargets> custom;
         std::array<std::array<std::atomic<int>, maxLanes>, maxTargets> notes;
+        std::array<std::array<std::atomic<int>, maxLanes>, maxTargets> kept;   // hinterlegte Note bei Aus (Build 56)
     };
 
     inline int MappingRegistry::numLanesInModel()      { return (int) laneDefs().size(); }

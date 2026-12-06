@@ -1,4 +1,4 @@
-// Drummed v0.0.11.1 · Build 54 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1746,17 +1746,20 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
         sigText = juce::String (num) + "/" + juce::String (den);
     }
 
-    // Ein Display: kleine Beschriftung oben links, Wert gross darunter
+    // Ein Display: kleine Beschriftung oben, Wert gross darunter, beides mittig (Wunsch Housi 06.12.2026)
     auto display = [&] (juce::Rectangle<float> r, const juce::String& caption, const juce::String& value, float size)
     {
         if (r.getWidth() < 20.0f)
             return;
         drawGlass (g, r, 8.0f, colTransport);
-        label (g, { r.getX() + 9.0f, r.getY() + 3.0f, r.getWidth() - 14.0f, 13.0f }, caption);
+        g.setColour (dimCol);
+        g.setFont (interFont (10.0f, true));
+        g.drawText (upperDe (caption), juce::Rectangle<float> { r.getX() + 4.0f, r.getY() + 3.0f, r.getWidth() - 8.0f, 13.0f },
+                    juce::Justification::centred, true);
         g.setColour (textCol);
         g.setFont (displayFont (size));
-        g.drawFittedText (value, juce::Rectangle<int> ((int) r.getX() + 9, (int) r.getY() + 15, (int) r.getWidth() - 16, 23),
-                          juce::Justification::centredLeft, 1, 0.7f);
+        g.drawFittedText (value, juce::Rectangle<int> ((int) r.getX() + 6, (int) r.getY() + 15, (int) r.getWidth() - 12, 23),
+                          juce::Justification::centred, 1, 0.7f);
         drawGloss (g, r, 8.0f, currentSweep());
     };
 
