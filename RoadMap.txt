@@ -1,4 +1,4 @@
-Drummed v0.0.12.5 · Build 66 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.12.6 · Build 67 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -238,6 +238,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 06.12.2026 Mehrere Songteile wählen und zusammen verschieben (Build 67)
 - 06.12.2026 Markierte Noten verschieben (Build 66)
 - 06.12.2026 Dichte Schläge im Grid optisch getrennt (Build 65)
 - 06.12.2026 Zeitauswahl mit Reaper und Loop-Taste (Build 64)

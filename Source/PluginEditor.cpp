@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.6 · Build 67 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -309,9 +309,9 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     gridState.onViewChanged = [this] { repaintEditArea(); };
     gridState.onGridPress = [this]
     {
-        if (selectedPart >= 0)
+        if (! selParts.empty())
         {
-            selectedPart = -1;
+            clearPartSelection();
             repaintDesign (A.songLane.expanded (2.0f));
         }
     };
@@ -856,8 +856,7 @@ void DrummedEditor::applySnapshot (const Snapshot& s)
     if (parts != s.parts)
     {
         parts = s.parts;
-        if (selectedPart >= (int) parts.size())
-            selectedPart = -1;
+        clearPartSelection();
         publishParts();
     }
     repaint();
@@ -908,14 +907,14 @@ bool DrummedEditor::keyPressed (const juce::KeyPress& key)
     const bool cmd = mods.isCommandDown() || mods.isCtrlDown();
 
     // Gewaehlter Songteil: Entf loescht ihn samt Noten, Esc hebt die Wahl auf (Build 61)
-    if (selectedPart >= 0 && (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey))
+    if (! selParts.empty() && (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey))
     {
-        deletePart (selectedPart);
+        deleteParts (selParts);
         return true;
     }
-    if (selectedPart >= 0 && key == juce::KeyPress::escapeKey)
+    if (! selParts.empty() && key == juce::KeyPress::escapeKey)
     {
-        selectedPart = -1;
+        clearPartSelection();
         repaintDesign (A.songLane.expanded (2.0f));
         return true;
     }
@@ -1389,7 +1388,7 @@ void DrummedEditor::timerCallback()
     {
         parts = processor.song.get();
         seenSongVersion = processor.song.getVersion();
-        selectedPart = -1;
+        clearPartSelection();
         repaintDesign (A.songLane.expanded (2.0f));
     }
     if (processor.layoutVersion.load() != seenLayoutVersion)
@@ -1690,48 +1689,85 @@ void DrummedEditor::insertPart (const juce::String& key, double at)
     gridState.selection.clear();
     publishNotes();
     publishParts();
-    for (int k = 0; k < (int) parts.size(); ++k)
-        if (parts[(size_t) k] == p)
-            selectedPart = k;
+    selectParts ({ p });
     commitSnapshot (before);
     repaintEditArea();
 }
 
-// Verschieben oder kopieren (Strg): Noten des Blocks wandern mit, am Ziel wird ersetzt
-void DrummedEditor::movePart (int idx, double newStart, bool copy)
+void DrummedEditor::clearPartSelection()
 {
-    if (idx < 0 || idx >= (int) parts.size())
+    selParts.clear();
+    partAnchor = -1;
+}
+
+// Nach einer Aenderung (parts neu sortiert) die gewuenschten Bloecke wieder waehlen
+void DrummedEditor::selectParts (const std::vector<SongPart>& wanted)
+{
+    selParts.clear();
+    for (const auto& w : wanted)
+        for (int k = 0; k < (int) parts.size(); ++k)
+            if (parts[(size_t) k] == w)
+                selParts.insert (k);
+    partAnchor = selParts.empty() ? -1 : *selParts.begin();
+}
+
+// Verschieben oder kopieren (Strg) aller gewaehlten Bloecke um delta: Noten wandern mit, am Ziel wird ersetzt (Build 67)
+void DrummedEditor::moveParts (std::set<int> idx, double delta, bool copy)
+{
+    std::vector<SongPart> src;
+    for (int i : idx)
+        if (i >= 0 && i < (int) parts.size())
+            src.push_back (parts[(size_t) i]);
+    if (src.empty())
         return;
-    const auto p = parts[(size_t) idx];
-    newStart = juce::jmax (0.0, newStart);
-    if (std::abs (newStart - p.start) < 1e-9)
+    double minStart = src.front().start;
+    for (const auto& p : src)
+        minStart = juce::jmin (minStart, p.start);
+    delta = juce::jmax (delta, -minStart);                          // nicht vor Takt 1
+    if (std::abs (delta) < 1e-9)
         return;
     const auto before = takeSnapshot();
     constexpr double eps = 1e-6;
+    auto inPart = [eps] (const SongPart& p, double t) { return t >= p.start - eps && t < p.end() - eps; };
+
     std::vector<Note> moved;
     for (const auto& n : gridState.notes)
-        if (n.ppq >= p.start - eps && n.ppq < p.end() - eps)
-            moved.push_back ({ n.lane, n.ppq - p.start + newStart, n.velocity });
+        for (const auto& p : src)
+            if (inPart (p, n.ppq))
+            {
+                moved.push_back ({ n.lane, n.ppq + delta, n.velocity });
+                break;
+            }
     if (! copy)
     {
         auto& n = gridState.notes;
-        n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= p.start - eps && x.ppq < p.end() - eps; }), n.end());
-        parts.erase (parts.begin() + idx);
+        n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x)
+                 {
+                     for (const auto& p : src)
+                         if (inPart (p, x.ppq))
+                             return true;
+                     return false;
+                 }), n.end());
+        parts.erase (std::remove_if (parts.begin(), parts.end(), [&] (const SongPart& p)
+                     { return std::find (src.begin(), src.end(), p) != src.end(); }), parts.end());
     }
-    auto q = p;
-    q.start = newStart;
-    clearSongRange (q.start, q.end());
+    std::vector<SongPart> dst;
+    for (auto q : src)
+    {
+        q.start += delta;
+        dst.push_back (q);
+    }
+    for (const auto& q : dst)                                       // erst alle Ziele freimachen, dann einsetzen
+        clearSongRange (q.start, q.end());
     for (const auto& n : moved)
         gridState.notes.push_back (n);
     sortNotes (gridState.notes);
-    parts.push_back (q);
+    for (const auto& q : dst)
+        parts.push_back (q);
     gridState.selection.clear();
     publishNotes();
     publishParts();
-    selectedPart = -1;
-    for (int k = 0; k < (int) parts.size(); ++k)
-        if (parts[(size_t) k] == q)
-            selectedPart = k;
+    selectParts (dst);
     commitSnapshot (before);
     repaintEditArea();
 }
@@ -1776,25 +1812,32 @@ void DrummedEditor::resizePart (int idx, double newLen)
     gridState.selection.clear();
     publishNotes();
     publishParts();
-    selectedPart = -1;
-    for (int k = 0; k < (int) parts.size(); ++k)
-        if (parts[(size_t) k] == p)
-            selectedPart = k;
+    selectParts ({ p });
     commitSnapshot (before);
     repaintEditArea();
 }
 
-void DrummedEditor::deletePart (int idx)
+void DrummedEditor::deleteParts (std::set<int> idx)
 {
-    if (idx < 0 || idx >= (int) parts.size())
+    std::vector<SongPart> src;
+    for (int i : idx)
+        if (i >= 0 && i < (int) parts.size())
+            src.push_back (parts[(size_t) i]);
+    if (src.empty())
         return;
     const auto before = takeSnapshot();
-    const auto p = parts[(size_t) idx];
     constexpr double eps = 1e-6;
     auto& n = gridState.notes;
-    n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x) { return x.ppq >= p.start - eps && x.ppq < p.end() - eps; }), n.end());
-    parts.erase (parts.begin() + idx);
-    selectedPart = -1;
+    n.erase (std::remove_if (n.begin(), n.end(), [&] (const Note& x)
+             {
+                 for (const auto& p : src)
+                     if (x.ppq >= p.start - eps && x.ppq < p.end() - eps)
+                         return true;
+                 return false;
+             }), n.end());
+    parts.erase (std::remove_if (parts.begin(), parts.end(), [&] (const SongPart& p)
+                 { return std::find (src.begin(), src.end(), p) != src.end(); }), parts.end());
+    clearPartSelection();
     gridState.selection.clear();
     publishNotes();
     publishParts();
@@ -1828,16 +1871,24 @@ void DrummedEditor::showInsertMenu (double at)
 
 void DrummedEditor::showPartMenu (int idx)
 {
+    // Menue gilt fuer alle gewaehlten Bloecke (Build 67); Umbenennen nur fuer den angeklickten
+    const auto sel = selParts.count (idx) > 0 ? selParts : std::set<int> { idx };
+    double first = parts[(size_t) *sel.begin()].start, last = 0.0;
+    for (int i : sel)
+    {
+        first = juce::jmin (first, parts[(size_t) i].start);
+        last = juce::jmax (last, parts[(size_t) i].end());
+    }
+    const int count = (int) sel.size();
     std::vector<ButtonPopup::Item> items;
-    items.push_back ({ "Umbenennen", colInfo, [this, idx] { startPartRename (idx); }, false, {} });
-    items.push_back ({ "Kopie dahinter", colPinsel, [this, idx]
-                       {
-                           if (idx < (int) parts.size())
-                               movePart (idx, parts[(size_t) idx].end(), true);
-                       }, false, {} });
-    items.push_back ({ de ("L\xc3\xb6schen (mit Noten)"), colPinsel, [this, idx] { deletePart (idx); }, false, {} });
+    if (count == 1)
+        items.push_back ({ "Umbenennen", colInfo, [this, idx] { startPartRename (idx); }, false, {} });
+    items.push_back ({ count == 1 ? juce::String ("Kopie dahinter") : "Kopie dahinter (" + juce::String (count) + ")", colPinsel,
+                       [this, sel, first, last] { moveParts (sel, last - first, true); }, false, {} });
+    items.push_back ({ count == 1 ? de ("L\xc3\xb6schen (mit Noten)") : de ("L\xc3\xb6schen (") + juce::String (count) + ", mit Noten)", colPinsel,
+                       [this, sel] { deleteParts (sel); }, false, {} });
     const auto& p = parts[(size_t) idx];
-    showPopup (p.name, std::move (items), 1, 180.0f, 28.0f,
+    showPopup (count == 1 ? p.name : juce::String (count) + " Songteile", std::move (items), 1, 180.0f, 28.0f,
                { juce::jmax (A.songLane.getX(), laneXOf (p.start)), A.songLane.getY(), 40.0f, A.songLane.getHeight() });
 }
 
@@ -1866,7 +1917,11 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
     {
         if (idx >= 0)
         {
-            selectedPart = idx;
+            if (selParts.count (idx) == 0)
+            {
+                selParts = { idx };
+                partAnchor = idx;
+            }
             repaintDesign (A.songLane.expanded (2.0f));
             showPartMenu (idx);
         }
@@ -1876,7 +1931,35 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
     }
     if (idx >= 0)
     {
-        selectedPart = idx;
+        // Strg + Klick: Block dazu oder weg (beim Loslassen, damit Strg + Ziehen weiter kopiert);
+        // Shift + Klick: alle Bloecke vom letzten bis zu diesem; Klick: nur dieser (Build 67)
+        const bool ctrl = e.mods.isCtrlDown() || e.mods.isCommandDown();
+        partToggleOnUp = partSingleOnUp = false;
+        if (e.mods.isShiftDown())
+        {
+            const int a = partAnchor >= 0 && partAnchor < (int) parts.size() ? partAnchor : idx;
+            if (! ctrl)
+                selParts.clear();
+            for (int k = juce::jmin (a, idx); k <= juce::jmax (a, idx); ++k)
+                selParts.insert (k);
+        }
+        else if (ctrl)
+        {
+            if (selParts.count (idx) == 0)
+            {
+                selParts.insert (idx);
+                partAnchor = idx;
+            }
+            else
+                partToggleOnUp = true;
+        }
+        else if (selParts.count (idx) == 0)
+        {
+            selParts = { idx };
+            partAnchor = idx;
+        }
+        else
+            partSingleOnUp = true;                                 // gewaehlt: Ziehen bewegt alle, Klick waehlt nur diesen
         dragPart = idx;
         const auto& p = parts[(size_t) idx];
         partDrag = d.x > laneXOf (p.end()) - 7.0f ? PartDrag::resize : PartDrag::move;
@@ -1888,7 +1971,7 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
     }
     else
     {
-        selectedPart = -1;
+        clearPartSelection();
         insertOnUp = true;
         insertBar = std::floor (juce::jmax (0.0, lanePpqAt (d.x)) / bar + 1e-9) * bar;
     }
@@ -1906,7 +1989,13 @@ void DrummedEditor::songLaneMouseDrag (const juce::MouseEvent&, juce::Point<floa
     const auto& p = parts[(size_t) dragPart];
     const double bar = gridState.ppqPerBar();
     if (partDrag == PartDrag::move)
-        ghostStart = juce::jmax (0.0, p.start + std::round ((lanePpqAt (d.x) - partPressPpq) / bar) * bar);
+    {
+        double minStart = p.start;                                  // alle gewaehlten zusammen: keiner vor Takt 1
+        for (int i : selParts)
+            if (i >= 0 && i < (int) parts.size())
+                minStart = juce::jmin (minStart, parts[(size_t) i].start);
+        ghostStart = p.start + juce::jmax (-minStart, std::round ((lanePpqAt (d.x) - partPressPpq) / bar) * bar);
+    }
     else
         ghostLen = juce::jmax (bar, std::round ((lanePpqAt (d.x) - p.start) / bar) * bar);
     repaintDesign (A.songLane.expanded (2.0f));
@@ -1924,10 +2013,30 @@ void DrummedEditor::songLaneMouseUp (const juce::MouseEvent& e)
         return;
     }
     if (! partDragged)
+    {
+        if (dragPart >= 0 && partToggleOnUp)
+        {
+            selParts.erase (dragPart);
+            if (partAnchor == dragPart)
+                partAnchor = selParts.empty() ? -1 : *selParts.begin();
+        }
+        else if (dragPart >= 0 && partSingleOnUp)
+        {
+            selParts = { dragPart };
+            partAnchor = dragPart;
+        }
+        partToggleOnUp = partSingleOnUp = false;
+        dragPart = -1;
+        repaintDesign (A.songLane.expanded (2.0f));
         return;
+    }
     partDragged = false;
-    if (drag == PartDrag::move)
-        movePart (dragPart, ghostStart, e.mods.isCtrlDown() || e.mods.isCommandDown());
+    partToggleOnUp = partSingleOnUp = false;
+    if (drag == PartDrag::move && dragPart >= 0 && dragPart < (int) parts.size())
+    {
+        selParts.insert (dragPart);
+        moveParts (selParts, ghostStart - parts[(size_t) dragPart].start, e.mods.isCtrlDown() || e.mods.isCommandDown());
+    }
     else if (drag == PartDrag::resize)
         resizePart (dragPart, ghostLen);
     dragPart = -1;
@@ -1977,18 +2086,33 @@ void DrummedEditor::drawSongLane (juce::Graphics& g)
         g.setColour (textCol);
         g.setFont (interFont (10.0f, true));
         g.drawText (p.name, r.reduced (5.0f, 0.0f).withTrimmedTop (2.0f), juce::Justification::centredLeft, true);
-        g.setColour (i == selectedPart ? juce::Colours::white : c.withAlpha (0.8f));
-        g.drawRoundedRectangle (r, 3.0f, i == selectedPart ? 1.6f : 1.0f);
+        const bool sel = selParts.count (i) > 0;
+        g.setColour (sel ? juce::Colours::white : c.withAlpha (0.8f));
+        g.drawRoundedRectangle (r, 3.0f, sel ? 1.6f : 1.0f);
     }
 
-    // Vorschau beim Ziehen
+    // Vorschau beim Ziehen (beim Verschieben fuer alle gewaehlten Bloecke)
     if (partDrag != PartDrag::none && partDragged && dragPart >= 0 && dragPart < (int) parts.size())
     {
-        const float x1 = laneXOf (ghostStart), x2 = laneXOf (ghostStart + ghostLen);
-        g.setColour (accent.withAlpha (0.18f));
-        g.fillRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f);
-        g.setColour (accent);
-        g.drawRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f, 1.5f);
+        auto ghost = [&] (double s, double len)
+        {
+            const float x1 = laneXOf (s), x2 = laneXOf (s + len);
+            g.setColour (accent.withAlpha (0.18f));
+            g.fillRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f);
+            g.setColour (accent);
+            g.drawRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f, 1.5f);
+        };
+        if (partDrag == PartDrag::move)
+        {
+            const double delta = ghostStart - parts[(size_t) dragPart].start;
+            auto all = selParts;
+            all.insert (dragPart);
+            for (int i : all)
+                if (i >= 0 && i < (int) parts.size())
+                    ghost (parts[(size_t) i].start + delta, parts[(size_t) i].length);
+        }
+        else
+            ghost (ghostStart, ghostLen);
     }
 
     // Cursor und Abspielposition
