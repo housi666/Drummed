@@ -1,9 +1,17 @@
-Drummed v0.0.10.7 · Build 48 · 2026-12-06
+Drummed v0.0.10.8 · Build 49 · 2026-12-06
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.10.8 · Build 49 · 06.12.2026 12:15
+- Host-Symbol: H statt R im Ring (Wunsch Housi 06.12.2026), Tipps nachgeführt
+- Lag beim Klicken während Reaper spielt (Housi 06.12.2026: nach Build 45 „immer noch genau gleich, jedes Mal beim Klicken“):
+  Build 45 hat das Dauer-Neuzeichnen reduziert, das war offenbar nicht die Ursache. Neu: Messprotokoll (Diagnose.h), aktiv nur mit
+  %APPDATA%\Drummed\diagnose.on, schreibt %APPDATA%\Drummed\Diagnose.txt: Zustand speichern/laden (Dauer, Grösse, Noten),
+  Zeichnen über 8 ms, Klick-Verarbeitung, Timer-Lücken über 100 ms (Fenster blockiert), Audio pro Sekunde (längster Block, grösster Abstand).
+  Verdacht (C), unbestätigt: Reaper fragt nach jedem Klick im Plugin-Fenster den ganzen Zustand ab (Rückgängig-Liste)
 
 v0.0.10.7 · Build 48 · 06.12.2026 12:06
 - F29 (Housi 06.12.2026: „Entfernen“): Knopf „Belegte zeigen“ (Platzhalter) und Beschriftung „Ansicht“ entfernt.

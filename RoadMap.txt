@@ -1,4 +1,4 @@
-Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Pre-Alpha
+Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
 
 RoadMap
 =======
@@ -185,6 +185,8 @@ F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren ges
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
+F30 Lag bei jedem Klick in Drummed, während Reaper spielt (Housi 06.12.2026). Build 45 (weniger Neuzeichnen) half nicht.
+    Messprotokoll seit Build 49 (Diagnose.txt), Messung in Reaper ausstehend. Verdacht (C): Reaper holt nach jedem Klick den Zustand  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 
 

@@ -1,4 +1,4 @@
-Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -70,7 +70,7 @@ Läuft Reaper (Play oder Aufnahme), spielt Drummed die Noten im Takt als MIDI au
 Spur auf Aufnahme stellen mit „Record: output (MIDI)“ und den Song durchlaufen lassen: dann landen die Noten als normales MIDI-Item in Reaper. Das runde Rec-Symbol unten blinkt dabei rot.
 
 ## Runde Symbole unten: Host, Play, Pause, Rec, MIDI Out
-Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info). Host (R im Ring): Klick schaltet Drummed an oder aus. Aus heisst: Drummed gibt beim Abspielen keine Noten aus, Vorhören geht weiter. Die Einstellung wird im Projekt gespeichert. Play (grün): Klick startet Reaper, leuchtet während Reaper abspielt. Pause (Amber): Klick hält Reaper an, nochmals Klick spielt weiter; leuchtet, wenn Reaper steht. Play und Pause steuern nur Reaper (nicht andere Hosts, nicht die Standalone-App). Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
+Die fünf runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leuchten je nach Zustand auf (Maus darüber zeigt eine Info). Host (H im Ring): Klick schaltet Drummed an oder aus. Aus heisst: Drummed gibt beim Abspielen keine Noten aus, Vorhören geht weiter. Die Einstellung wird im Projekt gespeichert. Play (grün): Klick startet Reaper, leuchtet während Reaper abspielt. Pause (Amber): Klick hält Reaper an, nochmals Klick spielt weiter; leuchtet, wenn Reaper steht. Play und Pause steuern nur Reaper (nicht andere Hosts, nicht die Standalone-App). Rec (rot, blinkt) während der Aufnahme, MIDI Out (blau) kurz bei jeder Note, die Drummed ausgibt.
 
 ## Transport
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.

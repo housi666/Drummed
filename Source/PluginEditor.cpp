@@ -1,4 +1,4 @@
-// Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -273,8 +273,21 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     gridState.layout = &processor.layout;
     seenPatternVersion = processor.pattern.getVersion();
     seenLayoutVersion = processor.layoutVersion.load();
-    gridState.onNotesChanged = [this] { publishNotes(); repaintEditArea(); };
-    gridState.onCommit = [this] (std::vector<Note> before) { commitNotes (std::move (before)); };
+    gridState.onNotesChanged = [this]
+    {
+        const double t0 = Diag::now();
+        publishNotes();
+        repaintEditArea();
+        if (Diag::enabled())
+            Diag::log ("Klick: Noten weitergegeben " + Diag::ms (Diag::now() - t0) + ", " + juce::String ((int) gridState.notes.size()) + " Noten");
+    };
+    gridState.onCommit = [this] (std::vector<Note> before)
+    {
+        const double t0 = Diag::now();
+        commitNotes (std::move (before));
+        if (Diag::enabled())
+            Diag::log ("Klick: Schritt fuer Rueckgaengig " + Diag::ms (Diag::now() - t0));
+    };
     gridState.onViewChanged = [this] { repaintEditArea(); };
     addAndMakeVisible (gridComp);
     addAndMakeVisible (veloComp);
@@ -1128,6 +1141,20 @@ juce::String DrummedEditor::getTooltip()
 
 void DrummedEditor::timerCallback()
 {
+    // Messprotokoll: Timer-Luecke = Message-Thread war blockiert (von Drummed oder vom Host); Audio einmal pro Sekunde
+    if (Diag::enabled())
+    {
+        const double nowMs = Diag::now();
+        if (lastTimerMs > 0.0 && nowMs - lastTimerMs > 100.0)
+            Diag::log ("Fenster blockiert: " + Diag::ms (nowMs - lastTimerMs) + " ohne Timer (normal 33 ms)");
+        lastTimerMs = nowMs;
+        if (++diagTicks % 30 == 0 && processor.diagBlocks.load() > 0 && processor.transport.playing.load())
+        {
+            Diag::log ("Audio: " + juce::String (processor.diagBlocks.exchange (0)) + " Bloecke/s, laengster "
+                       + Diag::ms (processor.diagMaxBlockMs.exchange (0.0)) + ", groesster Abstand "
+                       + Diag::ms (processor.diagMaxGapMs.exchange (0.0)) + " (Block = " + Diag::ms (processor.diagBlockLenMs.load()) + ")");
+        }
+    }
     // Mapping-Register geaendert (Fenster Mappings, anderes Drummed): Ziel-Knopf und Hauptnoten neu zeichnen
     if (MappingRegistry::get().getVersion() != seenMappingVersion)
     {
@@ -1475,6 +1502,12 @@ void DrummedEditor::label (juce::Graphics& g, juce::Rectangle<float> r, const ju
 
 void DrummedEditor::paint (juce::Graphics& g)
 {
+    struct DiagPaint
+    {
+        double start = Diag::now(); juce::Rectangle<int> clip;
+        ~DiagPaint() { const double d = Diag::now() - start; if (d > 8.0 && Diag::enabled()) Diag::log ("Zeichnen: " + Diag::ms (d) + ", Bereich " + clip.toString()); }
+    } diagPaint;
+    diagPaint.clip = g.getClipBounds();
     // Carbon-Basis: Gehaeuse-Verlauf, darauf Kohlefaser
     juce::ColourGradient body (juce::Colour (0xff35383e), 0.0f, 0.0f,
                                juce::Colour (0xff1a1c1f), 0.0f, (float) getHeight(), false);

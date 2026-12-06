@@ -1,4 +1,4 @@
-// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -35,6 +35,26 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
 {
     const int numSamples = buffer.getNumSamples();
     buffer.clear();
+    const bool diag = Drummed::Diag::enabled();
+    const double diagStart = diag ? Drummed::Diag::now() : 0.0;
+    if (diag)
+    {
+        if (diagLastBlock > 0.0 && diagStart - diagLastBlock > diagMaxGapMs.load())
+            diagMaxGapMs.store (diagStart - diagLastBlock);
+        diagLastBlock = diagStart;
+        diagBlockLenMs.store (1000.0 * numSamples / juce::jmax (1.0, getSampleRate()));
+    }
+    struct DiagEnd
+    {
+        DrummedProcessor& p; bool on; double start;
+        ~DiagEnd()
+        {
+            if (! on) return;
+            const double d = Drummed::Diag::now() - start;
+            if (d > p.diagMaxBlockMs.load()) p.diagMaxBlockMs.store (d);
+            p.diagBlocks.fetch_add (1);
+        }
+    } diagEnd { *this, diag, diagStart };
 
     // Transport und Tempo von der DAW abfragen (im Standalone gibt es keinen Host-Transport)
     bool known = false, playing = false, hasPpq = false;
@@ -156,6 +176,7 @@ juce::AudioProcessorEditor* DrummedProcessor::createEditor()
 // dazu Hauptnote je Lane, Reihenfolge der Gruppen und zugeklappte Gruppen
 void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
+    const double diagStart = Drummed::Diag::now();
     juce::XmlElement xml ("DrummedState");
     xml.setAttribute ("format", 3);
     xml.setAttribute ("groupOrder", layout.orderToString());
@@ -199,10 +220,14 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
         e->setAttribute ("v", n.velocity);
     }
     copyXmlToBinary (xml, destData);
+    if (Drummed::Diag::enabled())
+        Drummed::Diag::log ("Zustand gespeichert (Host fragt ab): " + Drummed::Diag::ms (Drummed::Diag::now() - diagStart)
+                            + ", " + juce::String ((int) destData.getSize() / 1024) + " KB, " + juce::String (notesXml->getNumChildElements()) + " Noten");
 }
 
 void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
+    Drummed::Diag::log ("Zustand geladen: " + juce::String (sizeInBytes / 1024) + " KB");
     auto xml = getXmlFromBinary (data, sizeInBytes);
     if (xml == nullptr || ! xml->hasTagName ("DrummedState"))
         return;

@@ -1,4 +1,4 @@
-// Drummed v0.0.10.7 · Build 48 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.10.8 · Build 49 · 2026-12-06 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -89,10 +89,10 @@ namespace Drummed
             juce::Path p;
             switch (kind)
             {
-                case host:  // eigenes Symbol (kein Reaper-Logo, Markenrecht): R in einem Ring
+                case host:  // eigenes Symbol (kein Reaper-Logo, Markenrecht): H (Host) in einem Ring, Wunsch Housi 06.12.2026
                     g.drawEllipse (ic.expanded (ic.getWidth() * 0.12f), 1.4f);
                     g.setFont (interFont (ic.getHeight() * 0.95f, true));
-                    g.drawText ("R", ic, juce::Justification::centred, false);
+                    g.drawText ("H", ic, juce::Justification::centred, false);
                     break;
                 case play:  p.addTriangle (ic.getX() + ic.getWidth() * 0.15f, ic.getY(), ic.getX() + ic.getWidth() * 0.15f, ic.getBottom(),
                                            ic.getRight(), ic.getCentreY()); g.fillPath (p); break;
@@ -155,6 +155,8 @@ private:
     void repaintPlayhead (double ppq);                           // schmaler Streifen um die Abspiellinie
     juce::String transportKey() const;                           // Anzeige der Displays Position, BPM, Takt
     float lastSweep = -1.0e6f;
+    double lastTimerMs = 0.0;                                    // Messprotokoll: Timer-Luecken
+    int diagTicks = 0;
     double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
     int lastSigNum = 0, lastSigDen = 0;
     void focusGained (FocusChangeType) override;
