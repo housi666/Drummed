@@ -1,4 +1,4 @@
-Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
+Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
 
 RoadMap
 =======
@@ -204,6 +204,8 @@ F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nu
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
+F31 Taktart- und Tempowechsel im Reaper-Projekt: Drummed übernimmt seit Build 75 die Taktzählung (Starttakt), das Grid rechnet aber
+    mit einer Taktart ab Takt 1. Bei Taktartwechseln stimmen die Taktstriche danach nicht mehr. Bei Bedarf Tempo-/Taktart-Karte von Reaper lesen  (C)
 
 
 ZUKUNFT
@@ -243,6 +245,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 13.12.2026 Taktzählung wie in Reaper (Starttakt/Startzeit des Projekts) (Build 75)
 - 13.12.2026 Patterns: Liste des Projekts rechts mit Vorschau, Knopf Pattern, Song-Spur setzt ohne Tafel (Nachfrage bei Überschreiben und Überlappen), Songteil heisst Pattern (Build 74)
 - 13.12.2026 Fenster Instrumente entfernt, Ausblenden nur noch über eigenes Mapping (Build 73)
 - 13.12.2026 Absturz Fenster Instrumente behoben, Glanz aller Knöpfe im gleichen Takt (Build 72)

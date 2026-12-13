@@ -1,4 +1,4 @@
-// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1550,6 +1550,30 @@ void DrummedEditor::timerCallback()
     gridState.sigDen = juce::jmax (1, t.sigDen.load());
     const bool hostTime = t.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
     gridState.playheadPpq = hostTime ? juce::jmax (0.0, t.ppq.load()) : -1.0;
+
+    // Taktzaehlung wie in Reaper (Build 75): Reaper kann die Takte versetzt zaehlen (Projekteinstellungen Starttakt/Startzeit).
+    // Zwei Mal pro Sekunde die Taktzahl am Anfang des Takts beim Cursor bei Reaper abfragen, Differenz = Versatz
+    if (hostTime && ++barOffsetTick >= 15)
+    {
+        barOffsetTick = 0;
+        const double bar = gridState.ppqPerBar();
+        const double at = std::floor (juce::jmax (0.0, gridState.editCursor) / bar + 1e-9) * bar + 0.01;
+        int m = 0;
+        if (processor.reaperHost.measureAt (at, m))
+        {
+            const int off = m - ((int) std::floor (at / bar) + 1);
+            if (off != barOffset)
+            {
+                barOffset = off;
+                repaint();
+            }
+        }
+    }
+    else if (! hostTime && barOffset != 0)
+    {
+        barOffset = 0;
+        repaint();
+    }
     // Bildlauf: zentriert = Strich bleibt in der Mitte, Bild fuer Bild = taktweise weiterblaettern, aus = Ansicht bleibt stehen
     if (hostTime && t.playing.load() && follow != 2)
     {
@@ -1873,7 +1897,7 @@ void DrummedEditor::placePattern (double at, std::optional<SongPart> replaced)
         return;
     }
     const double room = next->start - at;
-    const int nextBar = (int) std::round (next->start / gridState.ppqPerBar()) + 1;
+    const int nextBar = (int) std::round (next->start / gridState.ppqPerBar()) + 1 + barOffset;
     auto opts = juce::MessageBoxOptions()
                     .withIconType (juce::MessageBoxIconType::QuestionIcon)
                     .withTitle ("Pattern einsetzen")
@@ -2416,7 +2440,7 @@ void DrummedEditor::drawRuler (juce::Graphics& g)
         {
             g.setColour (dimCol);
             g.setFont (interFont (9.5f, true));
-            g.drawText (juce::String ((int) std::round (p / bar) + 1), juce::Rectangle<float> (x + 4.0f, R.getY() + 2.0f, 34.0f, 12.0f),
+            g.drawText (juce::String ((int) std::round (p / bar) + 1 + barOffset), juce::Rectangle<float> (x + 4.0f, R.getY() + 2.0f, 34.0f, 12.0f),
                         juce::Justification::centredLeft, false);
         }
     }
@@ -2806,7 +2830,7 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
         const double beatLen = 4.0 / (double) den;
         const double barStart = t.barStartPpq.load(), ppq = t.ppq.load();
         const double inBar = juce::jmax (0.0, ppq - barStart);
-        const int bar = (int) std::floor (barStart / ((double) num * beatLen) + 1e-6) + 1;
+        const int bar = (int) std::floor (barStart / ((double) num * beatLen) + 1e-6) + 1 + barOffset;   // wie Reaper (Build 75)
         const int beat = (int) std::floor (inBar / beatLen) + 1;
         const int six = (int) std::floor (std::fmod (inBar, beatLen) / 0.25) + 1;
         posText = juce::String (bar) + " . " + juce::String (beat) + " . " + juce::String (six);

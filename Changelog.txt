@@ -1,9 +1,15 @@
-Drummed v0.0.12.13 · Build 74 · 2026-12-13
+Drummed v0.0.12.14 · Build 75 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.14 · Build 75 · 13.12.2026 14:59
+- Taktzählung wie in Reaper (Screenshot Housi: Reaper 2.4, Drummed 1.4.1). Reaper kann Takte versetzt zählen
+  (Projekteinstellungen Starttakt/Startzeit). Drummed fragt zwei Mal pro Sekunde über format_timestr_pos (Format
+  Takte.Schläge) die Taktzahl am Takt des Cursors ab; der Versatz gilt für Position, Taktleiste und Nachfrage Überlappen.
+  Taktart- und Tempowechsel im Projekt werden noch nicht übernommen (Grid nimmt die Taktart an der Abspielposition)
 
 v0.0.12.13 · Build 74 · 13.12.2026 13:01
 - Patterns rechts (Wunsch Housi 13.12.2026): Liste der Patterns dieses Projekts (eingesetzte und gewählte, gespeichert
