@@ -1,9 +1,18 @@
-Drummed v0.0.12.14 · Build 75 · 2026-12-13
+Drummed v0.0.12.15 · Build 76 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.15 · Build 76 · 13.12.2026 15:24
+- Taktartwechsel aus Reaper (Wunsch Housi 13.12.2026, war F31): Taktkarte BarMap (GridEditor.h) aus TimeMap_GetMeasureInfo
+  je Takt bis einen Takt nach dem letzten Tempo-/Taktart-Marker, zwei Mal pro Sekunde. Grid, Taktleiste (Nummer + neue
+  Taktart), Position, Bildlauf, Song-Spur (Einsetzen, Verschieben, Verlängern taktweise), Auswahl speichern und MIDI ziehen
+  (Taktart-Ereignisse) rechnen danach. Ohne Reaper eine Taktart vom Host wie bisher
+- Grid-Zoom zählt in 4/4-Takten (16 Viertel = 4 Takte), springt nicht mehr bei Taktartwechseln
+- Raster zählt weiter ab Takt 1: bei groben Rastern (1/4, 1/2) und ungeraden Taktarten liegen Rasterlinien nicht auf jedem Taktstrich
+- RoadMap Zukunft: automatische Pattern-Erstellung (MIDI einfügen oder Grid prüfen)
 
 v0.0.12.14 · Build 75 · 13.12.2026 14:59
 - Taktzählung wie in Reaper (Screenshot Housi: Reaper 2.4, Drummed 1.4.1). Reaper kann Takte versetzt zählen

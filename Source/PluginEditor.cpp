@@ -1,4 +1,4 @@
-// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -690,18 +690,20 @@ void DrummedEditor::savePatternFromSelection()
     }
 
     DrumPattern p;
-    p.sigNum = gridState.sigNum;
-    p.sigDen = gridState.sigDen;
-    const double bar = p.ppqPerBar();
     double first = sel.front().ppq, last = sel.front().ppq;
     for (const auto& n : sel)
     {
         first = juce::jmin (first, n.ppq);
         last = juce::jmax (last, n.ppq);
     }
-    const double start = std::floor (first / bar + 1e-9) * bar;
-    const double end = (std::floor (last / bar + 1e-9) + 1.0) * bar;
-    p.lengthPpq = juce::jmax (bar, end - start);
+    // Ganze Takte nach der Taktkarte (Build 76: Taktartwechsel), Taktart vom ersten Takt
+    const auto& bm = gridState.barMap;
+    const auto& seg = bm.segAt (bm.barStart (first));
+    p.sigNum = seg.num;
+    p.sigDen = seg.den;
+    const double start = bm.barStart (first);
+    const double end = bm.barEnd (last);
+    p.lengthPpq = juce::jmax (seg.len, end - start);
     p.setNotes (sel, start);
     const int bars = p.bars();
 
@@ -1386,7 +1388,7 @@ juce::String DrummedEditor::getTooltip()
         if (idx >= 0)
         {
             const auto& p = parts[(size_t) idx];
-            const int bars = juce::roundToInt (p.length / gridState.ppqPerBar());
+            const int bars = gridState.barMap.barsBetween (p.start, p.end());
             return de ("Pattern \xe2\x80\x9e") + p.name + de ("\xe2\x80\x9c, ") + juce::String (bars) + (bars == 1 ? " Takt" : " Takte")
                  + de (". Ziehen verschiebt (Strg: kopiert), rechter Rand verl\xc3\xa4ngert und wiederholt, Doppelklick benennt um, "
                        "Entf l\xc3\xb6scht (mit Noten), Rechtsklick: Men\xc3\xbc. Klick mit einem anderen gew\xc3\xa4hlten Pattern: ersetzen.");
@@ -1551,28 +1553,34 @@ void DrummedEditor::timerCallback()
     const bool hostTime = t.known.load() && processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone;
     gridState.playheadPpq = hostTime ? juce::jmax (0.0, t.ppq.load()) : -1.0;
 
-    // Taktzaehlung wie in Reaper (Build 75): Reaper kann die Takte versetzt zaehlen (Projekteinstellungen Starttakt/Startzeit).
-    // Zwei Mal pro Sekunde die Taktzahl am Anfang des Takts beim Cursor bei Reaper abfragen, Differenz = Versatz
-    if (hostTime && ++barOffsetTick >= 15)
+    // Taktkarte und Taktzaehlung wie in Reaper (Build 75/76): Taktartwechsel aus Reaper, Takt-Versatz (Projekteinstellungen
+    // Starttakt/Startzeit). Zwei Mal pro Sekunde bei Reaper abfragen. Sonst: eine Taktart vom Host, Zaehlung ab 1
+    if (++barOffsetTick >= 15)
     {
         barOffsetTick = 0;
-        const double bar = gridState.ppqPerBar();
-        const double at = std::floor (juce::jmax (0.0, gridState.editCursor) / bar + 1e-9) * bar + 0.01;
-        int m = 0;
-        if (processor.reaperHost.measureAt (at, m))
+        BarMap map = BarMap::constant (gridState.sigNum, gridState.sigDen);
+        int off = 0;
+        std::vector<ReaperHost::MeasureSeg> segs;
+        if (hostTime && processor.reaperHost.barMap (segs))
         {
-            const int off = m - ((int) std::floor (at / bar) + 1);
-            if (off != barOffset)
-            {
-                barOffset = off;
-                repaint();
-            }
+            map.segs.clear();
+            for (const auto& s : segs)
+                map.segs.push_back ({ s.qn, s.bar, s.num, s.den, s.len });
         }
-    }
-    else if (! hostTime && barOffset != 0)
-    {
-        barOffset = 0;
-        repaint();
+        if (hostTime)
+        {
+            const int k = map.barIndex (juce::jmax (0.0, gridState.editCursor));
+            int m = 0;
+            if (processor.reaperHost.measureAt (map.barQn (k) + 0.01, m))
+                off = m - (k + 1);
+        }
+        if (map != gridState.barMap || off != barOffset)
+        {
+            gridState.barMap = std::move (map);
+            barOffset = off;
+            gridComp.repaint();
+            repaint();
+        }
     }
     // Bildlauf: zentriert = Strich bleibt in der Mitte, Bild fuer Bild = taktweise weiterblaettern, aus = Ansicht bleibt stehen
     if (hostTime && t.playing.load() && follow != 2)
@@ -1581,7 +1589,7 @@ void DrummedEditor::timerCallback()
         if (follow == 0)
             gridState.startPpq = juce::jmax (0.0, ph - view * 0.5);
         else if (ph < gridState.startPpq || ph >= gridState.startPpq + view)
-            gridState.startPpq = std::floor (ph / gridState.ppqPerBar()) * gridState.ppqPerBar();
+            gridState.startPpq = gridState.barMap.barStart (ph);
     }
 
     // Cursor: Im Stillstand folgt er dem Host nur, wenn dieser seine Position aendert (z. B. Klick in Reapers Zeitleiste).
@@ -1695,14 +1703,13 @@ juce::File DrummedEditor::writeMidiFile (int& count)
     if (notes.empty())
         return {};
 
-    const double bar = gridState.ppqPerBar();
     double offset = 0.0;
     if (! gridState.selection.empty())
     {
         double first = notes.front().ppq;
         for (const auto& n : notes)
             first = juce::jmin (first, n.ppq);
-        offset = std::floor (first / bar + 1e-9) * bar;
+        offset = gridState.barMap.barStart (first);            // Taktkarte (Build 76)
     }
 
     constexpr int tpq = 960;
@@ -1712,9 +1719,20 @@ juce::File DrummedEditor::writeMidiFile (int& count)
     auto tempo = juce::MidiMessage::tempoMetaEvent (juce::roundToInt (60000000.0 / bpm));
     tempo.setTimeStamp (0.0);
     seq.addEvent (tempo);
-    auto sig = juce::MidiMessage::timeSignatureMetaEvent (gridState.sigNum, gridState.sigDen);
-    sig.setTimeStamp (0.0);
-    seq.addEvent (sig);
+    // Taktart am Anfang und jeder Taktartwechsel danach (Build 76)
+    {
+        const auto& s0 = gridState.barMap.segAt (offset);
+        auto sig = juce::MidiMessage::timeSignatureMetaEvent (s0.num, s0.den);
+        sig.setTimeStamp (0.0);
+        seq.addEvent (sig);
+        for (const auto& s : gridState.barMap.segs)
+            if (s.qn > offset + 1e-6)
+            {
+                auto m = juce::MidiMessage::timeSignatureMetaEvent (s.num, s.den);
+                m.setTimeStamp ((s.qn - offset) * tpq);
+                seq.addEvent (m);
+            }
+    }
     auto name = juce::MidiMessage::textMetaEvent (3, "Drummed");
     name.setTimeStamp (0.0);
     seq.addEvent (name);
@@ -1897,7 +1915,7 @@ void DrummedEditor::placePattern (double at, std::optional<SongPart> replaced)
         return;
     }
     const double room = next->start - at;
-    const int nextBar = (int) std::round (next->start / gridState.ppqPerBar()) + 1 + barOffset;
+    const int nextBar = gridState.barMap.barIndex (next->start + 1e-6) + 1 + barOffset;
     auto opts = juce::MessageBoxOptions()
                     .withIconType (juce::MessageBoxIconType::QuestionIcon)
                     .withTitle ("Pattern einsetzen")
@@ -2133,7 +2151,6 @@ void DrummedEditor::startPartRename (int idx)
 
 void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<float> d)
 {
-    const double bar = gridState.ppqPerBar();
     const int idx = partAt (d.x);
     partReplaceOnUp = false;
     if (e.mods.isPopupMenu())
@@ -2197,7 +2214,7 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
     {
         clearPartSelection();
         insertOnUp = true;
-        insertBar = std::floor (juce::jmax (0.0, lanePpqAt (d.x)) / bar + 1e-9) * bar;
+        insertBar = gridState.barMap.barStart (juce::jmax (0.0, lanePpqAt (d.x)));   // Taktkarte (Build 76)
     }
     repaintDesign (A.songLane.expanded (2.0f));
 }
@@ -2211,17 +2228,19 @@ void DrummedEditor::songLaneMouseDrag (const juce::MouseEvent&, juce::Point<floa
     if (! partDragged)
         return;
     const auto& p = parts[(size_t) dragPart];
-    const double bar = gridState.ppqPerBar();
+    const auto& bm = gridState.barMap;                              // Taktkarte (Build 76: Taktartwechsel)
     if (partDrag == PartDrag::move)
     {
         double minStart = p.start;                                  // alle gewaehlten zusammen: keiner vor Takt 1
         for (int i : selParts)
             if (i >= 0 && i < (int) parts.size())
                 minStart = juce::jmin (minStart, parts[(size_t) i].start);
-        ghostStart = p.start + juce::jmax (-minStart, std::round ((lanePpqAt (d.x) - partPressPpq) / bar) * bar);
+        const double press = bm.snapToBar (partPressPpq), now = bm.snapToBar (juce::jmax (0.0, lanePpqAt (d.x)));
+        const int nb = bm.barIndex (now + 1e-6) - bm.barIndex (press + 1e-6);
+        ghostStart = p.start + juce::jmax (-minStart, bm.addBars (p.start, nb) - p.start);
     }
     else
-        ghostLen = juce::jmax (bar, std::round ((lanePpqAt (d.x) - p.start) / bar) * bar);
+        ghostLen = juce::jmax (bm.barLen (p.start), bm.snapToBar (lanePpqAt (d.x)) - p.start);
     repaintDesign (A.songLane.expanded (2.0f));
 }
 
@@ -2422,27 +2441,34 @@ void DrummedEditor::drawRuler (juce::Graphics& g)
 {
     const auto R = A.ruler;
     drawScreen (g, R, 5.0f);
-    const double view = gridState.viewPpq(), bar = gridState.ppqPerBar(), beat = gridState.ppqPerBeat();
+    const double view = gridState.viewPpq();
     auto xOf = [&] (double p) { return R.getX() + (float) ((p - gridState.startPpq) / view) * R.getWidth(); };
+    const auto& bm = gridState.barMap;
 
     juce::Graphics::ScopedSaveState st (g);
     g.reduceClipRegion (R.toNearestInt());
-    const bool beats = (beat / view) * R.getWidth() >= 8.0;
-    for (double p = std::floor (gridState.startPpq / beat) * beat; p <= gridState.startPpq + view + 1e-9; p += beat)
+    // Takt fuer Takt nach der Taktkarte (Build 76): Taktstrich mit Nummer wie in Reaper, Schlagstriche nach der Taktart des Takts.
+    // Neue Taktart: steht klein hinter der Nummer
+    for (int b = bm.barIndex (gridState.startPpq); bm.barQn (b) <= gridState.startPpq + view + 1e-9; ++b)
     {
-        const bool isBar = std::abs (std::fmod (p + 1e-7, bar)) < 1e-6;
-        if (! isBar && ! beats)
-            continue;
-        const float x = xOf (p);
-        g.setColour (juce::Colours::white.withAlpha (isBar ? 0.35f : 0.15f));
-        g.fillRect (x, isBar ? R.getY() + 3.0f : R.getBottom() - 5.0f, 1.0f, isBar ? R.getHeight() - 3.0f : 5.0f);
-        if (isBar)
-        {
-            g.setColour (dimCol);
-            g.setFont (interFont (9.5f, true));
-            g.drawText (juce::String ((int) std::round (p / bar) + 1 + barOffset), juce::Rectangle<float> (x + 4.0f, R.getY() + 2.0f, 34.0f, 12.0f),
-                        juce::Justification::centredLeft, false);
-        }
+        const double q = bm.barQn (b), e = bm.barQn (b + 1);
+        const auto& s = bm.segOfBar (b);
+        const double beat = 4.0 / (double) s.den;
+        if ((beat / view) * R.getWidth() >= 8.0)
+            for (double p = q + beat; p < e - 1e-6; p += beat)
+            {
+                g.setColour (juce::Colours::white.withAlpha (0.15f));
+                g.fillRect (xOf (p), R.getBottom() - 5.0f, 1.0f, 5.0f);
+            }
+        const float x = xOf (q);
+        g.setColour (juce::Colours::white.withAlpha (0.35f));
+        g.fillRect (x, R.getY() + 3.0f, 1.0f, R.getHeight() - 3.0f);
+        juce::String label (b + 1 + barOffset);
+        if (s.bar == b && (b > 0 || bm.segs.size() > 1))
+            label << "  " << s.num << "/" << s.den;
+        g.setColour (dimCol);
+        g.setFont (interFont (9.5f, true));
+        g.drawText (label, juce::Rectangle<float> (x + 4.0f, R.getY() + 2.0f, 60.0f, 12.0f), juce::Justification::centredLeft, false);
     }
 
     if (gridState.hasTimeSel())                                  // Zeitauswahl (Build 64)
@@ -2514,12 +2540,11 @@ juce::String DrummedEditor::transportKey() const
     auto& t = processor.transport;
     if (! t.known.load())
         return "-";
-    const int num = t.sigNum.load(), den = juce::jmax (1, t.sigDen.load());
-    const double beatLen = 4.0 / (double) den;
-    const double barStart = t.barStartPpq.load(), inBar = juce::jmax (0.0, t.ppq.load() - barStart);
-    return juce::String ((int) std::floor (barStart / ((double) num * beatLen) + 1e-6)) + "|"
+    const auto& bm = gridState.barMap;                             // wie das Display Position (Taktkarte, Build 76)
+    const double ppq = juce::jmax (0.0, t.ppq.load()), beatLen = bm.beatLen (ppq), inBar = ppq - bm.barStart (ppq);
+    return juce::String (bm.barIndex (ppq) + barOffset) + "|"
          + juce::String ((int) std::floor (inBar / beatLen)) + "|" + juce::String ((int) std::floor (std::fmod (inBar, beatLen) / 0.25)) + "|"
-         + juce::String (t.bpm.load(), 1) + "|" + juce::String (num) + "/" + juce::String (den);
+         + juce::String (t.bpm.load(), 1) + "|" + juce::String (bm.segAt (ppq).num) + "/" + juce::String (bm.segAt (ppq).den);
 }
 
 juce::Rectangle<int> DrummedEditor::scaledInt (juce::Rectangle<float> r) const
@@ -2826,11 +2851,12 @@ void DrummedEditor::drawTransport (juce::Graphics& g)
     juce::String posText ("-"), bpmText ("-"), sigText ("-");
     if (known)
     {
-        const int num = t.sigNum.load(), den = t.sigDen.load();
+        const auto& bm = gridState.barMap;                         // Taktkarte (Build 76), Takt wie in Reaper (Build 75)
+        const double ppq = juce::jmax (0.0, t.ppq.load()), barStart = bm.barStart (ppq);
+        const int num = bm.segAt (ppq).num, den = bm.segAt (ppq).den;
         const double beatLen = 4.0 / (double) den;
-        const double barStart = t.barStartPpq.load(), ppq = t.ppq.load();
         const double inBar = juce::jmax (0.0, ppq - barStart);
-        const int bar = (int) std::floor (barStart / ((double) num * beatLen) + 1e-6) + 1 + barOffset;   // wie Reaper (Build 75)
+        const int bar = bm.barIndex (ppq) + 1 + barOffset;
         const int beat = (int) std::floor (inBar / beatLen) + 1;
         const int six = (int) std::floor (std::fmod (inBar, beatLen) / 0.25) + 1;
         posText = juce::String (bar) + " . " + juce::String (beat) + " . " + juce::String (six);

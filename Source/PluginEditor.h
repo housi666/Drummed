@@ -1,4 +1,4 @@
-// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
