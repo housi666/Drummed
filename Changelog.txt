@@ -1,9 +1,14 @@
-Drummed v0.0.12.8 · Build 69 · 2026-12-13
+Drummed v0.0.12.9 · Build 70 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.9 · Build 70 · 13.12.2026 11:52
+- Neu gebaut ohne inhaltliche Änderung: Setup von Build 69 wurde gesperrt, nachdem Drummed es in Reaper heruntergeladen hatte
+  (Defender-Verlauf: reaper.exe 11:45 bis 11:46, danach auch fertig\ gesperrt). Auslöser ist der Download durch das Plugin.
+  Build 70 von Housi direkt aus fertig\ installieren, nicht über das Update in Drummed. Neuer Update-Weg offen (Entscheid Housi)
 
 v0.0.12.8 · Build 69 · 13.12.2026 11:36
 - Update: Windows-Sicherheit (Defender) hat das Setup von Build 68 als „Program:Win32/Contebrew.A!ml“ eingestuft (Lernmodell, Fehlalarm)
