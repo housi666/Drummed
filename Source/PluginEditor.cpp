@@ -1,4 +1,4 @@
-// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -35,11 +35,10 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     setLookAndFeel (&carbonLnf);
     weaveTile = makeWeaveTile();
 
-    // Kopfzeile: Ansicht, Profil, Ziel-Mapping, Info. Jeder Knopf hat eine Info beim Darueberfahren.
+    // Kopfzeile: Ziel-Mapping, Info. Jeder Knopf hat eine Info beim Darueberfahren.
     // Ansicht Lanes / Kompakt entfernt (Housi 06.12.2026): Kompakt wird nicht gebaut, Lanes allein waere ohne Wahl
     // "Belegte zeigen" entfernt (Housi 06.12.2026, F29): dasselbe macht "Nur belegte" im Fenster Instrumente
-    bProfil   = &makeButton ("Instrumente", colAnsicht, {}, true);
-    bProfil->onClick = [this] { showProfileChoice(); };
+    // Knopf und Fenster Instrumente entfernt (Housi 13.12.2026): Lanes blendet "Aus" im eigenen Mapping aus (Fenster Mappings)
     bZiel     = &makeButton ("EZD3", colZiel, {}, true);
     bZiel->onClick = [this] { showTargetChoice(); };
     updateTargetButton();
@@ -117,7 +116,6 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                                     "Velocity wird mitgespeichert. Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren."), true);
     bSavePattern->onClick = [this] { savePatternFromSelection(); };
     updatePatternButton();
-    updateProfileButton();
 
     // Ausgabe
     bZiehen    = &makeButton (de ("MIDI ziehen"), colAusgabe,
@@ -378,7 +376,6 @@ void DrummedEditor::showMenu()
         { "Update",                  colAusgabe, [] { openUpdateWindow(); },    false, "Programm" },
         { "Changelog",               colInfo,    [] { openChangelogWindow(); }, false, "Programm" },
         { "Mappings",                colZiel,    [this] { openMappings(); },    false, "Programm" },
-        { "Instrumente",             colAnsicht, [this] { openInstruments(); }, false, "Programm" },
         { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
         { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
@@ -622,68 +619,9 @@ void DrummedEditor::lanesChanged()
         gridState.cursorLane = vis.front();
     if (! vis.empty() && ! lay.listed (gridState.selectedLane))
         gridState.selectedLane = vis.front();
-    updateProfileButton();
     repaint();
 }
 
-void DrummedEditor::updateProfileButton()
-{
-    int shown = 0;
-    for (int l = 0; l < numLanes(); ++l)
-        shown += processor.layout.isShown (l) ? 1 : 0;
-    bProfil->setButtonText (processor.laneProfile.isNotEmpty() ? processor.laneProfile : juce::String ("Instrumente"));
-    bProfil->setTooltip (de ("Instrumente: ") + juce::String (shown) + " von " + juce::String (numLanes())
-                         + de (" Lanes eingeblendet") + (processor.laneProfile.isNotEmpty() ? de (" (Vorlage \xe2\x80\x9e") + processor.laneProfile + de ("\xe2\x80\x9c)") : juce::String())
-                         + de (". Klick: Vorlage laden oder Fenster Instrumente \xc3\xb6" "ffnen (Lanes ein- und ausschalten)."));
-}
-
-// Tafel: gespeicherte Vorlagen direkt laden, Standard, Fenster Instrumente
-void DrummedEditor::showProfileChoice()
-{
-    std::vector<ButtonPopup::Item> items;
-    for (const auto& f : LaneProfiles::list())
-    {
-        const auto name = LaneProfiles::nameOf (f);
-        items.push_back ({ name, colAnsicht, [this, f, name]
-                           {
-                               if (LaneProfiles::load (f, processor.layout))
-                               {
-                                   processor.laneProfile = name;
-                                   processor.layout.showLanesWithNotes (gridState.notes);
-                                   lanesChanged();
-                               }
-                           },
-                           name == processor.laneProfile, "Vorlagen" });
-    }
-    items.push_back ({ "Standard (16)", colAnsicht, [this]
-                       {
-                           processor.layout.setStandardShown();
-                           processor.layout.showLanesWithNotes (gridState.notes);
-                           processor.laneProfile = {};
-                           lanesChanged();
-                       }, false, "Instrumente" });
-    items.push_back ({ de ("Instrumente \xe2\x80\xa6"), colAnsicht, [this] { openInstruments(); }, false, "Instrumente" });
-    const int n = (int) items.size();
-    showPopup ("Instrumente", std::move (items), n > 12 ? 3 : n > 6 ? 2 : 1, 190.0f, 28.0f, profilAnchor);
-}
-
-// Fenster Instrumente; Rueckrufe ueber SafePointer, weil das Fenster offen bleiben kann, wenn das Plugin-Fenster schliesst
-void DrummedEditor::openInstruments()
-{
-    juce::Component::SafePointer<DrummedEditor> safe (this);
-    auto* proc = &processor;
-    InstrumentPanel::Callbacks cb;
-    cb.layout = [safe, proc]() -> LaneLayout* { return safe != nullptr ? &proc->layout : nullptr; };
-    cb.lanesWithNotes = [safe] { return safe != nullptr ? safe->lanesWithNotes() : std::set<int>(); };
-    cb.changed = [safe] { if (safe != nullptr) safe->lanesChanged(); };
-    cb.laneName = [safe, proc] (int lane)
-    {
-        return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
-    };
-    cb.profile = [safe, proc] { return safe != nullptr ? proc->laneProfile : juce::String(); };
-    cb.setProfile = [safe, proc] (const juce::String& name) { if (safe != nullptr) { proc->laneProfile = name; safe->updateProfileButton(); } };
-    openInstrumentWindow (std::move (cb));
-}
 
 // Bildlauf beim Abspielen waehlen (global gespeichert)
 void DrummedEditor::showFollowChoice()
@@ -1399,7 +1337,6 @@ void DrummedEditor::timerCallback()
     {
         seenLayoutVersion = processor.layoutVersion.load();
         updateTargetButton();                                    // Projekt geladen: Ziel-Mapping kann anders sein
-        updateProfileButton();
         updateFoldButton();                                      // Klapp-Zustand aus dem Projekt
     }
 
@@ -2369,7 +2306,7 @@ void DrummedEditor::resized()
     // Kopfzeile. Bei schmalem Fenster entfaellt der Titel, damit der Transport Platz hat.
     A.showTitle = W >= 1000.0f;
     A.title = { 24.0f, 16.0f, 172.0f, 40.0f };
-    // Kopfzeile rechts (Wunsch Housi 06.12.2026): Profil, Mapping, ? und Menue auf einer Zeile, gleich hoch, ohne Beschriftungen
+    // Kopfzeile rechts (Wunsch Housi 06.12.2026): Mapping, ? und Menue auf einer Zeile, gleich hoch, ohne Beschriftungen
     A.viewX = W - 16.0f - 30.0f - 6.0f - 30.0f - 8.0f - 150.0f - 8.0f - 112.0f;
     const float tx = A.showTitle ? 210.0f : 24.0f;
     A.transport = { tx, 16.0f, juce::jmax (150.0f, A.viewX - 16.0f - tx), 40.0f };
@@ -2385,8 +2322,8 @@ void DrummedEditor::resized()
     }
 
     const float vx = A.viewX;
-    profilAnchor = { vx, 26.0f, 112.0f, 30.0f };
-    place (*bProfil, profilAnchor);
+
+
     zielAnchor = { vx + 120.0f, 26.0f, 150.0f, 30.0f };
     place (*bZiel, zielAnchor);
     place (*bTipps, { W - 16.0f - 30.0f - 6.0f - 30.0f, 26.0f, 30.0f, 30.0f });

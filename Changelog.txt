@@ -1,9 +1,15 @@
-Drummed v0.0.12.11 · Build 72 · 2026-12-13
+Drummed v0.0.12.12 · Build 73 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.12 · Build 73 · 13.12.2026 12:09
+- Fenster Instrumente entfernt (Entscheid Housi 13.12.2026: „In Mappings aufgehen“). Knopf in der Kopfzeile und Menüeintrag
+  weg; Lanes blendet nur noch „Aus“ im eigenen Mapping aus (mapOff, seit Build 63). Projekte laden immer alle Lanes
+  eingeblendet (shownLanes wird nicht mehr gelesen), laneProfile nicht mehr gespeichert. LaneWindow.h nicht mehr eingebunden
+  (Datei bleibt, Housi löscht selbst). Vorlagen in %APPDATA%\Drummed\Instrumente werden nicht mehr benutzt
 
 v0.0.12.11 · Build 72 · 13.12.2026 12:05
 - Fix Absturz beim Öffnen des Fensters Instrumente (Meldung Housi 13.12.2026: Reaper hängt). Windows-Ereignis: reaper.exe,

@@ -1,4 +1,4 @@
-// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -14,7 +14,6 @@
 #include "ButtonPopup.h"
 #include "MappingWindow.h"
 #include "PatternWindow.h"
-#include "LaneWindow.h"
 
 namespace Drummed
 {
@@ -293,7 +292,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
 
     juce::OwnedArray<Drummed::DisplayButton> buttons;
-    Drummed::DisplayButton *bFold {}, *bProfil {}, *bZiel {}, *bTipps {}, *bMenu {},
+    Drummed::DisplayButton *bFold {}, *bZiel {}, *bTipps {}, *bMenu {},
                            *bPlus {}, *bLock {}, *bZiehen {}, *bUpdate {};
 
     void showMenu();
@@ -302,7 +301,7 @@ private:
     void showTargetChoice();                                    // Ziel-Mapping: mitgelieferte und eigene
     void openMappings();                                        // Fenster Mappings (eigene erstellen, bearbeiten, Import/Export)
     void updateTargetButton();
-    juce::Rectangle<float> zielAnchor, profilAnchor;
+    juce::Rectangle<float> zielAnchor;
     void showPopup (const juce::String& title, std::vector<Drummed::ButtonPopup::Item> items, int columns,
                     float buttonW, float buttonH, juce::Rectangle<float> anchor);
     std::unique_ptr<Drummed::ButtonPopup> popup;               // Knopf-Tafel (Menue, Raster, Hauptnote), liegt ueber dem Fenster
@@ -362,10 +361,6 @@ private:
     void savePatternFromSelection();
     void openPatterns();
 
-    // Instrumente (seit Build 41): alle EZD3-Schlaege als Lanes, ein-/ausblendbar, Vorlagen; Knopf Profil oeffnet die Tafel
-    void showProfileChoice();
-    void openInstruments();
-    void updateProfileButton();
     void lanesChanged();                                       // Auswahl geaendert: neu anordnen, Cursor nachfuehren, zeichnen
     std::set<int> lanesWithNotes() const;
     void updateStyleButton();

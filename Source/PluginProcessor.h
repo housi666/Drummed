@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -104,7 +104,6 @@ public:
 
     // Ansicht (Reihenfolge, zugeklappte Gruppen); nur Message-Thread, im Projekt gespeichert
     Drummed::LaneLayout layout;
-    juce::String laneProfile;                   // Name der zuletzt geladenen Instrument-Vorlage (nur Anzeige), im Projekt gespeichert
     std::atomic<int> layoutVersion { 0 };       // erhoeht, wenn der Host einen Zustand geladen hat
 
     // Host an/aus (runder Knopf mit R): aus = Drummed spielt beim Abspielen keine Noten aus. Im Projekt gespeichert
