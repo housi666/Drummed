@@ -1,4 +1,4 @@
-// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -357,6 +357,7 @@ private:
     // Auswahl im Grid als Pattern speichern, Fenster Patterns. Gewaehltes Pattern = Werkzeug Pattern im Grid.
     Drummed::DisplayButton *bPattern {}, *bSavePattern {};
     juce::String patternKey;                                   // gewaehltes Pattern (leer = keins)
+    int barOffset = 0, barOffsetTick = 0;                      // Takt-Versatz wie in Reaper (Build 75): angezeigter Takt = intern + barOffset
     // Patterns dieses Projekts (Liste rechts, Build 74): gespeicherte (processor.projectPatterns) und in der Song-Spur benutzte
     std::vector<juce::String> projectPatternKeys() const;
     void addProjectPattern (const juce::String& key);

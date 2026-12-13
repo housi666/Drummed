@@ -1,4 +1,4 @@
-// Drummed v0.0.12.3 · Build 64 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
 // Verbindung zu Reaper (nur VST3 in Reaper ab v5.02): Reaper gibt dem Plugin ueber IReaperHostApplication
 // Funktionen seiner Extension-API. Drummed nutzt die Transport-Knoepfe (OnPlayButton, OnPauseButton), setzt
 // den Bearbeitungs-Cursor (SetEditCurPos, seit Build 59), liest und setzt die Zeitauswahl (GetSet_LoopTimeRange2)
@@ -58,6 +58,21 @@ namespace Drummed
         int  repeat() const              { return getSetRepeat != nullptr ? getSetRepeat (-1) : -1; }   // 1 = Loop an
         void toggleRepeat() const        { if (getSetRepeat != nullptr) getSetRepeat (2); }
 
+        // Taktzahl, die Reaper an dieser Position anzeigt (Projekteinstellungen Starttakt und Startzeit eingerechnet, Build 75).
+        // Ueber format_timestr_pos im Format Takte.Schlaege, z. B. "2.4.00". Kein Reaper: false
+        bool measureAt (double qn, int& measure) const
+        {
+            if (formatTimestrPos == nullptr || qnToTime == nullptr)
+                return false;
+            char buf[64] = {};
+            formatTimestrPos (qnToTime (nullptr, qn), buf, (int) sizeof (buf), 2);
+            const auto s = juce::String (buf).trim();
+            if (s.isEmpty() || ! s.containsChar ('.'))
+                return false;
+            measure = s.upToFirstOccurrenceOf (".", false, false).getIntValue();
+            return true;
+        }
+
     private:
         void (*onPlay)()  = nullptr;                                   // Reaper: wie der Play-Knopf
         void (*onPause)() = nullptr;                                   // Reaper: wie der Pause-Knopf (Pause / weiter)
@@ -66,5 +81,6 @@ namespace Drummed
         void (*setEditCurPos) (double time, bool moveView, bool seekPlay) = nullptr;
         void (*loopTimeRange) (void* proj, bool isSet, bool isLoop, double* start, double* end, bool allowAutoSeek) = nullptr;   // GetSet_LoopTimeRange2
         int (*getSetRepeat) (int val) = nullptr;                       // -1 abfragen, 0 aus, 1 an, 2 umschalten
+        void (*formatTimestrPos) (double tpos, char* buf, int bufSize, int mode) = nullptr;   // format_timestr_pos (2 = Takte.Schlaege)
     };
 }
