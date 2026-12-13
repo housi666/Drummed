@@ -1,4 +1,4 @@
-// Drummed v0.0.12.14 · Build 75 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
 // IReaperHostApplication aus dem REAPER-SDK (sdk/reaper_vst3_interfaces.h, github.com/justinfrankel/reaper-sdk),
 // gleich wie in JUCE examples/Plugins/extern/reaper_vst3_interfaces.h. IID dort geprueft (29.11.2026).
 #include "ReaperHost.h"
@@ -40,5 +40,8 @@ void Drummed::ReaperHost::setIHostApplication (Steinberg::FUnknown* host)
     loopTimeRange = reinterpret_cast<void (*) (void*, bool, bool, double*, double*, bool)> (reaper->getReaperApi ("GetSet_LoopTimeRange2"));
     getSetRepeat  = reinterpret_cast<int (*) (int)> (reaper->getReaperApi ("GetSetRepeat"));
     formatTimestrPos = reinterpret_cast<void (*) (double, char*, int, int)> (reaper->getReaperApi ("format_timestr_pos"));
+    countTempoMarkers = reinterpret_cast<int (*) (void*)> (reaper->getReaperApi ("CountTempoTimeSigMarkers"));
+    getTempoMarker = reinterpret_cast<bool (*) (void*, int, double*, int*, double*, double*, int*, int*, bool*)> (reaper->getReaperApi ("GetTempoTimeSigMarker"));
+    measureInfo = reinterpret_cast<double (*) (void*, int, double*, double*, int*, int*, double*)> (reaper->getReaperApi ("TimeMap_GetMeasureInfo"));
     // Kein release(): wie im JUCE-Beispiel (ReaperEmbeddedViewPluginDemo); das Objekt gehoert Reaper und lebt so lange wie Reaper
 }

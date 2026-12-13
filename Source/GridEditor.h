@@ -1,4 +1,4 @@
-// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -16,6 +16,75 @@
 
 namespace Drummed
 {
+    // Taktkarte (Build 76, Taktartwechsel wie in Reaper): Abschnitte mit gleicher Taktlaenge. Jeder Abschnitt beginnt an einem
+    // Taktstrich (qn) mit dem internen Takt-Index bar (0 = erster Takt) und gilt bis zum naechsten Abschnitt, der letzte endlos.
+    // Ohne Reaper: ein Abschnitt mit der Taktart des Hosts (wie bisher).
+    struct BarMap
+    {
+        struct Seg { double qn = 0.0; int bar = 0; int num = 4, den = 4; double len = 4.0;   // len = Taktlaenge in Vierteln
+                     bool operator== (const Seg& o) const { return std::abs (qn - o.qn) < 1e-9 && bar == o.bar && num == o.num && den == o.den
+                                                                   && std::abs (len - o.len) < 1e-9; } };
+        std::vector<Seg> segs { Seg {} };
+
+        static BarMap constant (int num, int den)
+        {
+            BarMap m;
+            m.segs[0].num = juce::jmax (1, num);
+            m.segs[0].den = juce::jmax (1, den);
+            m.segs[0].len = (double) m.segs[0].num * 4.0 / (double) m.segs[0].den;
+            return m;
+        }
+        bool operator== (const BarMap& o) const { return segs == o.segs; }
+        bool operator!= (const BarMap& o) const { return ! (segs == o.segs); }
+
+        const Seg& segAt (double qn) const
+        {
+            size_t i = 0;
+            while (i + 1 < segs.size() && segs[i + 1].qn <= qn + 1e-7)
+                ++i;
+            return segs[i];
+        }
+        const Seg& segOfBar (int bar) const
+        {
+            size_t i = 0;
+            while (i + 1 < segs.size() && segs[i + 1].bar <= bar)
+                ++i;
+            return segs[i];
+        }
+        int barIndex (double qn) const                    // interner Takt-Index an dieser Stelle (vor 0: 0)
+        {
+            const auto& s = segAt (qn);
+            return s.bar + juce::jmax (0, (int) std::floor ((qn - s.qn) / s.len + 1e-7));
+        }
+        double barQn (int bar) const                      // Anfang eines Takts in Vierteln
+        {
+            const auto& s = segOfBar (bar);
+            return s.qn + (double) (bar - s.bar) * s.len;
+        }
+        double barStart (double qn) const { return barQn (barIndex (qn)); }
+        double barEnd (double qn) const   { return barQn (barIndex (qn) + 1); }
+        double barLen (double qn) const   { return segAt (qn).len; }
+        double beatLen (double qn) const  { return 4.0 / (double) segAt (qn).den; }
+        bool isBarLine (double qn) const  { return std::abs (barStart (qn + 1e-6) - qn) < 1e-5; }
+        bool isBeatLine (double qn) const
+        {
+            const double b = beatLen (qn), off = qn - barStart (qn + 1e-6);
+            return std::abs (off - std::round (off / b) * b) < 1e-5;
+        }
+        double snapToBar (double qn) const                // naechster Taktstrich
+        {
+            const double a = barStart (qn), e = barQn (barIndex (qn) + 1);
+            return qn - a < e - qn ? a : e;
+        }
+        double addBars (double qn, int n) const          // qn um n Takte verschieben (ab dem Taktstrich, Rest bleibt)
+        {
+            const int i = barIndex (qn);
+            const double rest = qn - barQn (i);
+            return juce::jmax (0.0, barQn (juce::jmax (0, i + n)) + rest);
+        }
+        int barsBetween (double from, double to) const { return barIndex (to - 1e-6) - barIndex (from) + 1; }
+    };
+
     // Gemeinsamer Zustand von Grid, Velocity-Lane und Hauptfenster
     struct GridState
     {
@@ -28,7 +97,8 @@ namespace Drummed
         double bars = 4.0;                // sichtbare Takte (Zoom)
         int raster = defaultRaster;       // Index in rasters(), Standard 1/16
         int selectedLane = 0;             // Lane fuer die Velocity-Lane
-        int sigNum = 4, sigDen = 4;       // Taktart vom Host
+        int sigNum = 4, sigDen = 4;       // Taktart vom Host (an der Abspielposition)
+        BarMap barMap;                    // Taktstriche (Build 76: Taktartwechsel aus Reaper)
         float scale = 1.0f;               // Entwurf -> Pixel
         double playheadPpq = -1.0;        // < 0: keine Abspielposition
         double editCursor = 0.0;          // Cursor aus der Taktleiste (Einfuegestelle; in Reaper auch dessen Bearbeitungs-Cursor, Build 59)
@@ -50,7 +120,7 @@ namespace Drummed
 
         double ppqPerBar() const  { return (double) sigNum * 4.0 / (double) sigDen; }
         double ppqPerBeat() const { return 4.0 / (double) sigDen; }
-        double viewPpq() const    { return bars * ppqPerBar(); }
+        double viewPpq() const    { return bars * 4.0; }            // Zoom in 4/4-Takten (Build 76: springt nicht bei Taktartwechseln)
         double rasterPpq() const  { return rasters()[(size_t) juce::jlimit (0, (int) rasters().size() - 1, raster)].ppq; }
 
         // Breite des Feldes, in dem eine Note ab ihrer Zeit mittig gezeichnet wird (Entwurf): eine Rasterzelle, aber hoechstens 16.
@@ -116,9 +186,9 @@ namespace Drummed
         {
             const double v = viewPpq();
             if (cursorPpq < startPpq)
-                startPpq = std::floor (cursorPpq / ppqPerBar()) * ppqPerBar();
+                startPpq = barMap.barStart (cursorPpq);
             else if (cursorPpq >= startPpq + v)
-                startPpq = std::floor (cursorPpq / ppqPerBar()) * ppqPerBar() - v + ppqPerBar();
+                startPpq = barMap.barEnd (cursorPpq) - v;
             startPpq = juce::jmax (0.0, startPpq);
         }
 
@@ -341,7 +411,7 @@ namespace Drummed
             }
 
             // Senkrechte Linien: Takt, Schlag, Raster (Rasterlinien nur, wenn sie nicht zu dicht stehen)
-            const double r = st.rasterPpq(), bar = st.ppqPerBar(), beat = st.ppqPerBeat();
+            const double r = st.rasterPpq();
             const bool showRaster = (r / view) * W >= 4.0;
             const double first = std::floor (st.startPpq / r) * r;
             for (double p = first; p <= st.startPpq + view + 1e-9; p += r)
@@ -349,12 +419,22 @@ namespace Drummed
                 const float x = xOf (p);
                 if (x < clip.getX() || x > clip.getRight())
                     continue;
-                const bool isBar = std::abs (std::fmod (p + 1e-7, bar)) < 1e-6;
-                const bool isBeat = std::abs (std::fmod (p + 1e-7, beat)) < 1e-6;
-                if (! isBar && ! isBeat && ! showRaster)
+                const bool isBar = st.barMap.isBarLine (p);                   // Taktkarte (Build 76), Taktstriche unten
+                const bool isBeat = st.barMap.isBeatLine (p);
+                if (isBar || (! isBeat && ! showRaster))
                     continue;
-                g.setColour (juce::Colours::white.withAlpha (isBar ? 0.32f : isBeat ? 0.15f : 0.07f));
-                g.fillRect (x, 0.0f, isBar ? 1.5f : 1.0f, H);
+                g.setColour (juce::Colours::white.withAlpha (isBeat ? 0.15f : 0.07f));
+                g.fillRect (x, 0.0f, 1.0f, H);
+            }
+            // Taktstriche aus der Taktkarte (auch wenn sie nicht auf dem Raster liegen, z. B. 7/8 mit Raster 1/4)
+            for (int b = st.barMap.barIndex (st.startPpq); st.barMap.barQn (b) <= st.startPpq + view + 1e-9; ++b)
+            {
+                const float x = xOf (st.barMap.barQn (b));
+                if (x >= clip.getX() - 2.0f && x <= clip.getRight() + 2.0f)
+                {
+                    g.setColour (juce::Colours::white.withAlpha (0.32f));
+                    g.fillRect (x, 0.0f, 1.5f, H);
+                }
             }
 
             // Taktnummern stehen seit Build 59 in der Taktleiste ueber dem Grid (Hauptfenster)
