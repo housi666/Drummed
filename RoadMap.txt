@@ -1,4 +1,4 @@
-Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Pre-Alpha
+Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
 
 RoadMap
 =======
@@ -241,6 +241,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 13.12.2026 Absturz Fenster Instrumente behoben, Glanz aller Knöpfe im gleichen Takt (Build 72)
 - 13.12.2026 Update lädt über den Browser, Drummed prüft und startet das Setup (Build 71)
 - 13.12.2026 Neu gebaut (Build 70): Setup 69 gesperrt nach Download durch Drummed in Reaper
 - 13.12.2026 Update-Fehlalarm von Windows-Sicherheit (Build 68): klare Meldung, Setup vor Release mit Defender geprüft (Build 69)

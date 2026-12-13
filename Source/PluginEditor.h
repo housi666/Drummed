@@ -1,4 +1,4 @@
-// Drummed v0.0.12.6 · Build 67 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -34,6 +34,7 @@ namespace Drummed
 
         std::function<void()> onClick;
         std::function<bool()> clickable;     // leer = klickbar, sobald onClick gesetzt ist
+        std::function<float()> sweepFn, scaleFn;   // gemeinsames Glanzband (Entwurf) und Massstab des Hauptfensters
 
         bool canClick() const { return onClick != nullptr && (clickable == nullptr || clickable()); }
 
@@ -77,7 +78,18 @@ namespace Drummed
             // Inaktiv: in der eigenen Farbe, aber gedaempft und ohne Leuchten (Wunsch Housi)
             drawGlass (g, r, rad, lit ? colour : colour.withMultipliedBrightness (0.45f).withMultipliedSaturation (0.8f));
             if (lit)
-                drawGloss (g, r, rad, localSweep (r.getRight(), r.getBottom()));
+            {
+                // Gemeinsames Glanzband des Hauptfensters (Entwurfskoordinaten) in Pixel dieses Symbols umrechnen (Build 72;
+                // vorher lief jedes Symbol mit eigenem, schnellem Band)
+                if (sweepFn != nullptr && scaleFn != nullptr && getParentComponent() != nullptr)
+                {
+                    const float k = juce::jmax (0.01f, scaleFn());
+                    const auto o = getPosition().toFloat() / k;
+                    drawGloss (g, r, rad, k * (sweepFn() - glossSlope * o.y - o.x), k * glossBandW);
+                }
+                else
+                    drawGloss (g, r, rad, windowSweep (*this));
+            }
             if (pressed)
             {
                 g.setColour (accent);
