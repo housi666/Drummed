@@ -1,4 +1,4 @@
-// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -272,7 +272,11 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
                                [this] { return juce::Time::getMillisecondCounter() < midiOutLitUntil; },
                                de ("MIDI Out: leuchtet kurz bei jeder Note, die Drummed ausgibt (Kanal 10)")));
     for (auto* l : lamps)
+    {
+        l->sweepFn = [this] { return currentSweep(); };
+        l->scaleFn = [this] { return uiScale(); };
         addAndMakeVisible (l);
+    }
 
     // Eingabefeld zum Umbenennen (Doppelklick auf Lane oder Gruppenkopf)
     nameEditor.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff0b0e18));

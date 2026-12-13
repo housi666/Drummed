@@ -1,9 +1,19 @@
-Drummed v0.0.12.10 · Build 71 · 2026-12-13
+Drummed v0.0.12.11 · Build 72 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.11 · Build 72 · 13.12.2026 12:05
+- Fix Absturz beim Öffnen des Fensters Instrumente (Meldung Housi 13.12.2026: Reaper hängt). Windows-Ereignis: reaper.exe,
+  Drummed.vst3, 0xc0000005 bei 0x3f4fe1. Build 70 mit Debug-Infos nachgebaut (gleicher Code-Abschnitt): juce::Component::setBounds.
+  Ursache: setSize im Konstruktor von InstrumentPanel ruft resized() auf, bevor die Knöpfe angelegt sind (leerer Zeiger).
+  setSize jetzt am Ende, layoutLanes prüft die Knöpfe zusätzlich
+- Glanz der Knöpfe im gemeinsamen Takt (Meldung Housi 13.12.2026): runde Symbole unten (Host, Play, Pause, Loop, Rec, MIDI Out)
+  nehmen das Glanzband des Hauptfensters statt eines eigenen schnellen Bandes. Knöpfe in eigenen Fenstern (Update, Tipps,
+  Mappings, Patterns, Instrumente): Band im selben 11-Sekunden-Takt einmal über das ganze Fenster (windowSweep), mit eigenem
+  Neuzeichnen (vorher stand das Band still und lief je nach Knopfbreite verschieden). localSweep entfernt
 
 v0.0.12.10 · Build 71 · 13.12.2026 11:59
 - Update: Download über den Browser statt im Plugin (Entscheid Housi 13.12.2026). Grund: lädt Drummed das Setup in Reaper

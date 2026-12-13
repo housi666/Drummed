@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
 // Gemeinsamer Display-Stil (aus RoutedMidi uebernommen): dunkel leuchtendes Glas, schraeges Glanzband,
 // Kohlefaser-Gewebe und DisplayButton (Knopf als animiertes Display). Farben Drummed siehe unten.
 #pragma once
@@ -60,7 +60,7 @@ namespace Drummed
     }
 
     // Glanz: festes Licht oben, dazu ein schraeges Lichtband bei sweepX (Lage des Bandes auf Hoehe 0)
-    inline void drawGloss (juce::Graphics& g, juce::Rectangle<float> r, float corner, float sweepX)
+    inline void drawGloss (juce::Graphics& g, juce::Rectangle<float> r, float corner, float sweepX, float bandW = glossBandW)
     {
         juce::Graphics::ScopedSaveState state (g);
         juce::Path clip;
@@ -74,7 +74,7 @@ namespace Drummed
         g.setGradientFill (top);
         g.fillEllipse (e);
 
-        const float bw = glossBandW, sl = glossSlope;
+        const float bw = bandW, sl = glossSlope;
         const float xTop = sweepX - sl * r.getY(), xBot = sweepX - sl * r.getBottom();
         if (xBot < r.getRight() && xTop + bw > r.getX())
         {
@@ -98,20 +98,30 @@ namespace Drummed
         g.drawLine (r.getX() + corner, r.getY() + 1.2f, r.getRight() - corner, r.getY() + 1.2f, 1.0f);
     }
 
-    // Lage des Bandes fuer einzelne Knoepfe ausserhalb des Hauptfensters
-    inline float localSweep (float w, float h)
-    {
-        const float range = w + glossSlope * h + glossBandW;
-        const double t = std::fmod ((double) juce::Time::getMillisecondCounter() / 1000.0 * 150.0 / (double) range, 1.25);
-        return -glossBandW + (float) juce::jmin (1.0, t) * range;
-    }
-
     // Gemeinsames Glanzband des Hauptfensters (Entwurfskoordinaten): ca. 11 Sekunden pro Durchgang, danach kurze Pause.
     // Displays und Knoepfe benutzen dieselbe Funktion, so laeuft das Band ueberall als eine Linie.
     inline float globalSweep (float designW, float designH)
     {
         const double t = std::fmod ((double) juce::Time::getMillisecondCounter() / 11000.0, 1.25);
         return -glossBandW + (float) juce::jmin (1.0, t) * (designW + glossSlope * designH + glossBandW);
+    }
+
+    // Glanzband im gemeinsamen Takt fuer Knoepfe in eigenen Fenstern (Update, Tipps, Mappings, Instrumente ...):
+    // Das Band laeuft im selben Takt wie im Hauptfenster einmal ueber das ganze Fenster, alle Knoepfe als eine Linie.
+    // Rueckgabe: Lage des Bandes in den Koordinaten von c (seit Build 72; vorher lief jeder Knopf mit eigenem Tempo)
+    inline float windowSweep (const juce::Component& c)
+    {
+        const auto* top = c.getTopLevelComponent();
+        if (top == nullptr)
+            return -1.0e6f;
+        const auto o = top->getLocalPoint (&c, juce::Point<int>()).toFloat();
+        return globalSweep ((float) top->getWidth(), (float) top->getHeight()) - glossSlope * o.y - o.x;
+    }
+
+    // Band beruehrt die Flaeche w x h (lokale Koordinaten)? Fuer gezieltes Neuzeichnen
+    inline bool sweepTouches (float sweepX, float w, float h, float bandW = glossBandW)
+    {
+        return sweepX - glossSlope * h < w + 2.0f && sweepX + bandW > -2.0f;
     }
 
     // Kohlefasergewebe: Kachel 12 x 12, Faeden wechselnd waagerecht und senkrecht
@@ -169,7 +179,7 @@ namespace Drummed
 
     // Knopf als animiertes Display: Glas in einer Farbe, Text oder Symbol, laufender Glanz.
     // Klick-Animation nach Regelwerk: Rand und Text in Akzentfarbe, Text 1 px tiefer, Ausloesen beim Loslassen (juce::Button-Standard).
-    class DisplayButton : public juce::Button
+    class DisplayButton : public juce::Button, private juce::Timer
     {
     public:
         using IconFn = std::function<void (juce::Graphics&, juce::Rectangle<float>, juce::Colour)>;
@@ -195,7 +205,12 @@ namespace Drummed
             mapRect = visual;
             mapOrigin = origin;
             sweepFn = std::move (sweep);
+            stopTimer();                                // Hauptfenster: dessen Timer zeichnet das Band neu
         }
+
+        // Eigene Fenster: Band im gemeinsamen Takt laufen lassen (nur neu zeichnen, solange es den Knopf beruehrt)
+        void visibilityChanged() override        { updateGlossTimer(); }
+        void parentHierarchyChanged() override   { updateGlossTimer(); }
 
         void paintButton (juce::Graphics& g, bool over, bool down) override
         {
@@ -257,10 +272,35 @@ namespace Drummed
             }
 
             if (on)
-                drawGloss (g, r, corner, mapped ? sweepFn() : localSweep (r.getRight(), r.getBottom()));
+                drawGloss (g, r, corner, mapped ? sweepFn() : windowSweep (*this));
         }
 
     private:
+        void updateGlossTimer()
+        {
+            if (mapScale <= 0.0f && isShowing())
+            {
+                if (! isTimerRunning())
+                    startTimerHz (30);
+            }
+            else
+                stopTimer();
+        }
+
+        void timerCallback() override
+        {
+            if (! isShowing())
+            {
+                stopTimer();
+                return;
+            }
+            const bool touch = isEnabled() && sweepTouches (windowSweep (*this), (float) getWidth(), (float) getHeight());
+            if (touch || wasTouched)
+                repaint();
+            wasTouched = touch;
+        }
+
+        bool wasTouched = false;
         juce::Colour glow;
         IconFn icon;
         bool marked = false, round = false;

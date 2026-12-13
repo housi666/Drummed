@@ -1,4 +1,4 @@
-// Drummed v0.0.10.1 · Build 42 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
 // Fenster "Instrumente" (Wunsch Housi 05.12.2026): alle Schlaege aus dem EZD3-Mapping als Lanes, einzeln ein- und ausblendbar.
 // Die Auswahl gilt fuer das Projekt (im Projekt gespeichert). Als Vorlage speicherbar und in jedem Projekt ladbar:
 // %APPDATA%\Drummed\Instrumente\*.drummedlanes (JSON: eingeblendete Lanes, Reihenfolge der Lanes und Gruppen).
@@ -86,7 +86,7 @@ namespace Drummed
 
         explicit InstrumentPanel (Callbacks callbacks) : cb (std::move (callbacks))
         {
-            setSize (980, 680);
+            // Groesse erst am Ende setzen: resized() positioniert die Knoepfe, die es vorher noch nicht gibt (Absturz in Reaper, fix Build 72)
             styleTitle (title, "INSTRUMENTE");
             styleText (info, 12.0f);
             styleText (status, 12.0f);
@@ -139,6 +139,7 @@ namespace Drummed
                 addAndMakeVisible (c);
             rebuildPresets();
             refresh();
+            setSize (980, 680);
         }
 
         void resized() override
@@ -234,6 +235,8 @@ namespace Drummed
             for (int g : order)
             {
                 lanesContent.headers.push_back ({ g, y });
+                if (g * 2 + 1 >= groupButtons.size())
+                    continue;
                 groupButtons[g * 2]->setBounds (w - 128, y + 2, 60, 22);
                 groupButtons[g * 2 + 1]->setBounds (w - 62, y + 2, 60, 22);
                 y += 30;
@@ -243,7 +246,8 @@ namespace Drummed
                 else                { for (int l = 0; l < numLanes(); ++l) if (laneDefs()[(size_t) l].group == g) lanes.push_back (l); }
                 for (int l : lanes)
                 {
-                    laneButtons[l]->setBounds ((k % cols) * (bw + gap), y + (k / cols) * (bh + gap), bw, bh);
+                    if (auto* b = laneButtons[l])
+                        b->setBounds ((k % cols) * (bw + gap), y + (k / cols) * (bh + gap), bw, bh);
                     ++k;
                 }
                 y += ((k + cols - 1) / cols) * (bh + gap) + 10;
