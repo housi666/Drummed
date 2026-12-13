@@ -1,6 +1,9 @@
-Drummed v0.0.12.9 · Build 70 · 2026-12-13 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.12.10 · Build 71 · 13.12.2026
+- besser: Updates lädt jetzt der Browser. Drummed findet das Setup im Download-Ordner, prüft es und startet es auf Knopfdruck
 
 # v0.0.12.9 · Build 70 · 13.12.2026
 - intern: Neu gebaut, weil Windows-Sicherheit das Setup von Build 69 gesperrt hat

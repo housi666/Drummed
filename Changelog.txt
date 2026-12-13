@@ -1,9 +1,17 @@
-Drummed v0.0.12.9 · Build 70 · 2026-12-13
+Drummed v0.0.12.10 · Build 71 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.10 · Build 71 · 13.12.2026 11:59
+- Update: Download über den Browser statt im Plugin (Entscheid Housi 13.12.2026). Grund: lädt Drummed das Setup in Reaper
+  selbst, sperrt Windows-Sicherheit es als Contebrew.A!ml (Build 68 und 69). „Herunterladen“ öffnet den Download im
+  Standard-Browser, Drummed beobachtet den Download-Ordner (Registry User Shell Folders, auch „Name (1).exe“), prüft Grösse
+  und SHA-256 und gibt erst dann „Installieren“ frei (vor dem Start nochmals geprüft). Knöpfe „Im Browser laden“ und
+  „Datei wählen“ (falls das Setup woanders liegt). Eigener Downloader (Temp\Drummed-Update) entfernt.
+  Abweichung vom Regelwerk (Update-Funktion lädt im Programm): Vorschlag R10 in Regelwerk-Vorschlag.txt
 
 v0.0.12.9 · Build 70 · 13.12.2026 11:52
 - Neu gebaut ohne inhaltliche Änderung: Setup von Build 69 wurde gesperrt, nachdem Drummed es in Reaper heruntergeladen hatte

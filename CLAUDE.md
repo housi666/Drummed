@@ -1,4 +1,4 @@
-Drummed v0.0.12.8 · Build 69 · 2026-12-13 · CLAUDE.md
+﻿Drummed v0.0.12.10 · Build 71 · 2026-12-13 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -24,7 +24,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   ButtonPopup.h (Knopf-Tafel für Menü und Auswahlen; Auswahlen immer so, keine Windows-Menüs), DisplayStyle.h (Glas, Glanz, Farben),
   CarbonLookAndFeel.h (Schriften aus ..\Fonts), Settings.h (%APPDATA%\Drummed), Umlaut.h (Umlaute als UTF-8-Escape mit de()),
   ReaperHost.h/.cpp (Reaper-Transport Play/Pause über IReaperHostApplication, nur VST3 in Reaper),
-  UpdateChecker.h + UpdateWindow.h (Update), Diagnose.h (Messprotokoll, Menü > Fehlersuche, schreibt Dokumente\Drummed\Diagnose.txt;
+  UpdateChecker.h + UpdateWindow.h (Update; Download über den Browser seit Build 71, Drummed prüft im Download-Ordner), Diagnose.h (Messprotokoll, Menü > Fehlersuche, schreibt Dokumente\Drummed\Diagnose.txt;
   Achtung: Claude sieht %APPDATA% nur umgeleitet (App-Paket), echte Dateien dort sind für Claude unsichtbar), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.
