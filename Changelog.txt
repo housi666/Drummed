@@ -1,9 +1,18 @@
-Drummed v0.0.12.7 · Build 68 · 2026-12-06
+Drummed v0.0.12.8 · Build 69 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.8 · Build 69 · 13.12.2026 11:36
+- Update: Windows-Sicherheit (Defender) hat das Setup von Build 68 als „Program:Win32/Contebrew.A!ml“ eingestuft (Lernmodell, Fehlalarm)
+  und beim Herunterladen entfernt; Drummed meldete dann „Prüfsumme stimmt nicht“ (Meldung Housi 13.12.2026). Tritt seit dem
+  Defender-Update vom 12./13.12.2026 auf (Erkennung 1.465.60/69, nach Windows-Update KB5143579). Test: gleiches Setup-Skript mit
+  anderer Versionsnummer wird nicht erkannt, betroffen ist nur diese eine Datei. Keine Hinweise auf Manipulation (GitHub-Datei,
+  Commits, Zugriffe geprüft; Drummed.exe und VST3 sauber).
+- Download-Fenster meldet jetzt „Von Windows-Sicherheit blockiert“, wenn die Datei nach dem Speichern fehlt oder gesperrt ist
+- Ablauf: vor jedem Release das Setup mit Defender prüfen (MpCmdRun -DisableRemediation), bei Treffer nicht hochladen
 
 v0.0.12.7 · Build 68 · 06.12.2026 17:39
 - Grid: Höhen-Zoom der Lanes (Wunsch Housi 06.12.2026). Alt + Mausrad im Grid oder Strg/Alt + Mausrad über der Lane-Liste ändert

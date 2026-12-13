@@ -1,4 +1,4 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.12.8 · Build 69 · 2026-12-13 · Pre-Alpha
 // Update-Fenster (Einstellung "automatisch pruefen", Knopf "Update suchen") und Download-Fenster mit Ladebalken.
 // Aus RoutedMidi uebernommen. Regelwerk: neuestes GitHub-Release, nie automatisch laden oder installieren,
 // SHA-256-Pruefung, "Installieren" erst nach fertigem und geprueftem Download. Benutzerdaten in %APPDATA% bleiben.
@@ -98,7 +98,15 @@ namespace Drummed
                 return fail (de ("Keine Pr\xc3\xbc" "fsumme im Release - Datei verworfen"));
             }
 
+            // Windows-Sicherheit (Defender) entfernt oder sperrt die Datei manchmal gleich nach dem Speichern (Fehlalarm,
+            // erlebt 13.12.2026 mit Build 68). Dann klar melden statt "Pruefsumme stimmt nicht" (Build 69)
+            juce::Thread::sleep (300);
             juce::FileInputStream fis (target);
+            if (! target.existsAsFile() || ! fis.openedOk() || target.getSize() != received.load())
+            {
+                target.deleteFile();
+                return fail (de ("Von Windows-Sicherheit blockiert. Setup direkt von GitHub laden (Releases) oder den Schutzverlauf pr\xc3\xbc" "fen."));
+            }
             const auto hash = juce::SHA256 (fis).toHexString();
             if (! hash.equalsIgnoreCase (info.sha256.trim()))
             {
