@@ -1,4 +1,4 @@
-Drummed v0.0.12.9 · Build 70 · 2026-12-13 · Pre-Alpha
+Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Pre-Alpha
 
 RoadMap
 =======
@@ -62,6 +62,9 @@ Mittel
 Optional
 [ ]
 Zukunft
+[ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
+    und zeigt einen echten Herausgeber. Zum Beispiel Open-Source-Zertifikat (Certum o. ä.), Preise und Bedingungen prüfen.
+    Gilt für alle Plugins (RoutedMidi, Shuttered)
 [ ] Zusatztool nur zum Erstellen und Verwalten von Patterns (Housi 06.12.2026): Patterns öffnen, MIDI-Dateien hineinziehen,
     Noten aus Drummed hineinziehen. Details siehe PATTERNS
 [ ] Mappingwahl: Cubase, Reaper usw. (Housi 06.12.2026): Notennamen-Schreibweise wählbar, weil die DAWs die Oktaven
@@ -238,7 +241,8 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
-- 13.12.2026 Neu gebaut (Build 70): Setup 69 gesperrt nach Download durch Drummed in Reaper. Offen: Update-Weg ohne Download im Plugin
+- 13.12.2026 Update lädt über den Browser, Drummed prüft und startet das Setup (Build 71)
+- 13.12.2026 Neu gebaut (Build 70): Setup 69 gesperrt nach Download durch Drummed in Reaper
 - 13.12.2026 Update-Fehlalarm von Windows-Sicherheit (Build 68): klare Meldung, Setup vor Release mit Defender geprüft (Build 69)
 - 06.12.2026 Höhen-Zoom der Lanes (Build 68)
 - 06.12.2026 Mehrere Songteile wählen und zusammen verschieben (Build 67)

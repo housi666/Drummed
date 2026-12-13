@@ -1,4 +1,4 @@
-Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -102,7 +102,7 @@ Der Knopf mit den drei Strichen öffnet das Menü als Tafel mit Knöpfen: Update
 Drummed als erstes FX in die Spur setzen, das Drum-Plugin (EZdrummer 3 oder MT Power Drum Kit 2) danach.
 
 ## Updates
-Unter Menü > Update suchst du nach einer neuen Version. Heruntergeladen wird nur auf Knopfdruck, „Installieren“ ist erst klickbar, wenn der Download fertig und mit der Prüfsumme (SHA-256) geprüft ist. Die automatische Prüfung beim Öffnen ist standardmässig aus. Deine Einstellungen bleiben beim Update erhalten.
+Unter Menü > Update suchst du nach einer neuen Version. „Herunterladen“ öffnet den Download im Browser. Drummed findet das Setup danach im Download-Ordner und prüft es mit der Prüfsumme (SHA-256), erst dann ist „Installieren“ klickbar. Liegt das Setup woanders, wählst du es mit „Datei wählen“. Die automatische Prüfung beim Öffnen ist standardmässig aus. Deine Einstellungen bleiben beim Update erhalten.
 
 ## Phase: Pre-Alpha
 Drummed ist in der Pre-Alpha-Phase. Funktionen können sich ändern oder fehlen noch.

@@ -1,4 +1,4 @@
-Drummed v0.0.4.0 · Build 29 · 2026-11-28 · Vorschlag für die Regelwerk-Tabelle „Rules“ (v1.2)
+Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Vorschlag für die Regelwerk-Tabelle „Rules“ (v1.2)
 
 Regelwerk-Vorschlag aus Drummed
 ===============================
@@ -39,3 +39,8 @@ R8 · Dateien · Texte der Fenster (Tipps, Changelog im Programm, Rechtstexte) a
 
 R9 · Bedienung · Vorhören: Klick auf den Namen eines Instruments bzw. einer Spur sendet die zugehörige Note.
      · Schnelles Prüfen des Mappings · Wunsch Housi in Drummed, 28.11.2026 · Vorschlag für Plugins mit MIDI-Ausgabe
+
+R10 · Update · Das Setup lädt der Browser, nicht das Programm selbst. Das Programm öffnet den Download im Standard-Browser,
+     findet die Datei im Download-Ordner, prüft SHA-256 und startet sie erst auf Knopfdruck („Installieren“).
+     · Lädt ein Plugin in Reaper eine .exe selbst, sperrt Windows-Sicherheit sie (Contebrew.A!ml, Drummed Build 68/69, 13.12.2026)
+     · Entscheid Housi in Drummed, 13.12.2026 · Vorschlag (betrifft vermutlich RoutedMidi und Shuttered)
