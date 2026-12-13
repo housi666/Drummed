@@ -1,4 +1,4 @@
-Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
+Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
 
 RoadMap
 =======
@@ -60,6 +60,8 @@ Wichtig
 Mittel
 [ ]
 Optional
+[ ] Überflüssig (C, 13.12.2026): LaneWindow.h (Fenster Instrumente, seit Build 73 nicht mehr benutzt) und der Ordner
+    %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
 [ ]
 Zukunft
 [ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
@@ -241,6 +243,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 13.12.2026 Fenster Instrumente entfernt, Ausblenden nur noch über eigenes Mapping (Build 73)
 - 13.12.2026 Absturz Fenster Instrumente behoben, Glanz aller Knöpfe im gleichen Takt (Build 72)
 - 13.12.2026 Update lädt über den Browser, Drummed prüft und startet das Setup (Build 71)
 - 13.12.2026 Neu gebaut (Build 70): Setup 69 gesperrt nach Download durch Drummed in Reaper

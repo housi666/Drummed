@@ -1,4 +1,4 @@
-Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -27,11 +27,8 @@ Rechts unter „Patterns“ den Knopf klicken und ein Pattern wählen: Damit ist
 ## Songteile (Song-Spur)
 Unter der Taktleiste liegt die Song-Spur. Klick an einen Takt öffnet die Pattern-Tafel: Das gewählte Pattern wird dort als Songteil eingesetzt, seine Noten landen im Grid und ersetzen, was im Bereich stand. Den Block ziehen verschiebt ihn samt Noten (Strg + Ziehen kopiert). Strg + Klick nimmt weitere Blöcke dazu oder wieder weg, Shift + Klick wählt alle Blöcke bis zum angeklickten: Ziehen, Kopieren und Löschen gelten dann für alle gewählten. Den rechten Rand ziehen verlängert oder kürzt ihn taktweise, beim Verlängern wiederholt sich der erste Durchgang. Doppelklick benennt um (gleicher Name = gleiche Farbe), Entf löscht den Block mit seinen Noten, Rechtsklick zeigt Umbenennen, Kopie dahinter und Löschen. Die Noten bleiben normale Noten im Grid: Änderst du sie, ändert sich nur dieser Block. Noten ohne Block sind weiter erlaubt. Rückgängig wirkt auf alles.
 
-## Instrumente ein- und ausschalten
-Drummed kennt alle 66 Schläge aus dem EZdrummer-3-Mapping, z. B. Crash 1 bis 4, Splash, China Muted, Ride Edge, Rimshots der Toms, alle Hi-Hat-Öffnungen und Percussion. Standardmässig sind alle eingeschaltet und stehen links; was du nicht brauchst, schaltest du aus. Der Knopf unter „Profil“ oben öffnet eine Tafel: gespeicherte Vorlagen direkt laden, „Standard (16)“ oder „Instrumente …“. Im Fenster Instrumente schaltest du jede Lane einzeln ein oder aus (heller Knopf mit Amber-Rand = ein), je Gruppe mit „Alle“ und „Keine“, unten mit „Standard (16)“, „Alle einschalten“ und „Nur belegte“. Die Auswahl gilt für dieses Projekt und wird darin gespeichert. Lanes mit Noten bleiben immer eingeschaltet, damit keine unsichtbaren Noten gespielt werden.
-
-## Instrument-Vorlagen
-Im Fenster Instrumente speichert „Als Vorlage speichern“ die aktuelle Auswahl samt Reihenfolge der Lanes und Gruppen unter einem Namen (gleicher Name ersetzt die Vorlage). In jedem Projekt lädst du sie wieder: in der Tafel unter „Profil“ direkt oder im Fenster mit Vorlage wählen und „Laden“. Der Profil-Knopf zeigt den Namen der geladenen Vorlage; änderst du danach etwas von Hand, steht dort wieder „Instrumente“.
+## Instrumente ein- und ausblenden
+Drummed kennt alle 66 Schläge aus dem EZdrummer-3-Mapping, z. B. Crash 1 bis 4, Splash, China Muted, Ride Edge, Rimshots der Toms, alle Hi-Hat-Öffnungen und Percussion. Links stehen alle. Was du nicht brauchst, blendest du über ein eigenes Mapping aus: Menü > Mappings, ein Mapping kopieren und die Lanes, die du nicht brauchst, auf „Aus“ stellen. Wählst du dieses Mapping für die Spur (MAP oben), verschwinden diese Lanes links, solange sie keine Noten haben. Das gilt in allen Projekten mit diesem Mapping. Bei den mitgelieferten Mappings (EZD3, MT Power usw.) bleiben alle Lanes sichtbar.
 
 ## Lanes scrollen
 Haben nicht alle eingeschalteten Lanes Platz, scrollt das Mausrad über der Liste links die Lanes nach oben und unten (rechts in der Liste zeigt ein schmaler Balken, wo du bist). Im Grid scrollt Umschalt + Mausrad die Lanes. Mit den Pfeiltasten hoch und runter kommt die Lane des Cursors automatisch ins Bild.

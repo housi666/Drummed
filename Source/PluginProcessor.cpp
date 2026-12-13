@@ -1,4 +1,4 @@
-// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -188,8 +188,6 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
     xml.setAttribute ("shownLanes", layout.shownToString());               // eingeblendete Lanes (seit Build 41)
     xml.setAttribute ("shownVer", 2);                                       // 2 = ab Build 42 (Standard: alle Lanes)
     xml.setAttribute ("laneH", (double) layout.laneH);                      // Hoehen-Zoom der Lanes (Build 68)
-    if (laneProfile.isNotEmpty())
-        xml.setAttribute ("laneProfile", laneProfile);                    // Name der zuletzt geladenen Instrument-Vorlage
     xml.setAttribute ("hostOn", hostOn.load());
     xml.setAttribute ("target", Drummed::targetDef (target.load()).key);   // "ezd3", "mtpower" oder Schluessel aus DrumMaps.json
     if (Drummed::targetCustom (target.load()))                              // Kopie des eigenen Mappings (fuer andere Rechner)
@@ -300,16 +298,10 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
     layout.laneH = juce::jlimit (Drummed::LaneLayout::minLaneH, Drummed::LaneLayout::maxLaneH, (float) xml->getDoubleAttribute ("laneH", Drummed::laneRowH));
     layout.fromStrings (xml->getStringAttribute ("groupOrder"), xml->getStringAttribute ("collapsed"));
     layout.laneOrderFromString (xml->getStringAttribute ("laneOrder"));
-    layout.shownFromString (xml->getStringAttribute ("shownLanes"));      // fehlt (vor Build 41): alle Lanes
-    {
-        // Build 41 hat ungewollt nur die 16 Standard-Lanes eingeschaltet gespeichert: dann alle einschalten (fix Build 42)
-        Drummed::LaneLayout standard;
-        standard.setStandardShown();
-        if (xml->getIntAttribute ("shownVer", 1) < 2 && layout.shownToString() == standard.shownToString())
-            layout.setAllShown();
-    }
+    // Fenster Instrumente entfernt (Housi 13.12.2026): immer alle Lanes eingeblendet, ausgeblendet wird nur noch
+    // ueber "Aus" im eigenen Mapping (LaneLayout::mapOff). Gespeicherte Auswahl (shownLanes) wird nicht mehr gelesen.
+    layout.setAllShown();
     layout.showLanesWithNotes (pattern.get());                             // Lanes mit Noten immer sichtbar
-    laneProfile = xml->getStringAttribute ("laneProfile");
     hostOn.store (xml->getBoolAttribute ("hostOn", true));
     // Eigenes Mapping: fehlt es hier (anderer Rechner, geloescht), wird die Kopie aus dem Projekt uebernommen und global
     // gespeichert. Gibt es den Schluessel schon, gilt das globale Mapping.
