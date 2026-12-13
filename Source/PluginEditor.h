@@ -1,4 +1,4 @@
-// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -6,6 +6,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <optional>
 #include "PluginProcessor.h"
 #include "CarbonLookAndFeel.h"
 #include "DisplayStyle.h"
@@ -167,6 +168,7 @@ public:
     bool keyPressed (const juce::KeyPress&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;   // Doppelklick auf Lane oder Gruppenkopf: umbenennen
     void mouseMove (const juce::MouseEvent&) override;          // Mauszeiger ueber der Grenze Lanes/Grid
+    void mouseExit (const juce::MouseEvent&) override;          // Vorschau der Pattern-Liste zuruecksetzen
     juce::String getTooltip() override;                          // Infos fuer gezeichnete Flaechen (Lane-Liste, Displays)
 
 private:
@@ -259,11 +261,13 @@ private:
     int partAt (float x) const;
     void publishParts();
     void clearSongRange (double from, double to);                // Noten und Bloecke im Bereich [from, to) entfernen bzw. kuerzen
-    void insertPart (const juce::String& patternKey, double at);
+    void insertPattern (const juce::String& key, double at, double len, std::optional<Drummed::SongPart> replaced);
+    void placePattern (double at, std::optional<Drummed::SongPart> replaced = std::nullopt);   // gewaehltes Pattern setzen (Nachfrage bei Ueberlappung)
+    void askReplacePart (const Drummed::SongPart& old);
+    bool partReplaceOnUp = false;                                // Klick (ohne Ziehen) auf Block: Ersetzen anbieten
     void moveParts (std::set<int> idx, double delta, bool copy); // mehrere zusammen verschieben oder kopieren
     void resizePart (int idx, double newLen);
     void deleteParts (std::set<int> idx);
-    void showInsertMenu (double at);
     void showPartMenu (int idx);
     void startPartRename (int idx);
     void songLaneMouseDown (const juce::MouseEvent&, juce::Point<float> d);
@@ -281,7 +285,7 @@ private:
     {
         bool showTitle = true;
         float viewX = 0, rightX = 0, rightW = 236;
-        juce::Rectangle<float> title, transport, song, ruler, songLane, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor;
+        juce::Rectangle<float> title, transport, song, ruler, songLane, lanes, grid, velo, styleBox, outlier, knob, status, phase, footerVersion, patternAnchor, patternList, patternPreview;
         juce::Rectangle<float> tPos, tBpm, tSig;   // drei Displays im Bereich transport (Position, Tempo, Taktart)
     } A;
 
@@ -353,6 +357,17 @@ private:
     // Auswahl im Grid als Pattern speichern, Fenster Patterns. Gewaehltes Pattern = Werkzeug Pattern im Grid.
     Drummed::DisplayButton *bPattern {}, *bSavePattern {};
     juce::String patternKey;                                   // gewaehltes Pattern (leer = keins)
+    // Patterns dieses Projekts (Liste rechts, Build 74): gespeicherte (processor.projectPatterns) und in der Song-Spur benutzte
+    std::vector<juce::String> projectPatternKeys() const;
+    void addProjectPattern (const juce::String& key);
+    void removeProjectPattern (const juce::String& key);
+    void drawPatternList (juce::Graphics&);
+    void drawPatternPreview (juce::Graphics&);
+    int patternRowAt (juce::Point<float> d) const;              // Zeile der Liste (Index in projectPatternKeys) oder -1
+    void patternListMouseDown (const juce::MouseEvent&, juce::Point<float> d);
+    float patternListScroll = 0.0f;
+    juce::String hoverPatternKey;                              // Maus ueber einer Zeile: Vorschau zeigt dieses Pattern
+    static constexpr float patternRowH = 24.0f;
     int seenPatternLibVersion = -1;
     void showPatternChoice();
     void choosePattern (const juce::String& key);

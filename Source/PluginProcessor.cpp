@@ -1,4 +1,4 @@
-// Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -231,6 +231,9 @@ void DrummedProcessor::getStateInformation (juce::MemoryBlock& destData)
         e->setAttribute ("pattern", p.patternKey);
         e->setAttribute ("plen", p.patternLen);
     }
+    auto* ppXml = xml.createNewChildElement ("ProjectPatterns");          // Patterns dieses Projekts (Liste rechts, Build 74)
+    for (const auto& k : projectPatterns)
+        ppXml->createNewChildElement ("P")->setAttribute ("key", k);
     copyXmlToBinary (xml, destData);
     if (Drummed::Diag::enabled())
         Drummed::Diag::log ("Zustand gespeichert (Host fragt ab): " + Drummed::Diag::ms (Drummed::Diag::now() - diagStart)
@@ -268,6 +271,10 @@ void DrummedProcessor::setStateInformation (const void* data, int sizeInBytes)
             parts.push_back (p);
         }
     song.set (std::move (parts));
+    projectPatterns.clear();
+    if (auto* ppXml = xml->getChildByName ("ProjectPatterns"))
+        for (auto* e : ppXml->getChildIterator())
+            projectPatterns.addIfNotAlreadyThere (e->getStringAttribute ("key"));
 
     // Hauptnoten je Lane (aeltere Projekte ohne Eintrag: Standardnote)
     resetLaneNotes();

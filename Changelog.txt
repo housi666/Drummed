@@ -1,9 +1,18 @@
-Drummed v0.0.12.12 · Build 73 · 2026-12-13
+Drummed v0.0.12.13 · Build 74 · 2026-12-13
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.13 · Build 74 · 13.12.2026 13:01
+- Patterns rechts (Wunsch Housi 13.12.2026): Liste der Patterns dieses Projekts (eingesetzte und gewählte, gespeichert
+  im Projekt als ProjectPatterns), Klick wählt, Rechtsklick entfernt aus dem Projekt. Darunter Vorschau der Noten als
+  Mini-Grid (Pattern unter der Maus, sonst das gewählte). Knopf „Pattern“ zeigt alle verfügbaren, Klick holt ins Projekt.
+  Knopf „Pattern wählen“ entfernt
+- Song-Spur: Klick auf leere Stelle setzt das gewählte Pattern ohne Tafel (showInsertMenu entfernt). Reicht es in das
+  nächste: Nachfrage Kürzen / Überschreiben / Abbrechen. Klick auf bestehendes mit anderem gewähltem Pattern: Nachfrage Ersetzen
+- „Songteil“ heisst in der Oberfläche jetzt „Pattern“ (Song-Spur, Infos, Tipps)
 
 v0.0.12.12 · Build 73 · 13.12.2026 12:09
 - Fenster Instrumente entfernt (Entscheid Housi 13.12.2026: „In Mappings aufgehen“). Knopf in der Kopfzeile und Menüeintrag

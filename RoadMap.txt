@@ -1,4 +1,4 @@
-Drummed v0.0.12.12 · Build 73 · 2026-12-13 · Pre-Alpha
+Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
 
 RoadMap
 =======
@@ -243,6 +243,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 13.12.2026 Patterns: Liste des Projekts rechts mit Vorschau, Knopf Pattern, Song-Spur setzt ohne Tafel (Nachfrage bei Überschreiben und Überlappen), Songteil heisst Pattern (Build 74)
 - 13.12.2026 Fenster Instrumente entfernt, Ausblenden nur noch über eigenes Mapping (Build 73)
 - 13.12.2026 Absturz Fenster Instrumente behoben, Glanz aller Knöpfe im gleichen Takt (Build 72)
 - 13.12.2026 Update lädt über den Browser, Drummed prüft und startet das Setup (Build 71)
