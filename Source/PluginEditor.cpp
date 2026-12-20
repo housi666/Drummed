@@ -1,4 +1,4 @@
-// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.16 · Build 77 · 2026-12-20 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1559,7 +1559,7 @@ void DrummedEditor::timerCallback()
     {
         barOffsetTick = 0;
         BarMap map = BarMap::constant (gridState.sigNum, gridState.sigDen);
-        int off = 0;
+        int off = hostTime ? barOffset : 0;                       // anderes Projekt aktiv: Versatz behalten (Build 77)
         std::vector<ReaperHost::MeasureSeg> segs;
         if (hostTime && processor.reaperHost.barMap (segs))
         {
@@ -1597,10 +1597,13 @@ void DrummedEditor::timerCallback()
     if (hostTime && ! t.playing.load())
     {
         const double hp = juce::jmax (0.0, t.ppq.load());
-        if (lastHostPpq >= 0.0 && std::abs (hp - lastHostPpq) > 1e-6 && std::abs (hp - gridState.editCursor) > 1e-4)
-            setEditCursor (hp, false);                           // (Rundung Viertel -> Sekunden -> Viertel nicht als Bewegung werten)
-        else if (lastHostPpq < 0.0)
-            setEditCursor (hp, false);                           // erster Wert vom Host
+        if ((lastHostPpq >= 0.0 && std::abs (hp - lastHostPpq) > 1e-6 && std::abs (hp - gridState.editCursor) > 1e-4)
+            || lastHostPpq < 0.0)                               // (Rundung Viertel -> Sekunden -> Viertel nicht als Bewegung werten)
+        {
+            setEditCursor (hp, false);
+            if (hp < gridState.startPpq || hp >= gridState.startPpq + gridState.viewPpq())
+                gridState.startPpq = gridState.barMap.barStart (hp);   // Ansicht springt zum Cursor (Build 77)
+        }
         lastHostPpq = hp;
     }
     else if (! hostTime)
