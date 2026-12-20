@@ -1,4 +1,4 @@
-// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.16 · Build 77 · 2026-12-20 · Pre-Alpha
 // IReaperHostApplication aus dem REAPER-SDK (sdk/reaper_vst3_interfaces.h, github.com/justinfrankel/reaper-sdk),
 // gleich wie in JUCE examples/Plugins/extern/reaper_vst3_interfaces.h. IID dort geprueft (29.11.2026).
 #include "ReaperHost.h"
@@ -40,8 +40,21 @@ void Drummed::ReaperHost::setIHostApplication (Steinberg::FUnknown* host)
     loopTimeRange = reinterpret_cast<void (*) (void*, bool, bool, double*, double*, bool)> (reaper->getReaperApi ("GetSet_LoopTimeRange2"));
     getSetRepeat  = reinterpret_cast<int (*) (int)> (reaper->getReaperApi ("GetSetRepeat"));
     formatTimestrPos = reinterpret_cast<void (*) (double, char*, int, int)> (reaper->getReaperApi ("format_timestr_pos"));
+    onPlayEx       = reinterpret_cast<void (*) (void*)> (reaper->getReaperApi ("OnPlayButtonEx"));
+    onPauseEx      = reinterpret_cast<void (*) (void*)> (reaper->getReaperApi ("OnPauseButtonEx"));
+    setEditCurPos2 = reinterpret_cast<void (*) (void*, double, bool, bool)> (reaper->getReaperApi ("SetEditCurPos2"));
+    getSetRepeatEx = reinterpret_cast<int (*) (void*, int)> (reaper->getReaperApi ("GetSetRepeatEx"));
+    enumProjects   = reinterpret_cast<void* (*) (int, char*, int)> (reaper->getReaperApi ("EnumProjects"));
+    app = reaper;
     countTempoMarkers = reinterpret_cast<int (*) (void*)> (reaper->getReaperApi ("CountTempoTimeSigMarkers"));
     getTempoMarker = reinterpret_cast<bool (*) (void*, int, double*, int*, double*, double*, int*, int*, bool*)> (reaper->getReaperApi ("GetTempoTimeSigMarker"));
     measureInfo = reinterpret_cast<double (*) (void*, int, double*, double*, int*, int*, double*)> (reaper->getReaperApi ("TimeMap_GetMeasureInfo"));
     // Kein release(): wie im JUCE-Beispiel (ReaperEmbeddedViewPluginDemo); das Objekt gehoert Reaper und lebt so lange wie Reaper
+}
+
+// Projekt dieser Instanz (getReaperParent: 1 = Spur, 2 = Take, 3 = Projekt). Jedes Mal frisch, weil das FX beim Laden
+// erst spaeter einer Spur zugeordnet ist und zwischen Projekten verschoben werden kann
+void* Drummed::ReaperHost::project() const
+{
+    return app != nullptr ? static_cast<IReaperHostApplication*> (app)->getReaperParent (3) : nullptr;
 }

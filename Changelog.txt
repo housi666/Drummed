@@ -1,9 +1,17 @@
-Drummed v0.0.12.15 · Build 76 · 2026-12-13
+Drummed v0.0.12.16 · Build 77 · 2026-12-20
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.16 · Build 77 · 20.12.2026 11:36
+- Mehrere offene Projekte in Reaper (Meldung Housi 20.12.2026): Alle Reaper-Aufrufe gingen an das aktive Projekt-Tab
+  (proj = nullptr). Drummed in einem anderen Projekt las dadurch Taktkarte, Takt-Versatz, Zeitauswahl und Loop des
+  falschen Projekts und setzte dort Cursor, Zeitauswahl, Play und Pause. Jetzt Projekt der Instanz über
+  getReaperParent(3); OnPlayButtonEx, OnPauseButtonEx, SetEditCurPos2, GetSetRepeatEx. format_timestr_pos (Takt-Versatz)
+  nur, wenn das eigene Projekt aktiv ist, sonst bleibt der letzte Versatz
+- Cursor in Reaper ausserhalb der Ansicht gesetzt: Grid springt zum Cursor (vorher blieb es stehen, Noten schienen zu fehlen)
 
 v0.0.12.15 · Build 76 · 13.12.2026 15:24
 - Taktartwechsel aus Reaper (Wunsch Housi 13.12.2026, war F31): Taktkarte BarMap (GridEditor.h) aus TimeMap_GetMeasureInfo
