@@ -1,4 +1,4 @@
-Drummed v0.0.12.10 · Build 71 · 2026-12-13 · Vorschlag für die Regelwerk-Tabelle „Rules“ (v1.2)
+Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Vorschlag für die Regelwerk-Tabelle „Rules“ (v1.2)
 
 Regelwerk-Vorschlag aus Drummed
 ===============================
@@ -44,3 +44,9 @@ R10 · Update · Das Setup lädt der Browser, nicht das Programm selbst. Das Pro
      findet die Datei im Download-Ordner, prüft SHA-256 und startet sie erst auf Knopfdruck („Installieren“).
      · Lädt ein Plugin in Reaper eine .exe selbst, sperrt Windows-Sicherheit sie (Contebrew.A!ml, Drummed Build 68/69, 13.12.2026)
      · Entscheid Housi in Drummed, 13.12.2026 · Vorschlag (betrifft vermutlich RoutedMidi und Shuttered)
+
+R11 · Verteilung · Jedes Setup vor dem Hochladen mit Microsoft Defender prüfen:
+     MpCmdRun.exe -Scan -ScanType 3 -File <Setup> -DisableRemediation. Bei einem Treffer nicht hochladen, sondern mit der nächsten
+     Build-Nummer neu bauen und wieder prüfen. Die Defender-Einstellungen (Ausnahmen) entscheidet Housi, nicht Claude.
+     · Ein gesperrtes Setup auf GitHub blockiert die Update-Funktion bei allen Testern (Contebrew.A!ml, Drummed Build 68/69, 13.12.2026)
+     · Entscheid Housi in Drummed, 13.12.2026 (steht in Drummed\CLAUDE.md) · Vorschlag für alle Plugins und Desktop-Apps
