@@ -1,4 +1,4 @@
-// Drummed v0.0.13.2 · Build 81 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
@@ -29,11 +29,12 @@ namespace Drummed
             std::function<std::vector<bool>()> shownLanes;               // eingeblendete Lanes des Projekts (Fenster Instrumente)
             std::function<std::vector<int>()> laneOrder;                 // Reihenfolge der Lanes und Gruppen wie im Projekt
             std::function<std::vector<int>()> groupOrder;
+            std::function<juce::StringArray()> projectKeys;               // Patterns im Projekt (Liste rechts im Hauptfenster), Build 83
         };
 
         explicit PatternPanel (Callbacks callbacks) : cb (std::move (callbacks))
         {
-            setSize (1100, 700);
+            setSize (1260, 720);
             setWantsKeyboardFocus (true);
             styleTitle (title, "PATTERNS");
             styleText (info, 12.0f);
@@ -51,7 +52,22 @@ namespace Drummed
             nameEdit.onReturnKey = [this] { commitName(); };
             nameEdit.onFocusLost = [this] { commitName(); };
 
+            listContent.panel = this;
+            cats.panel = this;
             listView.setViewedComponent (&listContent, false);
+            catView.setViewedComponent (&cats, false);
+            catView.setScrollBarsShown (true, false);
+            search.setFont (interFont (13.0f));
+            search.setTextToShowWhenEmpty (de ("Suchen \xe2\x80\xa6 (z. B. blast fill)"), dimCol);
+            search.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff0b1018));
+            search.setColour (juce::TextEditor::textColourId, textCol);
+            search.setColour (juce::TextEditor::outlineColourId, juce::Colour (0x50ffffff));
+            search.setColour (juce::TextEditor::focusedOutlineColourId, accent);
+            search.onTextChange = [this] { rebuildList(); listView.setViewPosition (0, 0); };
+            search.onEscapeKey = [this] { search.clear(); rebuildList(); };
+            countLabel.setFont (interFont (11.0f));
+            countLabel.setColour (juce::Label::textColourId, dimCol);
+            countLabel.setJustificationType (juce::Justification::centredRight);
             listView.setScrollBarsShown (true, false);
 
             if (cb.shownLanes)
@@ -79,12 +95,13 @@ namespace Drummed
             bCopy.onClick   = [this] { if (selected >= 0) select (PatternLibrary::get().duplicate (selected)); };
             bDelete.onClick = [this] { askDelete(); };
             bImport.onClick = [this] { importFile(); };
+            bImportDir.onClick = [this] { importDir(); };
             bExport.onClick = [this] { exportFile(); };
             bUse.onClick    = [this] { useMarked(); };                 // mehrere markierte ins Projekt (Build 81)
 
-            for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &nameEdit, &info, &hint, &names, &grid, &velo,
+            for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &catView, &search, &countLabel, &nameEdit, &info, &hint, &names, &grid, &velo,
                                                                       &bBarsMinus, &bBarsPlus, &barsLabel, &bRasterMinus, &bRasterPlus, &rasterLabel,
-                                                                      &bNew, &bCopy, &bDelete, &bImport, &bExport, &bUse })
+                                                                      &bNew, &bCopy, &bDelete, &bImport, &bImportDir, &bExport, &bUse })
                 addAndMakeVisible (c);
             for (auto* l : { &barsLabel, &rasterLabel })
             {
@@ -115,15 +132,23 @@ namespace Drummed
             a.removeFromTop (6);
 
             auto bottom = a.removeFromBottom (36);
-            const int bw = (bottom.getWidth() - 5 * 8) / 6;
-            for (auto* b : { &bNew, &bCopy, &bDelete, &bImport, &bExport, &bUse })
+            const int bw = (bottom.getWidth() - 6 * 8) / 7;
+            for (auto* b : { &bNew, &bCopy, &bDelete, &bImport, &bImportDir, &bExport, &bUse })
             {
                 b->setBounds (bottom.removeFromLeft (bw));
                 bottom.removeFromLeft (8);
             }
             a.removeFromBottom (10);
 
-            listView.setBounds (a.removeFromLeft (220));
+            // Browser links (Build 83): Suche oben, darunter Ordner und Liste
+            auto left = a.removeFromLeft (400);
+            auto sr = left.removeFromTop (28);
+            countLabel.setBounds (sr.removeFromRight (84));
+            search.setBounds (sr.withTrimmedRight (6));
+            left.removeFromTop (6);
+            catView.setBounds (left.removeFromLeft (140));
+            left.removeFromLeft (6);
+            listView.setBounds (left);
             layoutList();
             a.removeFromLeft (16);
 
@@ -242,14 +267,205 @@ namespace Drummed
             }
         };
 
-        class ListContent : public juce::Component
+        // ---------- Browser (Build 83): Ordner links, Liste mit gezeichneten Zeilen (auch fuer Hunderte Patterns) ----------
+        static constexpr int rowH = 24, catRowH = 24;
+        static juce::String allCat()     { return juce::String::charToString (1) + "alle"; }
+        static juce::String projectCat() { return juce::String::charToString (1) + "projekt"; }
+        static juce::String catLabel (const juce::String& c) { return c.isEmpty() ? juce::String ("Eigene") : c; }
+
+        class ListContent : public juce::Component, public juce::SettableTooltipClient
         {
         public:
+            PatternPanel* panel = nullptr;
+            int hover = -1;
             void paint (juce::Graphics& g) override
             {
-                drawSection (g, { 4.0f, 4.0f, (float) getWidth() - 8.0f, 11.0f }, "Eigene Patterns", accent);
+                auto& lib = PatternLibrary::get();
+                const auto proj = panel->projectKeys();
+                const auto clip = g.getClipBounds();
+                const float w = (float) getWidth();
+                if (panel->listIndex.empty())
+                {
+                    g.setColour (dimCol);
+                    g.setFont (interFont (12.0f));
+                    g.drawFittedText (panel->search.getText().isNotEmpty() ? de ("Nichts gefunden.") : de ("Keine Patterns in diesem Ordner."),
+                                      getLocalBounds().reduced (8).withHeight (40), juce::Justification::centredLeft, 2);
+                    return;
+                }
+                const int first = juce::jmax (0, clip.getY() / rowH), last = juce::jmin ((int) panel->listIndex.size() - 1, clip.getBottom() / rowH);
+                for (int k = first; k <= last; ++k)
+                {
+                    const int i = panel->listIndex[(size_t) k];
+                    const auto& p = lib.at (i);
+                    const juce::Rectangle<float> r (2.0f, (float) (k * rowH) + 1.0f, w - 4.0f, (float) rowH - 2.0f);
+                    const bool sel = i == panel->selected, mark = panel->marked.count (i) > 0;
+                    if (sel || mark || k == hover)
+                    {
+                        g.setColour ((sel || mark ? accent : juce::Colours::white).withAlpha (sel ? 0.24f : mark ? 0.14f : 0.06f));
+                        g.fillRoundedRectangle (r, 3.0f);
+                    }
+                    if (sel)
+                    {
+                        g.setColour (accent);
+                        g.drawRoundedRectangle (r, 3.0f, 1.2f);
+                    }
+                    const bool inProj = proj.contains (p.key);
+                    if (inProj)                                           // im Projekt: Punkt links
+                    {
+                        g.setColour (accent);
+                        g.fillEllipse (r.getX() + 5.0f, r.getCentreY() - 3.0f, 6.0f, 6.0f);
+                    }
+                    juce::String right = juce::String (p.bars()) + " T";
+                    if (p.sigNum != 4 || p.sigDen != 4)
+                        right = juce::String (p.sigNum) + "/" + juce::String (p.sigDen) + "  " + right;
+                    g.setColour (dimCol);
+                    g.setFont (interFont (10.0f));
+                    g.drawText (right, r.reduced (6.0f, 0.0f), juce::Justification::centredRight, false);
+                    g.setColour (sel ? textCol : textCol.withAlpha (0.88f));
+                    g.setFont (interFont (11.5f, sel));
+                    g.drawText (p.name, r.withTrimmedLeft (16.0f).withTrimmedRight (58.0f), juce::Justification::centredLeft, true);
+                }
+            }
+            int rowAt (float y) const
+            {
+                const int k = (int) std::floor (y / (float) rowH);
+                return k >= 0 && k < (int) panel->listIndex.size() ? k : -1;
+            }
+            void mouseMove (const juce::MouseEvent& e) override { const int h = rowAt (e.position.y); if (h != hover) { hover = h; repaint(); } }
+            void mouseExit (const juce::MouseEvent&) override  { hover = -1; repaint(); }
+            void mouseDown (const juce::MouseEvent& e) override
+            {
+                const int k = rowAt (e.position.y);
+                if (k >= 0)
+                    panel->clickList (panel->listIndex[(size_t) k], e.mods);
+            }
+            void mouseDoubleClick (const juce::MouseEvent& e) override     // Doppelklick: ins Projekt holen
+            {
+                if (rowAt (e.position.y) >= 0)
+                    panel->useMarked();
             }
         };
+
+        // Ordner links: Alle, Im Projekt, dann die Kategorien mit Anzahl
+        class CategoryList : public juce::Component, public juce::SettableTooltipClient
+        {
+        public:
+            PatternPanel* panel = nullptr;
+            juce::StringArray items;
+            std::vector<int> counts;
+            int hover = -1;
+            void update()
+            {
+                auto& lib = PatternLibrary::get();
+                const auto proj = panel->projectKeys();
+                items.clearQuick();
+                counts.clear();
+                items.add (allCat());
+                items.add (projectCat());
+                for (auto& c : lib.categories())
+                    items.add (c);
+                counts.assign ((size_t) items.size(), 0);
+                for (int i = 0; i < lib.size(); ++i)
+                {
+                    const auto& p = lib.at (i);
+                    if (p.hidden)
+                        continue;
+                    ++counts[0];
+                    if (proj.contains (p.key))
+                        ++counts[1];
+                    const int c = items.indexOf (p.category, false, 2);
+                    if (c >= 0)
+                        ++counts[(size_t) c];
+                }
+                setSize (getWidth(), items.size() * catRowH + 4);
+                repaint();
+            }
+            void paint (juce::Graphics& g) override
+            {
+                for (int k = 0; k < items.size(); ++k)
+                {
+                    const juce::Rectangle<float> r (2.0f, (float) (k * catRowH) + 1.0f, (float) getWidth() - 4.0f, (float) catRowH - 2.0f);
+                    const bool sel = items[k] == panel->category;
+                    if (sel || k == hover)
+                    {
+                        g.setColour ((sel ? accent : juce::Colours::white).withAlpha (sel ? 0.24f : 0.06f));
+                        g.fillRoundedRectangle (r, 3.0f);
+                    }
+                    const auto name = k == 0 ? juce::String ("Alle") : k == 1 ? juce::String ("Im Projekt") : catLabel (items[k]);
+                    g.setColour (k < 2 ? accent.withAlpha (sel ? 1.0f : 0.8f) : (sel ? textCol : textCol.withAlpha (0.85f)));
+                    g.setFont (interFont (11.5f, sel || k < 2));
+                    g.drawText (name, r.reduced (7.0f, 0.0f).withTrimmedRight (28.0f), juce::Justification::centredLeft, true);
+                    g.setColour (dimCol);
+                    g.setFont (interFont (10.0f));
+                    g.drawText (juce::String (counts[(size_t) k]), r.reduced (6.0f, 0.0f), juce::Justification::centredRight, false);
+                    if (k == 1)
+                    {
+                        g.setColour (juce::Colour (0x30ffffff));
+                        g.drawHorizontalLine ((int) r.getBottom() + 1, 6.0f, (float) getWidth() - 6.0f);
+                    }
+                }
+            }
+            int rowAt (float y) const { const int k = (int) std::floor (y / (float) catRowH); return k >= 0 && k < items.size() ? k : -1; }
+            void mouseMove (const juce::MouseEvent& e) override { const int h = rowAt (e.position.y); if (h != hover) { hover = h; repaint(); } }
+            void mouseExit (const juce::MouseEvent&) override  { hover = -1; repaint(); }
+            void mouseDown (const juce::MouseEvent& e) override
+            {
+                const int k = rowAt (e.position.y);
+                if (k < 0)
+                    return;
+                if (e.mods.isPopupMenu() && k >= 2)
+                {
+                    panel->askRenameCategory (items[k]);
+                    return;
+                }
+                panel->category = items[k];
+                panel->rebuildList();
+                panel->listView.setViewPosition (0, 0);
+            }
+        };
+
+        juce::StringArray projectKeys() const { return cb.projectKeys ? cb.projectKeys() : juce::StringArray(); }
+
+        bool matches (const DrumPattern& p, const juce::StringArray& proj) const
+        {
+            if (p.hidden)
+                return false;
+            if (category == projectCat() && ! proj.contains (p.key))
+                return false;
+            if (category != allCat() && category != projectCat() && p.category != category)
+                return false;
+            const auto q = search.getText().trim();
+            if (q.isEmpty())
+                return true;
+            for (auto& w : juce::StringArray::fromTokens (q, " ", ""))       // alle Woerter muessen vorkommen (Name oder Ordner)
+                if (w.isNotEmpty() && ! p.name.containsIgnoreCase (w) && ! p.category.containsIgnoreCase (w))
+                    return false;
+            return true;
+        }
+
+        // Ordner umbenennen (Rechtsklick): alle Patterns darin bekommen den neuen Namen
+        void askRenameCategory (const juce::String& cat)
+        {
+            auto* w = new juce::AlertWindow (de ("Ordner umbenennen"), de ("Neuer Name f\xc3\xbcr \xe2\x80\x9e") + catLabel (cat) + de ("\xe2\x80\x9c (leer = Eigene):"),
+                                             juce::MessageBoxIconType::NoIcon, this);
+            w->addTextEditor ("name", cat);
+            w->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
+            w->addButton ("Abbrechen", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+            juce::Component::SafePointer<PatternPanel> safe (this);
+            w->enterModalState (true, juce::ModalCallbackFunction::create ([safe, w, cat] (int r)
+            {
+                const auto name = w->getTextEditorContents ("name").trim();
+                if (safe == nullptr || r != 1 || name == cat)
+                    return;
+                auto& lib = PatternLibrary::get();
+                for (int i = 0; i < lib.size(); ++i)
+                    if (! lib.at (i).hidden && lib.at (i).category == cat)
+                        lib.setCategory (i, name);
+                safe->category = name;
+                safe->rebuildList();
+            }), true);
+        }
+
 
         juce::String laneName (int lane) const
         {
@@ -260,38 +476,39 @@ namespace Drummed
 
         void rebuildList()
         {
-            for (auto* b : listButtons)
-                listContent.removeChildComponent (b);
-            listButtons.clear();
             listIndex.clear();
             auto& lib = PatternLibrary::get();
-            const auto cur = cb.currentKey ? cb.currentKey() : juce::String();
+            const auto proj = projectKeys();
             for (int i = 0; i < lib.size(); ++i)
-            {
-                const auto& p = lib.at (i);
-                if (p.hidden)
-                    continue;
-                auto* b = listButtons.add (new DisplayButton ((p.key == cur ? juce::String::fromUTF8 ("\xe2\x97\x8f ") : juce::String()) + p.name, colPinsel));
-                b->setMarked (i == selected || marked.count (i) > 0);
-                b->onClick = [this, i] { clickList (i); };
-                listIndex.push_back (i);
-                listContent.addAndMakeVisible (b);
-            }
+                if (matches (lib.at (i), proj))
+                    listIndex.push_back (i);
+            cats.update();
             layoutList();
+            listContent.repaint();
+            countLabel.setText (juce::String ((int) listIndex.size()) + " Patterns", juce::dontSendNotification);
         }
 
         void layoutList()
         {
             const int w = listView.getWidth() - listView.getScrollBarThickness() - 2;
-            listContent.setSize (juce::jmax (100, w), 24 + (int) listIndex.size() * 30);
-            for (int k = 0; k < listButtons.size(); ++k)
-                listButtons[k]->setBounds (2, 22 + k * 30, w - 4, 26);
+            listContent.setSize (juce::jmax (100, w), juce::jmax (listView.getHeight(), (int) listIndex.size() * rowH));
+            cats.setSize (catView.getWidth() - catView.getScrollBarThickness() - 2, cats.getHeight());
+        }
+
+        // Gewaehltes in der Liste sichtbar machen
+        void scrollToSelected()
+        {
+            const auto it = std::find (listIndex.begin(), listIndex.end(), selected);
+            if (it == listIndex.end())
+                return;
+            const int y = (int) (it - listIndex.begin()) * rowH, top = listView.getViewPositionY();
+            if (y < top || y + rowH > top + listView.getHeight())
+                listView.setViewPosition (0, juce::jmax (0, y - listView.getHeight() / 2));
         }
 
         // Klick in die Liste: einfach = waehlen; Strg = weitere dazu/weg; Shift = Bereich bis zum gewaehlten (Build 81, Wunsch Housi)
-        void clickList (int i)
+        void clickList (int i, juce::ModifierKeys mods)
         {
-            const auto mods = juce::ModifierKeys::getCurrentModifiers();
             if (selected < 0 || ! (mods.isCommandDown() || mods.isShiftDown()))
             {
                 select (i);
@@ -340,6 +557,7 @@ namespace Drummed
                 return;
             for (size_t k = all.size(); k-- > 0;)               // gewaehltes (all[0]) zuletzt, damit es gewaehlt bleibt
                 cb.use (PatternLibrary::get().at (all[k]).key);
+            rebuildList();                                         // Punkt "im Projekt" nachfuehren
             refresh();
         }
 
@@ -361,6 +579,7 @@ namespace Drummed
             undoStack.clear();
             rebuildList();
             load();
+            scrollToSelected();
         }
 
         // Gewaehltes Pattern ins Grid laden
@@ -409,7 +628,7 @@ namespace Drummed
             const auto cur = cb.currentKey ? cb.currentKey() : juce::String();
             const bool active = has && lib.at (selected).key == cur;
             bUse.setMarked (active);
-            bUse.setButtonText (active ? de ("Im Grid gew\xc3\xa4hlt") : "Verwenden");
+            bUse.setButtonText (active ? de ("Im Grid gew\xc3\xa4hlt") : "Ins Projekt");
             repaintGrid();
             repaint();
         }
@@ -576,6 +795,33 @@ namespace Drummed
             });
         }
 
+        // Ganzen Ordner importieren (mit Unterordnern), Ordnername = Kategorie (Build 83)
+        void importDir()
+        {
+            chooser = std::make_unique<juce::FileChooser> ("Ordner mit Patterns importieren",
+                                                           juce::File::getSpecialLocation (juce::File::userDocumentsDirectory));
+            chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                                  [safe = juce::Component::SafePointer<PatternPanel> (this)] (const juce::FileChooser& fc)
+            {
+                const auto dir = fc.getResult();
+                if (safe == nullptr || ! dir.isDirectory())
+                    return;
+                juce::StringArray bad;
+                const int n = PatternLibrary::get().importFolder (dir, bad);
+                safe->category = allCat();
+                safe->rebuildList();
+                juce::String msg = juce::String (n) + (n == 1 ? " Pattern importiert." : " Patterns importiert.");
+                if (n > 0)
+                    msg << de (" Jeder Unterordner ist links ein eigener Ordner.");
+                if (! bad.isEmpty())
+                    msg << de ("\n\nKeine Drummed-Patterns: ") << bad.size() << " Dateien";
+                if (n == 0 && bad.isEmpty())
+                    msg = de ("In diesem Ordner liegen keine .drummedpattern-Dateien.");
+                juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
+                                                  .withTitle ("Import").withMessage (msg).withButton ("OK"), nullptr);
+            });
+        }
+
         void exportFile()
         {
             if (selected < 0)
@@ -622,8 +868,12 @@ namespace Drummed
             bCopy.setTooltip (de ("Kopie des gew\xc3\xa4hlten Patterns, danach bearbeitbar."));
             updateDeleteTip();
             bImport.setTooltip (de ("Drummed-Patterns (.drummedpattern) laden, auch mehrere auf einmal (Strg oder Shift im Dialog). Jedes kommt als neues Pattern dazu."));
+            bImportDir.setTooltip (de ("Ganzen Ordner mit Unterordnern importieren. Jeder Ordner wird links ein eigener Ordner (Kategorie)."));
+            search.setTooltip (de ("Sucht in Name und Ordner. Mehrere W\xc3\xb6rter: alle m\xc3\xbcssen vorkommen. Esc leert."));
+            cats.setTooltip (de ("Ordner: Klick zeigt nur dessen Patterns, Rechtsklick benennt ihn um. Im Projekt = Liste rechts im Hauptfenster."));
+            listContent.setTooltip (de ("Klick w\xc3\xa4hlt und zeigt das Pattern rechts, Strg-Klick oder Shift-Klick markiert mehrere, Doppelklick holt es ins Projekt. Punkt = im Projekt."));
             bExport.setTooltip (de ("Gew\xc3\xa4hltes Pattern als .drummedpattern speichern (zum Sichern oder Weitergeben)."));
-            bUse.setTooltip (de ("Pattern ins Projekt holen (Liste rechts im Hauptfenster) und dort w\xc3\xa4hlen. Mehrere markiert (Strg/Shift-Klick): alle kommen ins Projekt. "
+            bUse.setTooltip (de ("Pattern ins Projekt holen (Liste rechts im Hauptfenster) und dort w\xc3\xa4hlen, auch per Doppelklick. Mehrere markiert (Strg/Shift-Klick): alle kommen ins Projekt. "
                                  "Danach in der Song-Spur oder im Grid einsetzen."));
             bBarsMinus.setTooltip (de ("Pattern k\xc3\xbcrzer (ganze Takte). Noten dahinter fallen weg, Strg+Z holt sie zur\xc3\xbc" "ck."));
             bBarsPlus.setTooltip (de ("Pattern l\xc3\xa4nger (ganze Takte, bis 16)."));
@@ -648,13 +898,18 @@ namespace Drummed
         juce::TextEditor nameEdit;
         juce::Viewport listView;
         ListContent listContent;
-        juce::OwnedArray<DisplayButton> listButtons;
+        CategoryList cats;
+        juce::Viewport catView;
+        juce::TextEditor search;
+        juce::Label countLabel;
+        juce::String category = allCat();                         // gewaehlter Ordner im Browser
         std::vector<int> listIndex;
         std::unique_ptr<juce::FileChooser> chooser;
 
         DisplayButton bBarsMinus { "-", colPinsel }, bBarsPlus { "+", colPinsel }, bRasterMinus { "-", colAnsicht }, bRasterPlus { "+", colAnsicht };
         DisplayButton bNew { "Neu", colAusgabe }, bCopy { "Kopieren", colAusgabe }, bDelete { de ("L\xc3\xb6schen"), colPinsel },
-                      bImport { "Importieren", colInfo }, bExport { "Exportieren", colInfo }, bUse { "Verwenden", colPinsel };
+                      bImport { "Importieren", colInfo }, bImportDir { "Ordner importieren", colInfo }, bExport { "Exportieren", colInfo },
+                      bUse { "Ins Projekt", colPinsel };
     };
 
     inline void openPatternWindow (PatternPanel::Callbacks cb)

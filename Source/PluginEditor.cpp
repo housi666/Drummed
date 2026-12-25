@@ -1,4 +1,4 @@
-// Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -111,7 +111,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
 
     // Patterns: Knopf "Pattern" oeffnet alle verfuegbaren, darunter Liste der Projekt-Patterns und Vorschau (Build 74)
     bPattern = &makeButton ("Pattern", colPinsel, {}, true);
-    bPattern->onClick = [this] { showPatternChoice(); };
+    bPattern->onClick = [this] { openPatterns(); };                  // Browser im Fenster Patterns (Build 83, statt Knopf-Tafel)
     bSavePattern = &makeButton ("Auswahl speichern", colPinsel,
                                 de ("Gew\xc3\xa4hlte Noten im Grid als Pattern speichern (ganze Takte ab dem Takt der ersten Note). "
                                     "Velocity wird mitgespeichert. Werkzeug W\xc3\xa4hlen: Noten anklicken oder mit Rahmen markieren."), true);
@@ -163,7 +163,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bHousi->setIcon ([this] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour)
     {
         if (housiLogo != nullptr)
-            housiLogo->drawWithin (g, r.reduced (r.getHeight() * 0.18f, r.getHeight() * 0.22f), juce::RectanglePlacement::centred | juce::RectanglePlacement::onlyReduceInSize, 1.0f);
+            housiLogo->drawWithin (g, r.reduced (r.getHeight() * 0.06f, r.getHeight() * 0.08f), juce::RectanglePlacement::centred | juce::RectanglePlacement::onlyReduceInSize, 1.0f);
     });
     bHousi->onClick = [] { openSupportWindow(); };
 
@@ -775,8 +775,8 @@ void DrummedEditor::loadStamp()
 void DrummedEditor::updatePatternButton()
 {
     bPattern->setButtonText ("Pattern");
-    bPattern->setTooltip (de ("Alle verf\xc3\xbcgbaren Patterns: Klick holt eines ins Projekt (Liste darunter) und w\xc3\xa4hlt es. "
-                              "Dort auch Aus Auswahl speichern und Patterns verwalten."));
+    bPattern->setTooltip (de ("\xc3\x96" "ffnet den Pattern-Browser: Ordner, Suche, Ansicht und Bearbeiten. Doppelklick oder \xe2\x80\x9eIns Projekt\xe2\x80\x9c "
+                              "holt Patterns in die Liste darunter (auch mehrere mit Strg/Shift-Klick)."));
     repaintDesign (A.patternList.getUnion (A.patternPreview).expanded (4.0f));
 }
 
@@ -842,6 +842,7 @@ void DrummedEditor::openPatterns()
     PatternPanel::Callbacks cb;
     cb.currentKey = [safe] { return safe != nullptr ? safe->patternKey : juce::String(); };
     cb.use = [safe] (const juce::String& key) { if (safe != nullptr) safe->choosePattern (key); };
+    cb.projectKeys = [safe] { juce::StringArray a; if (safe != nullptr) for (auto& k : safe->projectPatternKeys()) a.add (k); return a; };
     cb.previewLane = [safe, proc] (int lane)
     {
         if (safe == nullptr)

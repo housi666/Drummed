@@ -4,7 +4,7 @@
 
 Drum-Editor als VST3 + Standalone (Windows, Reaper), Basis-Idee wie EZdrummer 3, aber übersichtlicher und im Carbon-Design.
 Nur Editor mit MIDI-Ausgabe und Mapping: kein eigener Sampler, kein Groove-Browser für Housi selbst (schreibt alle Drums selbst).
-Seit 25.12.2026 geplant: mitgelieferte Beats für andere Benutzer, nur eigene von Housi und von T.2.B (RoadMap MITGELIEFERTE BEATS).
+Seit 25.12.2026 geplant: mitgelieferte Beats für andere Benutzer: von Housi, T.2.B, von Claude geschrieben, Groove MIDI Dataset (CC BY 4.0). RoadMap MITGELIEFERTE BEATS.
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
