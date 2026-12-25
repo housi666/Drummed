@@ -1,9 +1,15 @@
-Drummed v0.0.13.0 · Build 79 · 2026-12-25
+Drummed v0.0.13.1 · Build 80 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.1 · Build 80 · 25.12.2026 10:12
+- Pattern-Import: mehrere Dateien auf einmal (Wunsch Housi). Ungültige Dateien werden gesammelt gemeldet, das zuletzt
+  importierte Pattern ist gewählt
+- 14 Testpatterns für den Humanizer in Dokumente\Drummed\Testpatterns (nicht im Repo): alle Styles, Instrumentklassen,
+  16tel, Triolen, 3/4, 6/8, Groove aus der EZD3-Messung
 
 v0.0.13.0 · Build 79 · 25.12.2026 09:53
 - Humanizer (Freigabe Housi 25.12.2026): Velocity Style wirkt jetzt. Werte aus EZD3 gemessen (MIDI von Housi, gleiche
