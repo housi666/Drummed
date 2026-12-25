@@ -1,4 +1,4 @@
-// Drummed v0.0.13.1 · Build 80 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.2 · Build 81 · 2026-12-25 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
@@ -7,6 +7,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
+#include <set>
 #include "Dialogs.h"
 #include "DrumModel.h"
 #include "GridEditor.h"
@@ -79,7 +80,7 @@ namespace Drummed
             bDelete.onClick = [this] { askDelete(); };
             bImport.onClick = [this] { importFile(); };
             bExport.onClick = [this] { exportFile(); };
-            bUse.onClick    = [this] { if (selected >= 0 && cb.use) cb.use (PatternLibrary::get().at (selected).key); refresh(); };
+            bUse.onClick    = [this] { useMarked(); };                 // mehrere markierte ins Projekt (Build 81)
 
             for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &nameEdit, &info, &hint, &names, &grid, &velo,
                                                                       &bBarsMinus, &bBarsPlus, &barsLabel, &bRasterMinus, &bRasterPlus, &rasterLabel,
@@ -271,8 +272,8 @@ namespace Drummed
                 if (p.hidden)
                     continue;
                 auto* b = listButtons.add (new DisplayButton ((p.key == cur ? juce::String::fromUTF8 ("\xe2\x97\x8f ") : juce::String()) + p.name, colPinsel));
-                b->setMarked (i == selected);
-                b->onClick = [this, i] { select (i); };
+                b->setMarked (i == selected || marked.count (i) > 0);
+                b->onClick = [this, i] { clickList (i); };
                 listIndex.push_back (i);
                 listContent.addAndMakeVisible (b);
             }
@@ -287,12 +288,76 @@ namespace Drummed
                 listButtons[k]->setBounds (2, 22 + k * 30, w - 4, 26);
         }
 
+        // Klick in die Liste: einfach = waehlen; Strg = weitere dazu/weg; Shift = Bereich bis zum gewaehlten (Build 81, Wunsch Housi)
+        void clickList (int i)
+        {
+            const auto mods = juce::ModifierKeys::getCurrentModifiers();
+            if (selected < 0 || ! (mods.isCommandDown() || mods.isShiftDown()))
+            {
+                select (i);
+                return;
+            }
+            if (mods.isShiftDown())
+            {
+                const auto a = std::find (listIndex.begin(), listIndex.end(), selected);
+                const auto b = std::find (listIndex.begin(), listIndex.end(), i);
+                if (a != listIndex.end() && b != listIndex.end())
+                {
+                    marked.clear();
+                    for (auto it = std::min (a, b); it <= std::max (a, b); ++it)
+                        if (*it != selected)
+                            marked.insert (*it);
+                }
+            }
+            else if (i != selected)
+            {
+                if (marked.count (i) > 0)
+                    marked.erase (i);
+                else
+                    marked.insert (i);
+            }
+            rebuildList();
+            updateDeleteTip();
+        }
+
+        // Alle markierten (gewaehltes zuerst)
+        std::vector<int> markedAll() const
+        {
+            std::vector<int> v;
+            if (selected >= 0)
+                v.push_back (selected);
+            for (int k : marked)
+                if (k != selected && k < PatternLibrary::get().size() && ! PatternLibrary::get().at (k).hidden)
+                    v.push_back (k);
+            return v;
+        }
+
+        // Verwenden: alle markierten kommen ins Projekt (Liste rechts im Hauptfenster), das gewaehlte wird im Grid gewaehlt
+        void useMarked()
+        {
+            const auto all = markedAll();
+            if (all.empty() || ! cb.use)
+                return;
+            for (size_t k = all.size(); k-- > 0;)               // gewaehltes (all[0]) zuletzt, damit es gewaehlt bleibt
+                cb.use (PatternLibrary::get().at (all[k]).key);
+            refresh();
+        }
+
+        void updateDeleteTip()
+        {
+            const int n = (int) markedAll().size();
+            bDelete.setTooltip (n > 1 ? de ("Die ") + juce::String (n) + de (" markierten Patterns l\xc3\xb6schen (mit Nachfrage).")
+                                      : de ("Gew\xc3\xa4hltes Pattern l\xc3\xb6schen (mit Nachfrage). Mehrere: Strg- oder Shift-Klick in der Liste."));
+        }
+
         void select (int i)
         {
             if (i < 0 || i >= PatternLibrary::get().size() || PatternLibrary::get().at (i).hidden)
                 return;
             commitName();
             selected = i;
+            marked.clear();
+            updateDeleteTip();
             undoStack.clear();
             rebuildList();
             load();
@@ -436,23 +501,37 @@ namespace Drummed
 
         void askDelete()
         {
-            if (selected < 0)
+            const auto all = markedAll();                       // mehrere seit Build 81
+            if (all.empty())
                 return;
-            const int i = selected;
+            auto& lib = PatternLibrary::get();
+            juce::String what;
+            if (all.size() == 1)
+                what = de ("\xe2\x80\x9e") + lib.at (all[0]).name + de ("\xe2\x80\x9c endg\xc3\xbcltig l\xc3\xb6schen? Die Datei");
+            else
+            {
+                what = juce::String ((int) all.size()) + de (" Patterns endg\xc3\xbcltig l\xc3\xb6schen?\n");
+                for (size_t k = 0; k < all.size() && k < 12; ++k)
+                    what << "\n- " << lib.at (all[k]).name;
+                if (all.size() > 12)
+                    what << "\n- " << de ("\xe2\x80\xa6 und ") << juce::String ((int) all.size() - 12) << " weitere";
+                what << "\n\nDie Dateien";
+            }
             auto opts = juce::MessageBoxOptions()
                             .withIconType (juce::MessageBoxIconType::WarningIcon)
-                            .withTitle (de ("Pattern l\xc3\xb6schen"))
-                            .withMessage (de ("\xe2\x80\x9e") + PatternLibrary::get().at (i).name
-                                          + de ("\xe2\x80\x9c endg\xc3\xbcltig l\xc3\xb6schen? Die Datei in %APPDATA%\\Drummed\\Patterns wird entfernt. "
-                                                "Bereits eingesetzte Noten bleiben im Grid.\n\nTipp: vorher exportieren."))
+                            .withTitle (de (all.size() == 1 ? "Pattern l\xc3\xb6schen" : "Patterns l\xc3\xb6schen"))
+                            .withMessage (what + de (" in %APPDATA%\\Drummed\\Patterns ") + (all.size() == 1 ? "wird" : "werden")
+                                          + de (" entfernt. Bereits eingesetzte Noten bleiben im Grid.\n\nTipp: vorher exportieren."))
                             .withButton (de ("L\xc3\xb6schen"))
                             .withButton ("Abbrechen")
                             .withAssociatedComponent (this);
-            juce::AlertWindow::showAsync (opts, [safe = juce::Component::SafePointer<PatternPanel> (this), i] (int result)
+            juce::AlertWindow::showAsync (opts, [safe = juce::Component::SafePointer<PatternPanel> (this), all] (int result)
             {
                 if (safe == nullptr || result != 1)
                     return;
-                PatternLibrary::get().remove (i);
+                for (int i : all)
+                    PatternLibrary::get().remove (i);
+                safe->marked.clear();
                 safe->selected = -1;
                 for (int k = 0; k < PatternLibrary::get().size() && safe->selected < 0; ++k)
                     if (! PatternLibrary::get().at (k).hidden)
@@ -541,10 +620,11 @@ namespace Drummed
         {
             bNew.setTooltip (de ("Neues leeres Pattern, 1 Takt in der Taktart der Spur. Danach Noten setzen."));
             bCopy.setTooltip (de ("Kopie des gew\xc3\xa4hlten Patterns, danach bearbeitbar."));
-            bDelete.setTooltip (de ("Gew\xc3\xa4hltes Pattern l\xc3\xb6schen (mit Nachfrage)."));
+            updateDeleteTip();
             bImport.setTooltip (de ("Drummed-Patterns (.drummedpattern) laden, auch mehrere auf einmal (Strg oder Shift im Dialog). Jedes kommt als neues Pattern dazu."));
             bExport.setTooltip (de ("Gew\xc3\xa4hltes Pattern als .drummedpattern speichern (zum Sichern oder Weitergeben)."));
-            bUse.setTooltip (de ("Pattern im Hauptfenster w\xc3\xa4hlen. Danach im Grid einen Bereich aufziehen, das Pattern wird darin wiederholt."));
+            bUse.setTooltip (de ("Pattern ins Projekt holen (Liste rechts im Hauptfenster) und dort w\xc3\xa4hlen. Mehrere markiert (Strg/Shift-Klick): alle kommen ins Projekt. "
+                                 "Danach in der Song-Spur oder im Grid einsetzen."));
             bBarsMinus.setTooltip (de ("Pattern k\xc3\xbcrzer (ganze Takte). Noten dahinter fallen weg, Strg+Z holt sie zur\xc3\xbc" "ck."));
             bBarsPlus.setTooltip (de ("Pattern l\xc3\xa4nger (ganze Takte, bis 16)."));
             bRasterMinus.setTooltip (de ("Raster gr\xc3\xb6" "ber (nur Ansicht und Setzen)"));
@@ -554,6 +634,7 @@ namespace Drummed
 
         Callbacks cb;
         int selected = -1;
+        std::set<int> marked;                                      // weitere markierte Patterns (Strg/Shift-Klick, Build 81), ohne selected
         int ownVersion = -1;                                       // Stand der Bibliothek nach der letzten eigenen Aenderung
         std::vector<std::vector<Note>> undoStack;
 

@@ -1,9 +1,16 @@
-Drummed v0.0.13.1 · Build 80 · 2026-12-25
+Drummed v0.0.13.2 · Build 81 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.2 · Build 81 · 25.12.2026 11:05
+- Fenster Patterns: mehrere markieren (Strg-Klick einzeln, Shift-Klick Bereich), zusammen löschen oder mit „Verwenden“
+  alle ins Projekt holen (Liste rechts). Lösch-Nachfrage listet
+  die Namen (Wunsch Housi)
+- RoadMap: Bedienungsanleitung als Fenster, Tutorial, Mitgelieferte Beats (Phase 0, Housi und T.2.B, F32);
+  CLAUDE.md: Groove-Browser-Entscheid angepasst. Schnittvorschlag für Housis 5 Songs (98 Patterns, nicht im Repo)
 
 v0.0.13.1 · Build 80 · 25.12.2026 10:12
 - Pattern-Import: mehrere Dateien auf einmal (Wunsch Housi). Ungültige Dateien werden gesammelt gemeldet, das zuletzt

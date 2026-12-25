@@ -1,4 +1,4 @@
-Drummed v0.0.13.1 · Build 80 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.2 · Build 81 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -45,7 +45,7 @@ Pre-Alpha
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
 [ ] Eigener Humanizer mit Presets und Sperre (teilweise): Velocity Style wie EZD3 (gemessen), Anwenden, Lebendig in v0.0.13.0 · Build 79
-    vorgezogen (25.12.2026). Offen: Ausreisser angleichen, A/B, Timing-Humanize (eigene Funktion wie in EZD3)
+    vorgezogen (25.12.2026), in Reaper getestet und ok (Housi 25.12.2026). Offen: Ausreisser angleichen, A/B, Timing-Humanize (eigene Funktion wie in EZD3)
 [x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
 [x] Song-Track (Teile anordnen): vorgezogen als Pattern-Spur in Pre-Alpha (Build 61, 06.12.2026)
 
@@ -59,7 +59,12 @@ EIGENE EINTRÄGE
 Wichtig
 [ ]
 Mittel
-[ ]
+[ ] Mitgelieferte Beats (Housi 25.12.2026): eigene Beats von Housi und Grooves von T.2.B als fertige Patterns in Drummed,
+    für andere Benutzer zum Reinwerfen. Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
+[ ] Ausführliche Bedienungsanleitung als Fenster in Drummed (Housi 25.12.2026): alle Funktionen Schritt für Schritt, auf Deutsch,
+    Englisch später
+[ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
+    Programm mit Hinweisen an den Knöpfen oder Videos
 Optional
 [ ] Überflüssig (C, 13.12.2026): LaneWindow.h (Fenster Instrumente, seit Build 73 nicht mehr benutzt) und der Ordner
     %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
@@ -86,6 +91,8 @@ GRUNDIDEE
 ---------
 - Basis wie EZD3: im Grid selbst schreiben, Song-Track, MIDI raus
 - Kein Groove-Browser: Housi nutzt nie vorgefertigte Grooves, schreibt alles selbst (28.11.2026)
+  Geändert 25.12.2026 (Housi): Drummed liefert vorbereitete Beats für andere Benutzer mit, nur eigene Beats von Housi und
+  Grooves von T.2.B (Rechte bei Housi). Für Housi selbst bleibt es beim Selberschreiben. Siehe MITGELIEFERTE BEATS
 - Form: VST3 + Standalone, gelöst wie bei RoutedMidi und Shuttered (28.11.2026)
 - Spielt keine Sounds ab: Ausgabe geht in EZD3 oder MT Power Drum Kit 2 dahinter
 - In Reaper: Drummed als erstes FX, Drum-Plugin danach in derselben Spur
@@ -201,6 +208,17 @@ REAPER-SETUP VON HOUSI (Wiring Diagram, Projekt Egojam 11.10, 28.11.2026)
 - Später: Mapping-Editor für beliebige Plugins, Import/Export
 
 
+MITGELIEFERTE BEATS (Phase 0, Housi 25.12.2026)
+------------------------------------------------
+- Quellen: nur eigene Beats von Housi und Grooves von T.2.B (Housi hat die Rechte, T.2.B wird erste externe Testperson).
+  Keine gekauften MIDI-Pakete (Toontrack, GetGood usw.): die dürfen nicht weitergegeben werden  (C)
+- Ablauf: Housi gibt MIDI-Dateien, Claude schneidet sie in Patterns (Groove, Fill, Intro …) und rechnet das Mapping um
+  (GM, EZD3 oder anderes bekanntes Mapping, nie raten)  (C)
+- Im Programm eingebettet, nur lesbar, feste Schlüssel (Projekte bleiben nach Updates gültig), getrennt von eigenen Patterns.
+  Zum Ändern in die eigenen Patterns kopieren  (C)
+- Pattern-Fenster braucht dafür Kategorien (z. B. Rock, Metal, Blast, Half Time, Fills), Tempo, Taktart, Urheber, Suche  (C)
+- Nennung: Urheber je Beat sichtbar (z. B. „T.2.B“), dazu Eintrag in Rechtstexte.txt  (C)
+
 OFFEN
 -----
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
@@ -219,6 +237,8 @@ F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nu
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
 F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
 F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
+F32 Mitgelieferte Beats: Rechte von T.2.B am besten kurz schriftlich festhalten (Nachricht oder Mail: darf in Drummed kostenlos
+    mitgeliefert werden, Nennung als Urheber). Offen ausserdem: Kategorien, Umfang zum Start, in welchem Mapping die MIDI-Dateien kommen  (C)
 
 
 ZUKUNFT
@@ -259,6 +279,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 25.12.2026 Fenster Patterns: mehrere auf einmal löschen und verwenden (Build 81)
 - 25.12.2026 Pattern-Import mehrerer Dateien auf einmal, Testpatterns Humanizer (Build 80)
 - 25.12.2026 Regelwerk geprüft: Klick-Rückmeldung Pattern-Liste (P21), R11 Defender im Regelwerk-Vorschlag (Build 78)
 - 20.12.2026 Mehrere Reaper-Projekte: jede Instanz fragt ihr eigenes Projekt ab, Grid springt zum Cursor (Build 77)

@@ -1,9 +1,10 @@
-﻿Drummed v0.0.12.10 · Build 71 · 2026-12-13 · CLAUDE.md
+﻿Drummed v0.0.13.2 · Build 81 · 2026-12-25 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
 Drum-Editor als VST3 + Standalone (Windows, Reaper), Basis-Idee wie EZdrummer 3, aber übersichtlicher und im Carbon-Design.
-Nur Editor mit MIDI-Ausgabe und Mapping: kein eigener Sampler, kein Groove-Browser (Housi schreibt alle Drums selbst).
+Nur Editor mit MIDI-Ausgabe und Mapping: kein eigener Sampler, kein Groove-Browser für Housi selbst (schreibt alle Drums selbst).
+Seit 25.12.2026 geplant: mitgelieferte Beats für andere Benutzer, nur eigene von Housi und von T.2.B (RoadMap MITGELIEFERTE BEATS).
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
