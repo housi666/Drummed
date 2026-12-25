@@ -1,4 +1,4 @@
-// Drummed v0.0.10.2 · Build 43 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.13.1 · Build 80 · 2026-12-25 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
@@ -467,20 +467,33 @@ namespace Drummed
         {
             chooser = std::make_unique<juce::FileChooser> ("Pattern importieren", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory),
                                                            "*.drummedpattern");
-            chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            // mehrere Dateien auf einmal (Strg/Shift im Dialog, Wunsch Housi 25.12.2026, Build 80)
+            chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
+                                      | juce::FileBrowserComponent::canSelectMultipleItems,
                                   [safe = juce::Component::SafePointer<PatternPanel> (this)] (const juce::FileChooser& fc)
             {
-                if (safe == nullptr || fc.getResult() == juce::File())
+                if (safe == nullptr || fc.getResults().isEmpty())
                     return;
-                const int i = PatternLibrary::get().importFrom (fc.getResult());
-                if (i < 0)
+                auto& lib = PatternLibrary::get();
+                juce::String lastKey;
+                juce::StringArray bad;
+                for (const auto& f : fc.getResults())
                 {
-                    juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::WarningIcon)
-                                                      .withTitle ("Import").withMessage (de ("Diese Datei ist kein Drummed-Pattern (.drummedpattern)."))
-                                                      .withButton ("OK"), nullptr);
-                    return;
+                    const int i = lib.importFrom (f);
+                    if (i < 0)
+                        bad.add (f.getFileName());
+                    else
+                        lastKey = lib.at (i).key;
                 }
-                safe->select (i);
+                if (lastKey.isNotEmpty())
+                    safe->select (lib.indexForKey (lastKey));
+                if (! bad.isEmpty())
+                    juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::WarningIcon)
+                                                      .withTitle ("Import")
+                                                      .withMessage (de (bad.size() == 1 ? "Diese Datei ist kein Drummed-Pattern (.drummedpattern):\n"
+                                                                                        : "Diese Dateien sind keine Drummed-Patterns (.drummedpattern):\n")
+                                                                    + bad.joinIntoString ("\n"))
+                                                      .withButton ("OK"), nullptr);
             });
         }
 
@@ -529,7 +542,7 @@ namespace Drummed
             bNew.setTooltip (de ("Neues leeres Pattern, 1 Takt in der Taktart der Spur. Danach Noten setzen."));
             bCopy.setTooltip (de ("Kopie des gew\xc3\xa4hlten Patterns, danach bearbeitbar."));
             bDelete.setTooltip (de ("Gew\xc3\xa4hltes Pattern l\xc3\xb6schen (mit Nachfrage)."));
-            bImport.setTooltip (de ("Drummed-Pattern (.drummedpattern) laden. Es kommt als neues Pattern dazu."));
+            bImport.setTooltip (de ("Drummed-Patterns (.drummedpattern) laden, auch mehrere auf einmal (Strg oder Shift im Dialog). Jedes kommt als neues Pattern dazu."));
             bExport.setTooltip (de ("Gew\xc3\xa4hltes Pattern als .drummedpattern speichern (zum Sichern oder Weitergeben)."));
             bUse.setTooltip (de ("Pattern im Hauptfenster w\xc3\xa4hlen. Danach im Grid einen Bereich aufziehen, das Pattern wird darin wiederholt."));
             bBarsMinus.setTooltip (de ("Pattern k\xc3\xbcrzer (ganze Takte). Noten dahinter fallen weg, Strg+Z holt sie zur\xc3\xbc" "ck."));

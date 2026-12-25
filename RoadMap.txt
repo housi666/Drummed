@@ -1,4 +1,4 @@
-Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.1 · Build 80 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -259,6 +259,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 25.12.2026 Pattern-Import mehrerer Dateien auf einmal, Testpatterns Humanizer (Build 80)
 - 25.12.2026 Regelwerk geprüft: Klick-Rückmeldung Pattern-Liste (P21), R11 Defender im Regelwerk-Vorschlag (Build 78)
 - 20.12.2026 Mehrere Reaper-Projekte: jede Instanz fragt ihr eigenes Projekt ab, Grid springt zum Cursor (Build 77)
 - 13.12.2026 Taktartwechsel aus Reaper (Taktkarte), F31 erledigt (Build 76)
