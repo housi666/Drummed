@@ -1,4 +1,4 @@
-// Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -104,6 +104,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     // Humanizer: Knopf zeigt den Velocity Style, Klick oeffnet die Tafel mit Style, Anwenden, Ausreisser, Lebendig, A/B
     // (Standard-Style global in %APPDATA%\Drummed)
     styleIndex = velocityStyle();
+    lively = humanLively();                                         // global (Build 79)
     bStyle = &makeButton ({}, colHuman, {}, true);
     bStyle->onClick = [this] { showHumanizer(); };
     updateStyleButton();
@@ -309,6 +310,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
             Diag::log ("Klick: Schritt fuer Rueckgaengig " + Diag::ms (Diag::now() - t0));
     };
     gridState.onViewChanged = [this] { repaintEditArea(); };
+    gridState.newVelocity = [this] (int lane, double ppq) { return humanVelocity (lane, ppq, -1); };   // Humanizer (Build 79)
     gridState.onGridPress = [this]
     {
         if (! selParts.empty())
@@ -412,10 +414,56 @@ void DrummedEditor::updateStyleButton()
     const juce::String name = juce::String (styleKinds[styleIndex / 3]) + " " + middot() + " " + styleLevels[styleIndex % 3];
     bStyle->setButtonText (juce::String (shortKinds[styleIndex / 3]) + " " + middot() + " " + styleLevels[styleIndex % 3]);
     bStyle->setTooltip (de ("Humanizer: Velocity Style ") + name + ", Lebendig " + juce::String (lively)
-                        + de (" %. Klick \xc3\xb6" "ffnet Style, Anwenden, Ausreisser, Lebendig und A/B. ") + middot() + " " + noFunction());
+                        + de (" %. Neue Noten bekommen ihre Velocity aus dem Style. Klick \xc3\xb6" "ffnet Style, Anwenden "
+                              "(Alle, Auswahl, Pattern) und Lebendig. Das Timing bleibt unver\xc3\xa4ndert."));
 }
 
-// Humanizer-Tafel: Velocity Style (gesperrt, solange das Schloss zu ist), Anwenden auf, Ausreisser, Lebendig, Vergleich
+// Humanizer (Build 79, Werte aus EZD3 gemessen, siehe Humanizer.h): Velocity nach Style, Lage im Takt (Taktkarte) und Lebendig
+int DrummedEditor::humanVelocity (int lane, double ppq, int orig) const
+{
+    const auto& bm = gridState.barMap;
+    return Humanizer::velocity (styleIndex, lane, ppq, bm.barStart (ppq + 1e-6), bm.beatLen (ppq), bm.segAt (ppq).num, orig, lively);
+}
+
+// Style anwenden wie in EZD3: ueberschreibt die Velocity der betroffenen Noten (Timing bleibt), Rueckgaengig moeglich
+void DrummedEditor::applyHumanizer (int scope)
+{
+    constexpr double eps = 1e-6;
+    auto inScope = [&] (const Note& n)
+    {
+        if (scope == 1)
+            return gridState.isSelected (n);
+        if (scope == 2)
+        {
+            for (int i : selParts)
+                if (i >= 0 && i < (int) parts.size() && n.ppq >= parts[(size_t) i].start - eps && n.ppq < parts[(size_t) i].end() - eps)
+                    return true;
+            return false;
+        }
+        return true;
+    };
+    int count = 0;
+    for (const auto& n : gridState.notes)
+        count += inScope (n) ? 1 : 0;
+    if (count == 0)
+    {
+        const juce::String msg = scope == 1 ? de ("Keine Noten gew\xc3\xa4hlt. Werkzeug W\xc3\xa4hlen (Pfeil): Noten anklicken oder mit Rahmen markieren.")
+                               : scope == 2 ? de ("Kein Pattern in der Song-Spur gew\xc3\xa4hlt oder darin keine Noten. Pattern in der Song-Spur anklicken (Strg/Shift f\xc3\xbcr mehrere).")
+                                            : juce::String ("Im Grid sind noch keine Noten.");
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
+                                          .withTitle ("Humanizer").withMessage (msg).withButton ("OK").withAssociatedComponent (this), nullptr);
+        return;
+    }
+    const auto before = takeSnapshot();
+    for (auto& n : gridState.notes)
+        if (inScope (n))
+            n.velocity = humanVelocity (n.lane, n.ppq, n.velocity);
+    publishNotes();
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+// Humanizer-Tafel: Velocity Style (gesperrt, solange das Schloss zu ist), Anwenden auf, Lebendig; Ausreisser und A/B folgen
 void DrummedEditor::showHumanizer()
 {
     const bool locked = bLock->getToggleState();
@@ -430,14 +478,15 @@ void DrummedEditor::showHumanizer()
                            },
                            i == styleIndex, juce::String (styleKinds[i / 3]) + (locked ? de (" (gesperrt)") : juce::String()), ! locked });
 
-    // Folgende Knoepfe sind noch Platzhalter (Wirkung folgt mit dem Humanizer)
-    for (auto* t : { "Alle", "Auswahl", "Song-Teil" })
-        items.push_back ({ t, colHuman, [] {}, false, "Anwenden auf (folgt)" });
-    items.push_back ({ "Angleichen", colHuman, [] {}, false, "Ausreisser (folgt)" });
+    const juce::String apply = "Anwenden auf";
+    items.push_back ({ "Alle", colHuman, [this] { applyHumanizer (0); }, false, apply });
+    items.push_back ({ "Auswahl", colHuman, [this] { applyHumanizer (1); }, false, apply });
+    items.push_back ({ "Pattern", colHuman, [this] { applyHumanizer (2); }, false, apply });
+    items.push_back ({ "Angleichen", colHuman, [] {}, false, "Ausreisser (folgt)", false });
     for (int v : { 0, 15, 35, 60 })
-        items.push_back ({ juce::String (v) + " %", colHuman, [this, v] { lively = v; updateStyleButton(); repaint(); },
-                           v == lively, "Lebendig (folgt)" });
-    items.push_back ({ "A / B", colHuman, [] {}, false, "Vergleich (folgt)" });
+        items.push_back ({ juce::String (v) + " %", colHuman, [this, v] { lively = v; setHumanLively (v); updateStyleButton(); repaint(); },
+                           v == lively, "Lebendig" });
+    items.push_back ({ "A / B", colHuman, [] {}, false, "Vergleich (folgt)", false });
 
     showPopup ("Humanizer", std::move (items), 3, 84.0f, 28.0f, A.styleBox);
 }

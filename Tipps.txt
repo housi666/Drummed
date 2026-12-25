@@ -1,4 +1,4 @@
-Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Tipps im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Kategorie, "## " = Tipp-Titel, darunter der Text. Nur beschreiben, was im Plugin wirklich so funktioniert.
 
 # Diese Seite: Drummed
@@ -16,7 +16,7 @@ Ein Klick ins Grid setzt den Cursor (Rahmen in Amber). Pfeiltasten bewegen ihn: 
 Klick auf den Namen einer Lane spielt ihre Note zum Vorhören und wählt die Lane für die Velocity-Lane. Klick auf einen Gruppenkopf (z. B. SNARE) klappt die Gruppe auf oder zu; zugeklappt zeigt der Kopf im Grid kleine Marken für die Noten der Gruppe. Gruppenkopf ziehen verschiebt die Gruppe nach oben oder unten, eine Lane ziehen verschiebt sie innerhalb ihrer Gruppe (eine farbige Linie zeigt, wo sie landet). Doppelklick auf eine Lane oder einen Gruppenkopf benennt sie um: Enter speichert, Esc verwirft, ein leerer Name stellt den Standardnamen wieder her. Reihenfolge, Klapp-Zustand und eigene Namen werden im Projekt gespeichert.
 
 ## Humanizer
-Rechts öffnet der Knopf unter „Humanizer“ (zeigt den Velocity Style, z. B. Blast · Hard) eine Tafel mit allem zusammen: Velocity Style mit Art (Normal, Half Time, Double Time, Blast Beat) und Stärke (Soft, Regular, Hard), Anwenden auf (Alle, Auswahl, Song-Teil), Ausreisser angleichen, Lebendig (0, 15, 35, 60 %) und A/B-Vergleich. Solange das Schloss daneben zu ist, ist der Velocity Style gesperrt; Klick aufs Schloss öffnet es. Der Style gilt als Standard für alle Projekte. Die Wirkung auf die Noten folgt.
+Rechts öffnet der Knopf unter „Humanizer“ (zeigt den Velocity Style, z. B. Blast · Hard) die Tafel. Der Velocity Style funktioniert wie in EZdrummer 3 (die Werte sind aus MIDI gemessen, das EZD3 selbst erzeugt hat): Die Art (Normal, Half Time, Double Time, Blast Beat) bestimmt, welche Zählzeiten je Instrument betont werden, z. B. Half Time die Snare auf 3, Blast Beat alles gleichmässig laut. Die Stärke (Soft, Regular, Hard) hebt oder senkt alles. Neue Noten bekommen ihre Velocity gleich aus dem Style. „Anwenden auf“ Alle, Auswahl oder Pattern (die in der Song-Spur gewählten) setzt die Velocity bestehender Noten neu; das eigene Spiel bleibt je nach Style und Instrument teilweise erhalten. Lebendig (0, 15, 35, 60 %) gibt eine kleine Streuung dazu, damit nicht alle Noten gleich laut sind. Das Timing bleibt immer unverändert. Rückgängig macht das Anwenden rückgängig. Solange das Schloss daneben zu ist, ist der Style gesperrt; Klick aufs Schloss öffnet es. Style und Lebendig gelten als Standard für alle Projekte. Ausreisser angleichen und A/B folgen noch.
 
 ## Eigene Patterns speichern
 Ein Pattern ist ein Stück, das du selbst geschrieben hast, z. B. ein Blast über einen Takt. Zwei Wege: Im Grid die Noten mit dem Werkzeug Wählen markieren und rechts unter „Patterns“ auf „Auswahl speichern“ klicken (das Pattern kommt gleich in die Liste des Projekts). Gespeichert werden ganze Takte, vom Takt der ersten bis zum Ende des Takts der letzten gewählten Note, mit Velocity. Oder über den Knopf „Pattern“ „Patterns verwalten …“ öffnen und dort mit „Neu“ ein Pattern direkt schreiben: Klick setzt oder löscht eine Note, Velocity unten ziehen, Takte mit - und + (bis 16), Strg+Z macht rückgängig. Patterns gelten in allen Projekten. „Exportieren“ und „Importieren“ speichern und laden sie als .drummedpattern-Datei.
@@ -82,7 +82,7 @@ Die sechs runden Symbole unten rechts sind immer in ihrer Farbe zu sehen und leu
 Die drei grünen Displays oben zeigen die Position im Song als Takt . Schlag . Sechzehntel (1 . 1 . 1 = Anfang von Takt 1), das Tempo (BPM) und die Taktart von Reaper. Wie das Grid beim Abspielen mitläuft, stellst du mit dem runden Bildlauf-Knopf ein (rechts neben dem Pfeil): Strich zentriert (Grid läuft unter dem Strich durch), Bild für Bild (blättert taktweise weiter, Standard) oder aus (Ansicht bleibt stehen). Die Wahl gilt für alle Projekte. In der Standalone-App gibt es keinen Host, dort steht „Standalone (ohne Host)“ und es wird nichts abgespielt.
 
 ## Noch Platzhalter (Pre-Alpha)
-Ohne Funktion ist noch der Humanizer. Fährst du mit der Maus darüber, steht „Noch ohne Funktion (Pre-Alpha)“.
+Ohne Funktion sind im Humanizer noch „Angleichen“ (Ausreisser) und „A / B“.
 
 ## Gross und klein
 Mit dem Mausrad ausserhalb des Grids wird das Fenster gezoomt, Breite und Höhe zusammen. An der Ecke unten rechts ziehen ändert die Grösse frei. Die Grösse bleibt beim nächsten Öffnen erhalten.

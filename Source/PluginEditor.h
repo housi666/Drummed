@@ -1,4 +1,4 @@
-// Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -15,6 +15,7 @@
 #include "ButtonPopup.h"
 #include "MappingWindow.h"
 #include "PatternWindow.h"
+#include "Humanizer.h"
 
 namespace Drummed
 {
@@ -384,6 +385,8 @@ private:
     void lanesChanged();                                       // Auswahl geaendert: neu anordnen, Cursor nachfuehren, zeichnen
     std::set<int> lanesWithNotes() const;
     void updateStyleButton();
+    int humanVelocity (int lane, double ppq, int orig) const;   // Humanizer (Build 79): Style-Velocity, orig < 0 = neue Note
+    void applyHumanizer (int scope);                            // 0 = alle Noten, 1 = Auswahl, 2 = gewaehlte Patterns der Song-Spur
 
     // Rueckgaengig fuer alles: Noten, Reihenfolge, Klappen, Hauptnoten, Namen (ganzer Zustand vorher / nachher)
     struct Snapshot
