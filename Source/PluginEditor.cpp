@@ -1,4 +1,4 @@
-// Drummed v0.0.12.16 · Build 77 · 2026-12-20 · Pre-Alpha
+// Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -512,15 +512,39 @@ int DrummedEditor::patternRowAt (juce::Point<float> d) const
     return row >= 0 && row < (int) projectPatternKeys().size() ? row : -1;
 }
 
-// Liste rechts: Klick waehlt (nochmals Klick = keins), Rechtsklick: aus dem Projekt entfernen, verwalten
+// Liste rechts: Klick waehlt (nochmals Klick = keins), Rechtsklick: aus dem Projekt entfernen, verwalten.
+// Klick-Rueckmeldung nach Regelwerk P21 (Build 78): beim Druecken Rand und Text in Akzentfarbe, Text 1 px tiefer,
+// ausgeloest wird beim Loslassen ueber derselben Zeile
 void DrummedEditor::patternListMouseDown (const juce::MouseEvent& e, juce::Point<float> d)
 {
+    pressedPatternRow = patternRowAt (d);
+    pressedPatternPopup = e.mods.isPopupMenu();
+    pressedPatternOver = pressedPatternRow >= 0;
+    repaintDesign (A.patternList.expanded (2.0f));
+}
+
+void DrummedEditor::patternListMouseDrag (juce::Point<float> d)
+{
+    const bool over = pressedPatternRow >= 0 && patternRowAt (d) == pressedPatternRow;
+    if (over != pressedPatternOver)
+    {
+        pressedPatternOver = over;
+        repaintDesign (A.patternList.expanded (2.0f));
+    }
+}
+
+void DrummedEditor::patternListMouseUp()
+{
+    const int row = pressedPatternRow;
+    const bool act = pressedPatternOver, asMenu = pressedPatternPopup;
+    pressedPatternRow = -1;
+    pressedPatternOver = false;
+    repaintDesign (A.patternList.expanded (2.0f));
     const auto keys = projectPatternKeys();
-    const int row = patternRowAt (d);
-    if (row < 0)
+    if (! act || row < 0 || row >= (int) keys.size())
         return;
     const auto key = keys[(size_t) row];
-    if (e.mods.isPopupMenu())
+    if (asMenu)
     {
         bool used = false;
         for (const auto& p : parts)
@@ -574,17 +598,19 @@ void DrummedEditor::drawPatternList (juce::Graphics& g)
             g.setColour ((sel ? accent : juce::Colours::white).withAlpha (sel ? 0.22f : 0.07f));
             g.fillRoundedRectangle (row, 3.0f);
         }
-        if (sel)
+        const bool down = r == pressedPatternRow && pressedPatternOver;   // Klick-Rueckmeldung P21 (Build 78)
+        if (sel || down)
         {
             g.setColour (accent);
-            g.drawRoundedRectangle (row, 3.0f, 1.2f);
+            g.drawRoundedRectangle (row, 3.0f, down ? 1.6f : 1.2f);
         }
-        g.setColour (sel ? textCol : textCol.withAlpha (0.85f));
+        const auto tr = down ? row.translated (0.0f, 1.0f) : row;
+        g.setColour (down ? accent : sel ? textCol : textCol.withAlpha (0.85f));
         g.setFont (interFont (10.5f, sel));
-        g.drawText (p.name, row.reduced (6.0f, 0.0f).withTrimmedRight (20.0f), juce::Justification::centredLeft, true);
-        g.setColour (dimCol);
+        g.drawText (p.name, tr.reduced (6.0f, 0.0f).withTrimmedRight (20.0f), juce::Justification::centredLeft, true);
+        g.setColour (down ? accent : dimCol);
         g.setFont (interFont (9.0f));
-        g.drawText (juce::String (p.bars()) + "T", row.reduced (5.0f, 0.0f), juce::Justification::centredRight, false);
+        g.drawText (juce::String (p.bars()) + "T", tr.reduced (5.0f, 0.0f), juce::Justification::centredRight, false);
     }
 }
 
@@ -1190,6 +1216,11 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
 void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
 {
     const auto d = e.position / uiScale();
+    if (pressedPatternRow >= 0)                                  // Pattern-Liste (P21, Build 78)
+    {
+        patternListMouseDrag (d);
+        return;
+    }
     if (splitterDrag)
     {
         lanesW = juce::jlimit (110.0f, 320.0f, d.x - A.lanes.getX());
@@ -1232,6 +1263,11 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
 void DrummedEditor::mouseUp (const juce::MouseEvent& e)
 {
     auto& lay = processor.layout;
+    if (pressedPatternRow >= 0)                                  // Pattern-Liste: ausloesen beim Loslassen (P21, Build 78)
+    {
+        patternListMouseUp();
+        return;
+    }
 
     if (partDrag != PartDrag::none || insertOnUp)
     {

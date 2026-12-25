@@ -1,9 +1,15 @@
-Drummed v0.0.12.16 · Build 77 · 2026-12-20
+Drummed v0.0.12.17 · Build 78 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.12.17 · Build 78 · 25.12.2026 09:42
+- Regelwerk geprüft (Housi 25.12.2026). Pattern-Liste rechts: Klick-Rückmeldung nach P21 (Rand und Text in Akzentfarbe,
+  Text 1 px tiefer, ausgelöst beim Loslassen über derselben Zeile; vorher beim Drücken)
+- Regelwerk-Vorschlag.txt: R11 Defender-Prüfung vor dem Hochladen. Weiter offen für die Tabelle: R5 (Mausrad im Grid, F15)
+  und R10 (Update über den Browser, Abweichung von P29 „Download mit Fortschritt und Abbruch“)
 
 v0.0.12.16 · Build 77 · 20.12.2026 11:36
 - Mehrere offene Projekte in Reaper (Meldung Housi 20.12.2026): Alle Reaper-Aufrufe gingen an das aktive Projekt-Tab

@@ -1,4 +1,4 @@
-// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -366,6 +366,10 @@ private:
     void drawPatternPreview (juce::Graphics&);
     int patternRowAt (juce::Point<float> d) const;              // Zeile der Liste (Index in projectPatternKeys) oder -1
     void patternListMouseDown (const juce::MouseEvent&, juce::Point<float> d);
+    void patternListMouseDrag (juce::Point<float> d);
+    void patternListMouseUp();
+    int pressedPatternRow = -1;                                  // gedrueckte Zeile (Klick-Rueckmeldung P21, Build 78)
+    bool pressedPatternPopup = false, pressedPatternOver = false;
     float patternListScroll = 0.0f;
     juce::String hoverPatternKey;                              // Maus ueber einer Zeile: Vorschau zeigt dieses Pattern
     static constexpr float patternRowH = 24.0f;
