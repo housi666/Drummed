@@ -1,4 +1,4 @@
-# Drummed v0.0.13.2 · Build 81 · 2026-12-25 · Pre-Alpha
+# Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.13.2)
-set(DRUMMED_BUILD 81)
+project(Drummed VERSION 0.0.13.3)
+set(DRUMMED_BUILD 82)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")
@@ -60,6 +60,7 @@ juce_add_binary_data(DrummedFonts SOURCES
     Rechtstexte.txt
     ChangelogProgramm.txt
     "Drummed Schriftzug und Icon.svg"
+    "Housi Logo.svg"                  # Housi-Logo unten rechts (von Housi, 19.12.2026, Build 82)
     Mapping_EZD3.csv                  # Hauptnoten-Wahl je Lane (Ziel EZD3)
     Mapping_MTPower.csv               # Hauptnoten-Wahl je Lane (Ziel MT Power Drum Kit 2)
     DrumMaps.json                     # weitere Ziel-Mappings (GM + 20 ungepruefte, Quelle drumverter.com)

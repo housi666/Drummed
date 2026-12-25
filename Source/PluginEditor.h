@@ -1,4 +1,4 @@
-// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -350,7 +350,8 @@ private:
     void finishRename (bool save);
 
     // Humanizer (Velocity Style, Anwenden, Ausreisser, Lebendig, A/B): ein Knopf mit eigener Knopf-Tafel
-    Drummed::DisplayButton *bStyle {}, *bPhase {};
+    Drummed::DisplayButton *bStyle {}, *bPhase {}, *bHousi {};
+    std::unique_ptr<juce::Drawable> housiLogo;                   // Housi-Logo (Housi-Logo-Weiss.svg, wie RoutedMidi), Knopf unten rechts (Build 82)
     int styleIndex = 11, lively = 35;
     void showHumanizer();
 
