@@ -1,9 +1,20 @@
-Drummed v0.0.13.3 · Build 82 · 2026-12-25
+Drummed v0.0.13.4 · Build 83 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.4 · Build 83 · 25.12.2026 11:31
+- Housi-Logo im Knopf grösser (weniger Rand), Knopfgrösse gleich (Wunsch Housi)
+- Pattern-Browser (Wunsch Housi, Knopf-Tafel war mit Hunderten Patterns unbrauchbar): Knopf „Pattern“ öffnet das Fenster
+  Patterns. Links Ordner (Alle, Im Projekt, Kategorien mit Anzahl, Rechtsklick benennt um), Suche über Name und Ordner,
+  gezeichnete Liste (auch Hunderte flüssig) mit Takten/Taktart und Punkt für „im Projekt“, Doppelklick = ins Projekt.
+  „Verwenden“ heisst jetzt „Ins Projekt“. Neu „Ordner importieren“ (mit Unterordnern). Fenster 1260 × 720
+- Pattern-Format: neues Feld „category“ (Ordner). Beim Import = Name des Ordners der Datei (nicht Dokumente/Desktop),
+  alte Patterns ohne Feld = „Eigene“. Getestet mit 472 Patterns (Testkopien in Claudes AppData-Kopie)
+- Daten für mitgelieferte Beats (nicht im Repo, Dokumente\Drummed\Patterns): 36 Metal-Patterns von Claude,
+  338 aus dem Groove MIDI Dataset (130 Rock-Fills, 51 Punk-Fills, 157 Rock-Grooves, CC BY 4.0, Quelle und Lizenz.txt)
 
 v0.0.13.3 · Build 82 · 25.12.2026 11:11
 - Housi-Logo unten rechts als Knopf links neben dem Phasen-Abzeichen (wie RoutedMidi, Wein), Klick öffnet Support & Social

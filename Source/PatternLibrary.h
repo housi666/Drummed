@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
 // Pattern-Bibliothek (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns, global in
 // %APPDATA%\Drummed\Patterns als .drummedpattern (JSON), in allen Projekten verfuegbar, Export und Import als Datei.
 // Ein Pattern = Laenge (ganze Takte) + Noten mit Lane-Schluessel, Position ab Pattern-Anfang (Viertel) und Velocity.
@@ -17,6 +17,7 @@ namespace Drummed
     struct DrumPattern
     {
         juce::String key, name;
+        juce::String category;           // Ordner im Browser (Build 83), leer = Eigene. Beim Import: Name des Ordners der Datei
         double lengthPpq = 4.0;          // Laenge in Vierteln (ganze Takte)
         int sigNum = 4, sigDen = 4;      // Taktart beim Speichern (nur zur Anzeige der Takte)
         std::vector<PatternNote> notes;
@@ -164,6 +165,8 @@ namespace Drummed
             o->setProperty ("version", 1);
             o->setProperty ("key", p.key);
             o->setProperty ("name", p.name);
+            if (p.category.isNotEmpty())
+                o->setProperty ("category", p.category);
             o->setProperty ("length", p.lengthPpq);
             o->setProperty ("sigNum", p.sigNum);
             o->setProperty ("sigDen", p.sigDen);
@@ -187,6 +190,7 @@ namespace Drummed
                 return false;
             p.key = v.getProperty ("key", {}).toString();
             p.name = v.getProperty ("name", "Pattern").toString();
+            p.category = v.getProperty ("category", {}).toString();
             p.lengthPpq = juce::jmax (0.25, (double) v.getProperty ("length", 4.0));
             p.sigNum = juce::jlimit (1, 32, (int) v.getProperty ("sigNum", 4));
             p.sigDen = juce::jlimit (1, 32, (int) v.getProperty ("sigDen", 4));
@@ -206,7 +210,50 @@ namespace Drummed
             if (! fromJson (f.loadFileAsString(), p))
                 return -1;
             p.name = uniqueName (p.name);
+            if (p.category.isEmpty())                            // Ordner der Datei als Kategorie (nicht Dokumente/Desktop)
+            {
+                const auto dir = f.getParentDirectory();
+                if (dir != juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+                    && dir != juce::File::getSpecialLocation (juce::File::userDesktopDirectory) && ! dir.isRoot())
+                    p.category = dir.getFileName();
+            }
             return add (std::move (p));                          // neuer Schluessel, damit nichts ueberschrieben wird
+        }
+
+        // Ganzen Ordner mit Unterordnern importieren (Build 83). Rueckgabe: Anzahl, bad = Dateien, die keine Patterns sind
+        int importFolder (const juce::File& dir, juce::StringArray& bad)
+        {
+            int n = 0;
+            auto files = dir.findChildFiles (juce::File::findFiles, true, "*.drummedpattern");
+            files.sort();
+            for (auto& f : files)
+            {
+                if (importFrom (f) >= 0)
+                    ++n;
+                else
+                    bad.add (f.getFileName());
+            }
+            return n;
+        }
+
+        // Kategorien der sichtbaren Patterns, sortiert (leer = "Eigene" zuerst)
+        juce::StringArray categories() const
+        {
+            juce::StringArray c;
+            for (auto& p : list)
+                if (! p.hidden)
+                    c.addIfNotAlreadyThere (p.category);
+            c.sortNatural();
+            return c;
+        }
+
+        void setCategory (int i, const juce::String& cat)
+        {
+            if (i < 0 || i >= size() || list[(size_t) i].hidden)
+                return;
+            list[(size_t) i].category = cat.trim();
+            save (i);
+            changed();
         }
 
     private:

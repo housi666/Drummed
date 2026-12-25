@@ -1,4 +1,4 @@
-Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -93,7 +93,8 @@ GRUNDIDEE
 - Basis wie EZD3: im Grid selbst schreiben, Song-Track, MIDI raus
 - Kein Groove-Browser: Housi nutzt nie vorgefertigte Grooves, schreibt alles selbst (28.11.2026)
   Geändert 25.12.2026 (Housi): Drummed liefert vorbereitete Beats für andere Benutzer mit, nur eigene Beats von Housi und
-  Grooves von T.2.B (Rechte bei Housi). Für Housi selbst bleibt es beim Selberschreiben. Siehe MITGELIEFERTE BEATS
+  Grooves von T.2.B (Rechte bei Housi), dazu von Claude geschriebene und aus dem Groove MIDI Dataset. Für Housi selbst bleibt
+  es beim Selberschreiben. Siehe MITGELIEFERTE BEATS
 - Form: VST3 + Standalone, gelöst wie bei RoutedMidi und Shuttered (28.11.2026)
 - Spielt keine Sounds ab: Ausgabe geht in EZD3 oder MT Power Drum Kit 2 dahinter
 - In Reaper: Drummed als erstes FX, Drum-Plugin danach in derselben Spur
@@ -219,6 +220,17 @@ MITGELIEFERTE BEATS (Phase 0, Housi 25.12.2026)
   Zum Ändern in die eigenen Patterns kopieren  (C)
 - Pattern-Fenster braucht dafür Kategorien (z. B. Rock, Metal, Blast, Half Time, Fills), Tempo, Taktart, Urheber, Suche  (C)
 - Nennung: Urheber je Beat sichtbar (z. B. „T.2.B“), dazu Eintrag in Rechtstexte.txt  (C)
+- Entscheid Housi 25.12.2026: Mischung aus vier Quellen (Vorschlag Claude)  (C)
+  - Metal-Grundlagen schreibt Claude: Blast, D-Beat, Skank, Half Time, Double Bass, Gallop, 6/8 usw. mit Variationen
+    und Fills (Grundrhythmen sind Allgemeingut). Housi hört durch und sortiert aus
+  - Andere Stile und Fills aus dem Groove MIDI Dataset (Google Magenta, CC BY 4.0: Weitergabe erlaubt, Quelle nennen,
+    https://magenta.tensorflow.org/datasets/groove). Mapping Roland TD-11, umrechnen auf Drummed-Lanes
+  - Highlights: Song-Pakete aus Housis Songs und Grooves von T.2.B
+  - Nicht verwendbar: gekaufte oder Gratis-Pakete von Herstellern (nur eigene Verwendung erlaubt), Sammlungen ohne klare Lizenz
+- Offene Frage (Housi 25.12.2026): Sind Song-Teile ausserhalb des Songs brauchbar? Kick folgt im Metal dem Riff, Stops und
+  Akzente sind songgebunden. Test mit T.2.B: Teile unter fremdem Riff ausprobieren  (C)
+- Erster automatischer Schnittvorschlag (98 Teile aus 5 Songs, nur Kick/Snare verglichen) passt Housi nicht: Housis Songs
+  variieren fast jeden Takt. Besser Marker in Reaper oder ganze Songs als Pakete  (C)
 
 OFFEN
 -----
@@ -273,6 +285,7 @@ Gross
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
+- 25.12.2026 Pattern-Browser: Ordner, Suche, Liste, Ordner importieren, Kategorie im Pattern-Format (Build 83)
 - 25.12.2026 Humanizer: Velocity Style aus EZD3 gemessen und umgesetzt, Anwenden, Lebendig (Build 79)
 - 06.12.2026 Songteile: Song-Spur unter der Taktleiste, Patterns als Blöcke einsetzen, verschieben, kopieren, verlängern (Build 61)
 - 06.12.2026 F30 geklärt (Housi: „Weg“): Lag bei jedem Klick kam vom Rückgängig-Schritt (eigene Mappings 66x pro Klick gespeichert, 694 ms),
@@ -280,6 +293,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 25.12.2026 Housi-Logo grösser im gleichen Knopf (Build 83)
 - 25.12.2026 Housi-Logo unten rechts (Build 82)
 - 25.12.2026 Fenster Patterns: mehrere auf einmal löschen und verwenden (Build 81)
 - 25.12.2026 Pattern-Import mehrerer Dateien auf einmal, Testpatterns Humanizer (Build 80)
