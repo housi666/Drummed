@@ -1,4 +1,4 @@
-Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -293,6 +293,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 25.12.2026 Songteile wandern beim Verschieben markierter Noten mit, wenn alle ihre Noten markiert sind (Build 84)
 - 25.12.2026 Housi-Logo grösser im gleichen Knopf (Build 83)
 - 25.12.2026 Housi-Logo unten rechts (Build 82)
 - 25.12.2026 Fenster Patterns: mehrere auf einmal löschen und verwenden (Build 81)

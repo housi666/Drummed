@@ -1,4 +1,4 @@
-// Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -338,9 +338,59 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     gridState.onCommit = [this] (std::vector<Note> before)
     {
         const double t0 = Diag::now();
-        commitNotes (std::move (before));
+        commitNotes (std::move (before), partsFollow.empty() ? nullptr : &partsAtMove);
+        partsFollow.clear();
         if (Diag::enabled())
             Diag::log ("Klick: Schritt fuer Rueckgaengig " + Diag::ms (Diag::now() - t0));
+    };
+    // Noten verschieben: Songteile, deren Noten alle markiert sind, wandern mit (Wunsch Housi 25.12.2026, Build 84)
+    gridState.onMoveBegin = [this]
+    {
+        constexpr double eps = 1e-6;
+        partsAtMove = parts;
+        partsFollow.clear();
+        for (size_t k = 0; k < partsAtMove.size(); ++k)
+        {
+            const auto& p = partsAtMove[k];
+            int inside = 0;
+            bool all = true;
+            for (const auto& n : gridState.notes)
+                if (n.ppq >= p.start - eps && n.ppq < p.end() - eps)
+                {
+                    ++inside;
+                    all = all && gridState.isSelected (n);
+                }
+            if (inside > 0 && all)
+                partsFollow.push_back (k);
+        }
+    };
+    gridState.onMoveDelta = [this] (double dt)
+    {
+        if (partsFollow.empty())
+            return;
+        std::vector<SongPart> moved, out;
+        for (auto k : partsFollow)
+        {
+            auto q = partsAtMove[k];
+            q.start = juce::jmax (0.0, q.start + dt);
+            moved.push_back (q);
+        }
+        for (size_t k = 0; k < partsAtMove.size(); ++k)               // stehende Teile, die das Ziel ueberdecken, fallen weg (wie Noten)
+        {
+            if (std::find (partsFollow.begin(), partsFollow.end(), k) != partsFollow.end())
+                continue;
+            const auto& p = partsAtMove[k];
+            bool hit = false;
+            for (const auto& q : moved)
+                hit = hit || (p.start < q.end() - 1e-6 && q.start < p.end() - 1e-6);
+            if (! hit)
+                out.push_back (p);
+        }
+        for (const auto& q : moved)
+            out.push_back (q);
+        selParts.clear();
+        parts = std::move (out);
+        publishParts();
     };
     gridState.onViewChanged = [this] { repaintEditArea(); };
     gridState.newVelocity = [this] (int lane, double ppq) { return humanVelocity (lane, ppq, -1); };   // Humanizer (Build 79)
@@ -1029,10 +1079,12 @@ void DrummedEditor::publishNotes()
 }
 
 // Notenaenderung abschliessen: Zustand vorher = jetziger Zustand mit den alten Noten
-void DrummedEditor::commitNotes (std::vector<Note> before)
+void DrummedEditor::commitNotes (std::vector<Note> before, const std::vector<SongPart>* partsBefore)
 {
     auto s = takeSnapshot();
     s.notes = std::move (before);
+    if (partsBefore != nullptr)                                   // Songteile sind mitgewandert (Build 84)
+        s.parts = *partsBefore;
     commitSnapshot (s);
 }
 
