@@ -1,4 +1,4 @@
-// Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -316,7 +316,9 @@ private:
 
     // Grid-Editor
     void publishNotes();                                         // Arbeitskopie ans Pattern geben
-    void commitNotes (std::vector<Drummed::Note> before);        // Schritt fuer Rueckgaengig
+    void commitNotes (std::vector<Drummed::Note> before, const std::vector<Drummed::SongPart>* partsBefore = nullptr);   // Schritt fuer Rueckgaengig
+    std::vector<Drummed::SongPart> partsAtMove;                  // Songteile beim Greifen markierter Noten (Build 84)
+    std::vector<size_t> partsFollow;                             // Index in partsAtMove: wandern mit
     void applyNotes (const std::vector<Drummed::Note>& notes);   // von Rueckgaengig / Wiederholen
     void updateUndoButtons();
     void setTool (Drummed::GridState::Tool t);

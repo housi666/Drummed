@@ -1,4 +1,4 @@
-// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -117,6 +117,8 @@ namespace Drummed
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
         std::function<void()> onViewChanged;                          // nur neu zeichnen
         std::function<void()> onGridPress;                            // Klick ins Grid (Songteil-Auswahl aufheben, Build 61)
+        std::function<void()> onMoveBegin;                            // markierte Noten werden gegriffen (Build 84: Songteile wandern mit)
+        std::function<void (double dt)> onMoveDelta;                  // Verschiebung seit dem Greifen (Viertel)
         std::function<int (int lane, double ppq)> newVelocity;        // Velocity neuer Noten (Humanizer, Build 79), leer = 100
         int velocityFor (int lane, double ppq) const { return newVelocity ? newVelocity (lane, ppq) : 100; }
 
@@ -627,6 +629,8 @@ namespace Drummed
                         origSel = st.selection;
                         lastDt = 0.0;
                         lastDl = 0;
+                        if (st.onMoveBegin)
+                            st.onMoveBegin();
                     }
                     st.view();
                     return;
@@ -711,6 +715,8 @@ namespace Drummed
             sortNotes (rest);
             st.notes = std::move (rest);
             st.selection = std::move (newSel);
+            if (st.onMoveDelta)
+                st.onMoveDelta (dt);
             if (st.onNotesChanged)
                 st.onNotesChanged();
         }

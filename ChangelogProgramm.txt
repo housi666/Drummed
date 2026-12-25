@@ -1,6 +1,9 @@
-Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.13.5 · Build 84 · 25.12.2026
+- besser: Noten verschieben nimmt die Songteile mit, wenn alle ihre Noten markiert sind (z. B. Strg+A und ziehen)
 
 # v0.0.13.4 · Build 83 · 25.12.2026
 - neu: Pattern-Browser: der Knopf „Pattern“ öffnet ein Fenster mit Ordnern, Suche und Liste, auch für Hunderte Patterns
