@@ -1,4 +1,4 @@
-﻿Drummed v0.0.13.2 · Build 81 · 2026-12-25 · CLAUDE.md
+﻿Drummed v0.0.13.3 · Build 82 · 2026-12-25 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -30,7 +30,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.
 - „Drummed Schriftzug und Icon.svg“ (von Housi, Kopie aus ..\Logos): Pfad path8 = Schriftzug „DRUMMED“ (Titel im Fenster), path9 = „DM“.
-  Drummed-Icon.svg = Programm-Icon daraus. Die alte „Schriftzug und Icon.svg“ (DD) wird nicht mehr verwendet (F23)
+  Drummed-Icon.svg = Programm-Icon daraus. „Housi Logo.svg“ (von Housi, 19.12.2026) = Logo-Knopf unten rechts, in Drummed hell gezeichnet. Die alte „Schriftzug und Icon.svg“ (DD) wird nicht mehr verwendet (F23)
 - Regelwerk-Vorschlag.txt: vorbereitete Einträge für die Regelwerk-Tabelle (Housi entscheidet)
 - Mapping_EZD3.csv (eingebettet, Quelle der Hauptnoten-Wahl je Lane; alle 128 Noten, aus „EZD3 Mapping.pdf“; die PDF ist gelöscht und gehört nie ins Repo), Mapping_MTPower.csv (eingebettet, Ziel-Mapping MT Power), „Mapping MT Power.PDKmap“,
   MappingWindow.h (Fenster Mappings: eigene Mappings erstellen, bearbeiten, Import/Export .drummedmap; gespeichert in %APPDATA%\Drummed\Mappings),

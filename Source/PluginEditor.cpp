@@ -1,4 +1,4 @@
-// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -133,6 +133,39 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     bTipps->onClick = [] { openTipsWindow(); };
     bMenu->onClick = [this] { showMenu(); };
     bPhase->onClick = [] { openChangelogWindow(); };
+
+    // Housi-Logo unten rechts als Knopf (wie RoutedMidi, Farbe Wein wie das Phasen-Abzeichen), Klick = Support & Social Media
+    // Ausgeblendete Inkscape-Ebenen (display:none) entfernen: JUCE zeichnet sie sonst mit, das Logo wird winzig
+    if (auto xml = juce::XmlDocument::parse (juce::String::fromUTF8 (BinaryData::Housi_Logo_svg, BinaryData::Housi_Logo_svgSize)))
+    {
+        std::function<void (juce::XmlElement&)> strip = [&strip] (juce::XmlElement& e)
+        {
+            for (auto* c = e.getFirstChildElement(); c != nullptr;)
+            {
+                auto* next = c->getNextElement();
+                if (c->getStringAttribute ("style").removeCharacters (" ").contains ("display:none")
+                    || c->getStringAttribute ("display") == "none")
+                    e.removeChildElement (c, true);
+                else
+                    strip (*c);
+                c = next;
+            }
+        };
+        strip (*xml);
+        housiLogo = juce::Drawable::createFromSVG (*xml);
+    }
+    if (housiLogo != nullptr)                                       // Logo ist dunkel gezeichnet: auf Carbon hell darstellen
+    {
+        housiLogo->replaceColour (juce::Colour (0xff000000), juce::Colour (0xffeeeeee));
+        housiLogo->replaceColour (juce::Colour (0xff1a1a1a), juce::Colour (0xffeeeeee));
+    }
+    bHousi = &makeButton ("", colPinsel, de ("Housi: Klick \xc3\xb6" "ffnet Support & Social Media (Instagram und TikTok @housi_666)."), true);
+    bHousi->setIcon ([this] (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour)
+    {
+        if (housiLogo != nullptr)
+            housiLogo->drawWithin (g, r.reduced (r.getHeight() * 0.18f, r.getHeight() * 0.22f), juce::RectanglePlacement::centred | juce::RectanglePlacement::onlyReduceInSize, 1.0f);
+    });
+    bHousi->onClick = [] { openSupportWindow(); };
 
     // Update-Hinweis unten links: nur sichtbar, wenn die automatische Pruefung eine neuere Version gefunden hat
     bUpdate = &makeButton ("Update", colAusgabe, de ("Neue Version herunterladen (erst nach Klick, mit Pr\xc3\xbc" "fsumme)"), true);
@@ -2789,11 +2822,11 @@ void DrummedEditor::resized()
     if (gw >= 208.0f + (float) lamps.size() * 40.0f + (float) (lamps.size() - 1) * 12.0f)
     {
         place (*bZiehen, { gx, oy, 200.0f, 40.0f });
-        A.status = { gx + 208.0f, oy, gw - 208.0f, 40.0f };
+        A.status = { gx + 208.0f, oy, gw - 208.0f - 126.0f, 40.0f };  // rechts Platz fuer das Housi-Logo (Build 82)
     }
     else
     {
-        place (*bZiehen, { gx, oy, gw, 40.0f });
+        place (*bZiehen, { gx, oy, gw - 126.0f, 40.0f });
         A.status = {};
     }
     for (int i = 0; i < lamps.size(); ++i)
@@ -2806,6 +2839,7 @@ void DrummedEditor::resized()
     // Phasen-Abzeichen als Knopf (Klick = Changelog)
     A.phase = {};
     place (*bPhase, { rx, oy, rw, 40.0f });
+    place (*bHousi, { rx - 12.0f - 114.0f, oy, 114.0f, 40.0f });         // Housi-Logo links neben dem Abzeichen (Build 82)
 
     // Update-Hinweis in der Fusszeile, rechts neben dem Zoom-Hinweis
     place (*bUpdate, { 430.0f, 638.0f, 150.0f, 22.0f });

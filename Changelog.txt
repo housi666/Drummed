@@ -1,9 +1,14 @@
-Drummed v0.0.13.2 · Build 81 · 2026-12-25
+Drummed v0.0.13.3 · Build 82 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.3 · Build 82 · 25.12.2026 11:11
+- Housi-Logo unten rechts als Knopf links neben dem Phasen-Abzeichen (wie RoutedMidi, Wein), Klick öffnet Support & Social
+  Media (Wunsch Housi). „Housi Logo.svg“ von Housi (19.12.2026) eingebettet, in Drummed hell gezeichnet. Housi-Logo-Weiss.svg (Kopie aus RoutedMidi) nicht mehr gebraucht
+  (Housi löscht)
 
 v0.0.13.2 · Build 81 · 25.12.2026 11:05
 - Fenster Patterns: mehrere markieren (Strg-Klick einzeln, Shift-Klick Bereich), zusammen löschen oder mit „Verwenden“

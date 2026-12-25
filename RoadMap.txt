@@ -1,4 +1,4 @@
-Drummed v0.0.13.2 · Build 81 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.3 · Build 82 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -66,6 +66,7 @@ Mittel
 [ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
     Programm mit Hinweisen an den Knöpfen oder Videos
 Optional
+[ ] Überflüssig (C, 25.12.2026): Housi-Logo-Weiss.svg im Projektordner (Kopie aus RoutedMidi, ersetzt durch „Housi Logo.svg“). Housi löscht selbst
 [ ] Überflüssig (C, 13.12.2026): LaneWindow.h (Fenster Instrumente, seit Build 73 nicht mehr benutzt) und der Ordner
     %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
 [ ]
@@ -279,6 +280,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 25.12.2026 Housi-Logo unten rechts (Build 82)
 - 25.12.2026 Fenster Patterns: mehrere auf einmal löschen und verwenden (Build 81)
 - 25.12.2026 Pattern-Import mehrerer Dateien auf einmal, Testpatterns Humanizer (Build 80)
 - 25.12.2026 Regelwerk geprüft: Klick-Rückmeldung Pattern-Liste (P21), R11 Defender im Regelwerk-Vorschlag (Build 78)
