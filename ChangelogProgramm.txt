@@ -1,8 +1,13 @@
-Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
 
-# v0.0.12.17 · Build 78 · 25.12.2026
+# v0.0.13.0 · Build 79 · 25.12.2026
+- neu: Humanizer: Der Velocity Style wirkt jetzt wie in EZD3 (aus EZD3 gemessen). Neue Noten bekommen ihre Velocity aus dem Style
+- neu: Anwenden auf Alle, Auswahl oder Pattern setzt die Velocity bestehender Noten nach dem Style, Rückgängig möglich
+- neu: Lebendig streut die Velocity leicht, damit nicht alle Noten gleich laut sind
+
+&
 - besser: Die Pattern-Liste rechts zeigt beim Klick die gleiche Rückmeldung wie die Knöpfe und wählt beim Loslassen
 
 &

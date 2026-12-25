@@ -1,4 +1,4 @@
-// Drummed v0.0.10.9 · Build 50 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -73,6 +73,20 @@ namespace Drummed
     {
         juce::PropertiesFile p (settingsOptions());
         p.setValue ("velocityStyle", juce::jlimit (0, 11, style));
+        p.saveIfNeeded();
+    }
+
+    // Humanizer „Lebendig“ in % (Streuung der Velocity, Build 79), global wie der Style. Vorgabe 35
+    inline int humanLively()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return juce::jlimit (0, 100, p.getIntValue ("humanLively", 35));
+    }
+
+    inline void setHumanLively (int v)
+    {
+        juce::PropertiesFile p (settingsOptions());
+        p.setValue ("humanLively", juce::jlimit (0, 100, v));
         p.saveIfNeeded();
     }
 

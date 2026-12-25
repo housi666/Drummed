@@ -1,4 +1,4 @@
-// Drummed v0.0.12.15 · Build 76 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -117,6 +117,8 @@ namespace Drummed
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
         std::function<void()> onViewChanged;                          // nur neu zeichnen
         std::function<void()> onGridPress;                            // Klick ins Grid (Songteil-Auswahl aufheben, Build 61)
+        std::function<int (int lane, double ppq)> newVelocity;        // Velocity neuer Noten (Humanizer, Build 79), leer = 100
+        int velocityFor (int lane, double ppq) const { return newVelocity ? newVelocity (lane, ppq) : 100; }
 
         double ppqPerBar() const  { return (double) sigNum * 4.0 / (double) sigDen; }
         double ppqPerBeat() const { return 4.0 / (double) sigDen; }
@@ -221,7 +223,7 @@ namespace Drummed
             const auto before = notes;
             const double cell = cellAt (cursorPpq);
             if (findNote (cursorLane, cell) < 0)
-                notes.push_back ({ cursorLane, cell, 100 });
+                notes.push_back ({ cursorLane, cell, velocityFor (cursorLane, cell) });
             changed (before);
             if (advance)
                 moveCursor (0, 1);
@@ -804,7 +806,7 @@ namespace Drummed
             bool changedNow = false;
             if (mode == Mode::paint && idx < 0)
             {
-                st.notes.push_back ({ lane, cell, 100 });
+                st.notes.push_back ({ lane, cell, st.velocityFor (lane, cell) });
                 sortNotes (st.notes);
                 changedNow = true;
             }

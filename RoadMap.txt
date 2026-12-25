@@ -1,4 +1,4 @@
-Drummed v0.0.12.17 · Build 78 · 2026-12-25 · Pre-Alpha
+Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
 
 RoadMap
 =======
@@ -44,7 +44,8 @@ Pre-Alpha
 
 Alpha
 [x] Ansichts-Profile (Lanes ein/aus, Reihenfolge, Gruppen, speichern): als Instrument-Vorlagen vorgezogen (Build 41)
-[ ] Eigener Humanizer mit Presets und Sperre
+[ ] Eigener Humanizer mit Presets und Sperre (teilweise): Velocity Style wie EZD3 (gemessen), Anwenden, Lebendig in v0.0.13.0 · Build 79
+    vorgezogen (25.12.2026). Offen: Ausreisser angleichen, A/B, Timing-Humanize (eigene Funktion wie in EZD3)
 [x] Metal-Pinsel ersetzt durch eigene Patterns, vorgezogen in Pre-Alpha (v0.0.9.0 · Build 40, 05.12.2026, Wunsch Housi)
 [x] Song-Track (Teile anordnen): vorgezogen als Pattern-Spur in Pre-Alpha (Build 61, 06.12.2026)
 
@@ -146,6 +147,16 @@ HUMANIZER
 - Nicht-destruktiv: Original bleibt, Humanize liegt als Ebene darüber, A/B-Vergleich  (C)
 - Getrennt pro Instrument oder Gruppe: Timing, Velocity, Akzente; einzelne Lanes sperrbar  (C)
 - Gleiches Ergebnis bei gleichem Startwert (reproduzierbar)  (C)
+- Messung EZD3 (25.12.2026, Housi: C:\Music PC\humanizer*.mid, gleiche 8 Takte je Style, Werte = Mittel Regular)  (C)
+  - Style ändert nur die Velocity, nie das Timing. Timing-Humanize ist in EZD3 eine eigene Funktion (Housi)
+  - Snare: Normal Backbeat 2/4 laut (126), Rest wie gespielt; Half Time nur 3 laut (126), Rest 41–83; Double Time alle 8tel
+    laut (99–126), 16tel ~55; Blast Beat alles 93–123
+  - Kick: Normal alles 104–123; Half Time 1 laut (119), Rest 84–107; Double Time 1 und 3 laut, Rest 85–102; Blast Beat 102–124
+  - Hi-Hat (8tel): Viertel 93–125 je Style, „und“ Normal 41–53, Half 43–60, Double 57–61, Blast 63–84
+  - Eigenes Spiel bleibt: Hi-Hat fast ganz (r 0,94–0,98), Snare Half/Double kaum (r 0,13/0,26)
+  - Stufen bei Normal: Hard drückt gegen 127 (Snare 53 → 101), Soft etwa 60 % (Kick 117 → 69); Regular = bisherige Messung
+  - Umsetzung Humanizer.h (Build 79). Annahmen: Hi-Hat 16tel „e/a“, Soft/Hard der anderen Styles wie Normal, Taktarten ausser 4/4
+- Zukunft: Timing-Humanize als eigene Funktion (wie in EZD3 getrennt vom Velocity Style)  (C)
 
 MAPPING
 - Vorlagen für EZD3 und MT Power Drum Kit 2
@@ -241,6 +252,7 @@ Gross
   Abweichung zu RoutedMidi (C): ohne Prüfsumme im Release wird die Datei verworfen statt installiert (Regelwerk verlangt SHA-256-Prüfung)
 - 28.11.2026 Plugin-Gerüst: CMakeLists.txt, build.bat, installer\DrumEditor.iss (eigene AppId), Source\ (Carbon-Stil aus RoutedMidi, Akzent Amber)
 Mittel
+- 25.12.2026 Humanizer: Velocity Style aus EZD3 gemessen und umgesetzt, Anwenden, Lebendig (Build 79)
 - 06.12.2026 Songteile: Song-Spur unter der Taktleiste, Patterns als Blöcke einsetzen, verschieben, kopieren, verlängern (Build 61)
 - 06.12.2026 F30 geklärt (Housi: „Weg“): Lag bei jedem Klick kam vom Rückgängig-Schritt (eigene Mappings 66x pro Klick gespeichert, 694 ms),
   behoben in Build 52. Gefunden mit dem Messprotokoll (Menü > Fehlersuche, Dokumente\Drummed\Diagnose.txt)

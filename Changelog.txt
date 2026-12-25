@@ -1,9 +1,18 @@
-Drummed v0.0.12.17 · Build 78 · 2026-12-25
+Drummed v0.0.13.0 · Build 79 · 2026-12-25
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.0 · Build 79 · 25.12.2026 09:53
+- Humanizer (Freigabe Housi 25.12.2026): Velocity Style wirkt jetzt. Werte aus EZD3 gemessen (MIDI von Housi, gleiche
+  8 Takte je Style, Regular; Normal auch Soft/Hard), Tabelle in Humanizer.h und RoadMap HUMANIZER. Je Style und
+  Instrumentklasse (Kick, Snare, Hi-Hat/Ride/Percussion, Toms, Crash) Zielwert nach Lage im Takt (Taktkarte) gemischt mit
+  eigener Velocity (Anteil k gemessen), Stufe als Kurve (Hard gegen 127, Soft ~60 %), Lebendig als reproduzierbare Streuung
+- Neue Noten (Stift, Enter) bekommen die Style-Velocity statt fest 100. Patterns behalten ihre gespeicherte Velocity
+- Anwenden auf Alle, Auswahl, Pattern (gewählte Blöcke der Song-Spur), mit Rückgängig. Timing bleibt unverändert
+- Lebendig global gespeichert (%APPDATA%\Drummed, Vorgabe 35 %). Angleichen und A/B weiter Platzhalter
 
 v0.0.12.17 · Build 78 · 25.12.2026 09:42
 - Regelwerk geprüft (Housi 25.12.2026). Pattern-Liste rechts: Klick-Rückmeldung nach P21 (Rand und Text in Akzentfarbe,
