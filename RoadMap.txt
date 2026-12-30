@@ -100,6 +100,10 @@ Zukunft
     geschlossene Hand beim Verschieben von Lanes, Gruppen und Patterns, Hitmarker nur als Klick-Animation.
     Technik (Vorbild ..\Shuttered\Source\CursorTheme.h): Hände viewBox 0 0 32 32, Ausschnitt 7 6 20 20, bei 32 px Klickpunkt
     offen 14/18, geschlossen 15/19, zeigend 13/3. Fadenkreuz 27 x 27, Klickpunkt Mitte. Ob und wann entscheidet Housi  (C: Details ergänzt)
+[ ] Evtl. später: Theme Leiterplatte (zusätzlich zu Carbon), Entwurf bei Shuttered (Housi 30.12.2026, über den zentralen Chat).
+    Durchsichtige Glasplatten mit Schrauben über dunkler Leiterplatte, Glas-Potis mit leuchtendem Ring. Nicht beschlossen, ob und
+    wann es zu Drummed kommt, ist offen. Unterlagen: ..\Shuttered\Leiterplatten-Theme-Info.md und
+    ..\Shuttered\Entwurf-Leiterplatten-Theme.svg
 [ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
     und zeigt einen echten Herausgeber. Zum Beispiel Open-Source-Zertifikat (Certum o. ä.), Preise und Bedingungen prüfen.
     Gilt für alle Plugins (RoutedMidi, Shuttered)
