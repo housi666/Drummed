@@ -11,6 +11,8 @@ v0.0.13.12 · Build 91 · 30.12.2026 17:55
 - CLAUDE.md: Verweis auf Regelwerk nachgeführt (P25 aufgehoben, X21 heisst X32)
 - Nach dem Build ergänzt (nicht im Programm): veroeffentlichen.ps1 prüft, veröffentlicht und löscht ältere Releases bis auf die
   neuesten zwei (Regel P60), mit -Probelauf nur Anzeige. RoadMap: gemeinsame Mauszeiger als Möglichkeit
+- build.bat (nach dem Build ergänzt): alte Setups kommen über alte_setups.ps1 in den Papierkorb statt endgültig gelöscht zu werden
+  (P60), erst wenn der neue Installer fertig ist. Fremde Dateien in fertig bleiben unberührt
 
 v0.0.13.11 · Build 90 · 30.12.2026 16:59
 - Unbenutzten Code entfernt (wie Shuttered): showPatternChoice, applyNotes, ppqPerBeat, headerAt, setLaneHeight, setStandardShown,

@@ -312,6 +312,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 build.bat legt alte Setups in den Papierkorb (alte_setups.ps1, P60)
 - 30.12.2026 Veröffentlichen-Skript veroeffentlichen.ps1 mit Probelauf (P60: neuestes und vorletztes Release bleiben)
 - 30.12.2026 Quellenhinweis zur Logo-Schrift Hypik in Rechtstexten und README (P59), F19 erledigt: Schrift ist frei nutzbar,
   Weitergabe mit Link zur Quelle (Build 91)

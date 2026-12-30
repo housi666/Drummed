@@ -1,5 +1,5 @@
 @echo off
-rem Drummed v0.0.2.4 · Build 22 · 2026-11-28 · Pre-Alpha
+rem Drummed v0.0.13.12 · Build 91 · 2026-12-30 · Pre-Alpha
 rem Aufbau wie build.bat von RoutedMidi und Shuttered. Installer (Inno Setup) wird erstellt, wenn Inno Setup installiert ist.
 setlocal
 cd /d "%~dp0"
@@ -70,12 +70,10 @@ echo.
 echo Schritt 3/3: Dateien in "fertig" sammeln...
 
 set "OUT=build\Drummed_artefacts\Release"
-rem Der Ordner "fertig" wird NICHT komplett geleert. Entfernt werden alle alten Build-Ergebnisse:
-rem jedes Plugin (*.vst3), jede App und jedes Setup (*.exe), auch unter altem Namen (z. B. DrumEditor) oder alter Version.
-rem Alle anderen Dateien darin (z. B. .rpp-Testprojekte, Ordner Media) bleiben erhalten.
+rem Der Ordner "fertig" wird NICHT geleert. Ersetzt werden nur Drummed.vst3 und Drummed.exe (reine Build-Ergebnisse).
+rem Alte Setups kommen erst nach dem fertigen Installer in den Papierkorb (P60, siehe unten). Alles andere bleibt unberuehrt.
 if not exist fertig mkdir fertig
-for /d %%D in ("fertig\*.vst3") do rmdir /s /q "%%D"
-if exist "fertig\*.exe" del /f /q "fertig\*.exe"
+if exist "fertig\Drummed.vst3" rmdir /s /q "fertig\Drummed.vst3"
 xcopy /e /i /y /q "%OUT%\VST3\Drummed.vst3" "fertig\Drummed.vst3" >nul
 copy /y "%OUT%\Standalone\Drummed.exe" "fertig\" >nul
 if errorlevel 1 goto fehler
@@ -92,7 +90,11 @@ echo Installer wird erstellt...
 if exist installer\Output rmdir /s /q installer\Output
 "%ISCC%" /Q "/DAppVersion=%VER%" "/DAppBuild=%BLD%" installer\Drummed.iss
 if errorlevel 1 goto installerfehler
+rem --- Alte Setups in den Papierkorb (nie endgueltig loeschen). Bleibt eines mit gleichem Namen liegen, wird es nicht ueberschrieben ---
+powershell -NoProfile -File alte_setups.ps1 -Ordner fertig
+if exist "fertig\Drummed-Setup-v%VER%-Build%BLD%.exe" goto setupbleibt
 copy /y "installer\Output\*.exe" "fertig\" >nul
+if errorlevel 1 goto installerfehler
 goto ende
 
 :keininstaller
@@ -103,6 +105,11 @@ goto ende
 :installerfehler
 echo.
 echo Hinweis: Installer konnte nicht erstellt werden. App und Plugin sind trotzdem fertig.
+goto ende
+
+:setupbleibt
+echo.
+echo Hinweis: Das alte Setup mit gleichem Namen liess sich nicht verschieben. Das neue liegt in installer\Output.
 goto ende
 
 :ende
