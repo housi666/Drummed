@@ -1,4 +1,4 @@
-// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.7 · Build 86 · 2026-12-30 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -390,6 +390,8 @@ private:
     void updateStyleButton();
     int humanVelocity (int lane, double ppq, int orig) const;   // Humanizer (Build 79): Style-Velocity, orig < 0 = neue Note
     void applyHumanizer (int scope);                            // 0 = alle Noten, 1 = Auswahl, 2 = gewaehlte Patterns der Song-Spur
+    void reopenHumanizer (const juce::String& result);          // Tafel offen halten, result = Rueckmeldung (Build 86)
+    juce::String humanResult;
 
     // Rueckgaengig fuer alles: Noten, Reihenfolge, Klappen, Hauptnoten, Namen (ganzer Zustand vorher / nachher)
     struct Snapshot

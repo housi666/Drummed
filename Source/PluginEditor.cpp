@@ -1,4 +1,4 @@
-// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.7 · Build 86 · 2026-12-30 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -106,7 +106,7 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     styleIndex = velocityStyle();
     lively = humanLively();                                         // global (Build 79)
     bStyle = &makeButton ({}, colHuman, {}, true);
-    bStyle->onClick = [this] { showHumanizer(); };
+    bStyle->onClick = [this] { humanResult.clear(); showHumanizer(); };
     updateStyleButton();
 
     // Patterns: Knopf "Pattern" oeffnet alle verfuegbaren, darunter Liste der Projekt-Patterns und Vorschau (Build 74)
@@ -538,12 +538,30 @@ void DrummedEditor::applyHumanizer (int scope)
         return;
     }
     const auto before = takeSnapshot();
+    int changedCount = 0;
+    double sumOld = 0.0, sumNew = 0.0;
     for (auto& n : gridState.notes)
         if (inScope (n))
-            n.velocity = humanVelocity (n.lane, n.ppq, n.velocity);
+        {
+            const int v = humanVelocity (n.lane, n.ppq, n.velocity);
+            changedCount += v != n.velocity ? 1 : 0;
+            sumOld += n.velocity;
+            sumNew += v;
+            n.velocity = v;
+        }
     publishNotes();
     commitSnapshot (before);
     repaintEditArea();
+    // Rueckmeldung in der Tafel (Build 86): bei schon lauten Noten ist die Aenderung im Velocity-Feld kaum zu sehen
+    reopenHumanizer (juce::String (changedCount) + " von " + juce::String (count) + de (" ge\xc3\xa4ndert, \xc3\x98 ")
+                     + juce::String (juce::roundToInt (sumOld / count)) + de (" \xe2\x86\x92 ") + juce::String (juce::roundToInt (sumNew / count)));
+}
+
+// Tafel nach einem Klick wieder zeigen (asynchron: der geklickte Knopf gehoert noch zur alten Tafel)
+void DrummedEditor::reopenHumanizer (const juce::String& result)
+{
+    humanResult = result;
+    juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<DrummedEditor> (this)] { if (safe != nullptr) safe->showHumanizer(); });
 }
 
 // Humanizer-Tafel: Velocity Style (gesperrt, solange das Schloss zu ist), Anwenden auf, Lebendig; Ausreisser und A/B folgen
@@ -558,16 +576,17 @@ void DrummedEditor::showHumanizer()
                                setVelocityStyle (i);
                                updateStyleButton();
                                repaint();
+                               reopenHumanizer ({});                 // Tafel bleibt offen: gleich anwenden (Build 86)
                            },
                            i == styleIndex, juce::String (styleKinds[i / 3]) + (locked ? de (" (gesperrt)") : juce::String()), ! locked });
 
-    const juce::String apply = "Anwenden auf";
+    const juce::String apply = humanResult.isNotEmpty() ? humanResult : juce::String ("Anwenden auf");
     items.push_back ({ "Alle", colHuman, [this] { applyHumanizer (0); }, false, apply });
     items.push_back ({ "Auswahl", colHuman, [this] { applyHumanizer (1); }, false, apply });
     items.push_back ({ "Pattern", colHuman, [this] { applyHumanizer (2); }, false, apply });
     items.push_back ({ "Angleichen", colHuman, [] {}, false, "Ausreisser (folgt)", false });
     for (int v : { 0, 15, 35, 60 })
-        items.push_back ({ juce::String (v) + " %", colHuman, [this, v] { lively = v; setHumanLively (v); updateStyleButton(); repaint(); },
+        items.push_back ({ juce::String (v) + " %", colHuman, [this, v] { lively = v; setHumanLively (v); updateStyleButton(); repaint(); reopenHumanizer ({}); },
                            v == lively, "Lebendig" });
     items.push_back ({ "A / B", colHuman, [] {}, false, "Vergleich (folgt)", false });
 

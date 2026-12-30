@@ -1,9 +1,15 @@
-Drummed v0.0.13.5 · Build 84 · 2026-12-25
+Drummed v0.0.13.7 · Build 86 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.7 · Build 86 · 30.12.2026 13:49
+- Humanizer: Tafel bleibt nach Style, Lebendig und Anwenden offen (vorher zweimal öffnen nötig)
+- Humanizer: Rückmeldung nach dem Anwenden („119 von 128 geändert, Ø 120 → 121“). Meldung Housi: Anwenden scheint nichts zu tun.
+  Im Test änderte es die Noten, bei schon lauten Noten aber nur um wenige Velocity-Stufen, im Velocity-Feld kaum sichtbar
+- Build 85 (v0.0.13.6) war ein Zwischenstand mit Testcode, nicht veröffentlicht
 
 v0.0.13.5 · Build 84 · 25.12.2026 11:57
 - Noten verschieben: Songteile, deren Noten alle markiert sind, wandern mit (Wunsch Housi: nach Taktart-Änderung in Reaper
