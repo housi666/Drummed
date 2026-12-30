@@ -65,6 +65,11 @@ Mittel
 [ ] Patterns aus der Liste ins Grid ziehen statt hineinklicken, mit Einrasten (Housi 30.12.2026). Bau erst nach Freigabe
     Offen  (C): worauf es einrastet (Takt oder Raster), Vorschau der Noten beim Ziehen, was mit vorhandenen Noten geschieht,
     ob Ziehen auch in die Song-Spur geht und ob das Aufziehen über mehrere Takte bleibt
+[ ] Infofenster beim Darüberschweben, in den Einstellungen ein- und ausschaltbar (Housi 30.12.2026, für alle Plugins, über den
+    zentralen Chat): kleines Fenster erklärt, was Knöpfe und Funktionen tun
+    Stand  (C): Die Infos selbst gibt es in Drummed schon (Knöpfe, Displays, Lane-Liste, Grid). Es fehlt der Schalter ein/aus.
+    Er gilt für alle Projekte (%APPDATA%\Drummed). Dabei prüfen: Texte vollständig und in allen Fenstern sichtbar (Update,
+    Mappings, Patterns). Drummed hat noch kein Einstellungsfenster, Ort festlegen, z. B. Menü
 [ ] Mitgelieferte Beats (Housi 25.12.2026): eigene Beats von Housi und Grooves von T.2.B als fertige Patterns in Drummed,
     für andere Benutzer zum Reinwerfen. Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
 [ ] Ausführliche Bedienungsanleitung als Fenster in Drummed (Housi 25.12.2026): alle Funktionen Schritt für Schritt, auf Deutsch,
