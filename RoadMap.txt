@@ -104,6 +104,7 @@ Zukunft
     Durchsichtige Glasplatten mit Schrauben über dunkler Leiterplatte, Glas-Potis mit leuchtendem Ring. Nicht beschlossen, ob und
     wann es zu Drummed kommt, ist offen. Unterlagen: ..\Shuttered\Leiterplatten-Theme-Info.md und
     ..\Shuttered\Entwurf-Leiterplatten-Theme.svg
+    Die Glas-Potis sollen auch im Theme Carbon verfügbar sein (Housi 30.12.2026), Zeitpunkt ebenfalls offen
 [ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
     und zeigt einen echten Herausgeber. Zum Beispiel Open-Source-Zertifikat (Certum o. ä.), Preise und Bedingungen prüfen.
     Gilt für alle Plugins (RoutedMidi, Shuttered)
