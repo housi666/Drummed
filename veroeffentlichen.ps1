@@ -1,11 +1,12 @@
-﻿# Drummed v0.0.13.12 · Build 91 · 2026-12-30 · veroeffentlichen.ps1
+﻿# Drummed v0.0.13.13 · Build 92 · 2026-12-30 · veroeffentlichen.ps1
 # Veröffentlicht das fertige Setup als GitHub-Release und räumt danach alte Releases auf (Regel P60).
 #   .\veroeffentlichen.ps1 -Probelauf    zeigt nur, was passieren würde
 #   .\veroeffentlichen.ps1               veröffentlicht und räumt auf
+#   .\veroeffentlichen.ps1 -OhneAufraeumen   veröffentlicht, löscht nichts (z. B. wenn das vorletzte Release gesperrt ist, F33)
 # Vorher: build.bat ausführen, committen und pushen.
 # Auf GitHub bleiben das neueste und das vorletzte Release. Ältere werden gelöscht, die Tags bleiben.
 # Schlägt vor dem Aufräumen etwas fehl, wird nichts gelöscht.
-param([switch]$Probelauf)
+param([switch]$Probelauf, [switch]$OhneAufraeumen)
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -126,6 +127,11 @@ if (-not $Probelauf) {
 }
 
 # ---------- 5. Aufräumen (P60) ----------
+if ($OhneAufraeumen) {
+    Write-Host "5. Aufräumen ausgelassen, es wird nichts gelöscht."
+    Write-Host $(if ($Probelauf) { "Probelauf fertig, nichts verändert. Hindernisse für einen echten Lauf: $script:hindernisse" } else { "Fertig: https://github.com/$repo/releases/tag/$tag" }) -ForegroundColor Green
+    exit 0
+}
 Write-Host "5. Aufräumen: die neuesten $behalten Releases bleiben"
 if ($Probelauf) { $alle = @($vorher + $tag | Select-Object -Unique) } else { $alle = @(Get-ReleaseTags) }
 $alt = @(Select-OldReleases $alle $behalten)

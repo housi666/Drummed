@@ -14,7 +14,7 @@ v0.0.13.13 · Build 92 · 30.12.2026 18:49
   13.12.2026 auf, Build 71). Fortschritt, Abbruch, Prüfung von Grösse und SHA-256 nach dem Laden und nochmals vor dem Start.
   Bei einer Sperre durch Windows-Sicherheit klare Meldung und Knopf Im Browser laden, der Schutz wird nicht umgangen
 - Windows-Sicherheit stuft das Setup von v0.0.13.12 seit 30.12.2026 als Trojan:Win32/Wacatac.B!ml ein und sperrt es überall
-- Noch nicht veröffentlicht
+- veroeffentlichen.ps1: Schalter -OhneAufraeumen, löscht keine alten Releases
 
 v0.0.13.12 · Build 91 · 30.12.2026 17:55
 - Rechtstexte: Quellenhinweis zur Logo-Schrift Hypik ergänzt (Regel P59)

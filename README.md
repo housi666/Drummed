@@ -1,4 +1,4 @@
-<!-- Drummed v0.0.13.12 · Build 91 · 2026-12-30 · README -->
+<!-- Drummed v0.0.13.13 · Build 92 · 2026-12-30 · README -->
 # Drummed
 
 Drum-Editor als VST3-Plugin und Standalone-App für Windows, gemacht für Reaper.

@@ -1,4 +1,4 @@
-﻿Drummed v0.0.13.12 · Build 91 · 2026-12-30 · CLAUDE.md
+﻿Drummed v0.0.13.13 · Build 92 · 2026-12-30 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -25,7 +25,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   ButtonPopup.h (Knopf-Tafel für Menü und Auswahlen; Auswahlen immer so, keine Windows-Menüs), DisplayStyle.h (Glas, Glanz, Farben),
   CarbonLookAndFeel.h (Schriften aus ..\Fonts), Settings.h (%APPDATA%\Drummed), Umlaut.h (Umlaute als UTF-8-Escape mit de()),
   ReaperHost.h/.cpp (Reaper-Transport Play/Pause über IReaperHostApplication, nur VST3 in Reaper),
-  UpdateChecker.h + UpdateWindow.h (Update; Download über den Browser seit Build 71, Drummed prüft im Download-Ordner), Diagnose.h (Messprotokoll, Menü > Fehlersuche, schreibt Dokumente\Drummed\Diagnose.txt;
+  UpdateChecker.h + UpdateWindow.h (Update; Download und Installation direkt in Drummed seit Build 92, Prüfung von Grösse und SHA-256, Browser nur als Ausweg bei einer Sperre), Diagnose.h (Messprotokoll, Menü > Fehlersuche, schreibt Dokumente\Drummed\Diagnose.txt;
   Achtung: Claude sieht %APPDATA% nur umgeleitet (App-Paket), echte Dateien dort sind für Claude unsichtbar), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
 - README.md: Kurzbeschreibung für GitHub, mit Quellenhinweis zu Hypik (P59)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
@@ -56,7 +56,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   Release immer mit veroeffentlichen.ps1 (Housi, 30.12.2026): nach dem Build committen und pushen, dann
   .\veroeffentlichen.ps1 -Probelauf, dann .\veroeffentlichen.ps1. Es prüft Git, Version, Setup und Defender, legt das Release an
   (Tag vX.Y.Z.R, nur das Setup, kein Pre-Release), vergleicht SHA-256 und löscht danach ohne Nachfrage ältere Releases:
-  neuestes und vorletztes bleiben, alle Tags bleiben (P60). Bricht es ab: Ursache beheben, nie von Hand daran vorbei.
+  neuestes und vorletztes bleiben, alle Tags bleiben (P60). Ist das vorletzte gesperrt oder fehlerhaft: -OhneAufraeumen und Housi fragen. Bricht es ab: Ursache beheben, nie von Hand daran vorbei.
   Bei einem Defender-Treffer (z. B. Contebrew.A!ml, Fehlalarm seit 13.12.2026) nicht hochladen, mit nächster Build-Nummer neu bauen.
   Immer direkt nach jedem fertigen Build committen, pushen und veröffentlichen, ohne Nachfrage (Housi, 05.12.2026).
 - Plugin-Gerüst übernimmt den Aufbau von RoutedMidi und Shuttered (CMake, build.bat, Installer, Update-Funktion).
