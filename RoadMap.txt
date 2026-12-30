@@ -1,4 +1,4 @@
-Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
+Drummed v0.0.13.14 · Build 93 · 2026-12-30 · Pre-Alpha
 
 RoadMap
 =======
@@ -312,6 +312,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Test-Update für Download und Installation in Drummed (Build 93)
 - 30.12.2026 Update lädt und installiert wieder direkt in Drummed, Browser nur als Ausweg (Build 92, vorher Build 71)
 - 30.12.2026 Standalone-App behält geänderte Einstellungen beim Beenden (Build 92)
 - 30.12.2026 Überflüssiges weg: alte DrumEditor.exe und %APPDATA%\Drummed\Instrumente
