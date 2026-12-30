@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.13.15 · Build 94 · 2026-12-30 · Pre-Alpha
 // Fenster nach Regelwerk (Vorbild StageMate / RoutedMidi):
 //  - Tipps (Hinweis "Dieses Tool wurde mit Claude (KI) erstellt", Kategorien auf-/zuklappbar)
 //  - Changelog im Programm (Typen neu / besser / fix / intern)
@@ -358,7 +358,9 @@ namespace Drummed
                 auto* b = tabs.add (new DisplayButton (sections[(size_t) i].title, colInfo));
                 b->setClickingTogglesState (true);
                 b->setRadioGroupId (7);
-                b->onClick = [this, i] { show (i); };
+                // JUCE loest beim Wechsel auch den Klick des Reiters aus, der gerade ausgeht: diesen ignorieren, sonst
+                // schaltet er sich wieder ein und zwei Reiter sind markiert (Build 94)
+                b->onClick = [this, i, b] { if (b->getToggleState()) show (i); };
                 addAndMakeVisible (b);
             }
             show (juce::jlimit (0, juce::jmax (0, (int) sections.size() - 1), startTab));

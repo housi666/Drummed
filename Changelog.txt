@@ -1,9 +1,15 @@
-Drummed v0.0.13.14 · Build 93 · 2026-12-30
+Drummed v0.0.13.15 · Build 94 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.15 · Build 94 · 30.12.2026 19:33
+- Fix: Im Fenster Rechtstexte blieben nach dem Wechsel zwei Reiter markiert (gemeldet von Housi). JUCE löst beim Ausschalten des
+  alten Reiters auch dessen Klick aus, der schaltete ihn wieder ein. Alle sechs Wechsel geprüft, Werkzeug-Knöpfe nicht betroffen
+- RoadMap: Testergebnisse von Housi, Pattern-Vorschau und Patterns ins Grid ziehen aufgenommen
+- Noch nicht veröffentlicht, kommt mit der nächsten Version
 
 v0.0.13.14 · Build 93 · 30.12.2026 19:22
 - Test-Update: prüft Download und Installation direkt in Drummed (Wunsch Housi). Am Programm ist nichts geändert

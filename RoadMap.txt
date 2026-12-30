@@ -1,4 +1,4 @@
-Drummed v0.0.13.14 · Build 93 · 2026-12-30 · Pre-Alpha
+Drummed v0.0.13.15 · Build 94 · 2026-12-30 · Pre-Alpha
 
 RoadMap
 =======
@@ -59,6 +59,12 @@ EIGENE EINTRÄGE
 Wichtig
 [ ]
 Mittel
+[ ] Pattern-Vorschau mit Ton (Housi 30.12.2026): ein Pattern abspielen, bevor man es einsetzt. Bau erst nach Freigabe
+    Offen  (C): wo der Knopf sitzt (Liste rechts, Pattern-Browser, Fenster Patterns), Tempo aus Reaper, einmal oder als Schleife,
+    was passiert, wenn Reaper gerade spielt
+[ ] Patterns aus der Liste ins Grid ziehen statt hineinklicken, mit Einrasten (Housi 30.12.2026). Bau erst nach Freigabe
+    Offen  (C): worauf es einrastet (Takt oder Raster), Vorschau der Noten beim Ziehen, was mit vorhandenen Noten geschieht,
+    ob Ziehen auch in die Song-Spur geht und ob das Aufziehen über mehrere Takte bleibt
 [ ] Mitgelieferte Beats (Housi 25.12.2026): eigene Beats von Housi und Grooves von T.2.B als fertige Patterns in Drummed,
     für andere Benutzer zum Reinwerfen. Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
 [ ] Ausführliche Bedienungsanleitung als Fenster in Drummed (Housi 25.12.2026): alle Funktionen Schritt für Schritt, auf Deutsch,
@@ -259,8 +265,8 @@ F33 Setup v0.0.13.12 (Build 91) wird seit 30.12.2026 von Windows-Sicherheit gesp
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
 F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
-F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf und Strg+X/C/V im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten. Prüfen, ob das reicht  (C)
 F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
+    Verschoben auf irgendwann (Housi 30.12.2026)
 F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor dem Gebrauch im jeweiligen Drum-Plugin
     nachhören. Bezeichnungen sind normalisiert, nicht die Originalnamen. Becken-Slots in SD3 sind je Kit anders. Geprüfte
     Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
@@ -313,6 +319,9 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Rechtstexte: nur noch ein Reiter markiert (Build 94)
+- 30.12.2026 Test durch Housi mit Build 93, „alle gut“: Update und Installation, Standalone-App, Noten setzen, rückgängig, speichern und
+  laden, MIDI auf Reaper-Spur ziehen, Zeitauswahl und Loop-Taste, Pattern-Spur, Fenster, Tasten in Reaper (F21 erledigt)
 - 30.12.2026 Update direkt in Drummed von Housi getestet, hat geklappt (Build 92 auf 93)
 - 30.12.2026 Update lädt und installiert wieder direkt in Drummed, Browser nur als Ausweg (Build 92, vorher Build 71)
 - 30.12.2026 Standalone-App behält geänderte Einstellungen beim Beenden (Build 92)
