@@ -1,4 +1,4 @@
-// Drummed v0.0.10.10 · Build 51 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
 // Messprotokoll fuer die Fehlersuche (Lag beim Klicken in Reaper, F30). Einschalten: Menue > Fehlersuche > Messprotokoll
 // (global in Drummed.settings, "diagnose"). Schreibt nach Dokumente\Drummed\Diagnose.txt (hoechstens 2 MB).
 // Seit Build 51 in Dokumente statt %APPDATA%: Claude laeuft als App-Paket, dort wird %APPDATA% umgeleitet, so dass Claude
@@ -55,9 +55,7 @@ namespace Drummed::Diag
         if (! on)
             log ("Messprotokoll aus");
         state().store (on ? 1 : 0);
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("diagnose", on);
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p) { p.setValue ("diagnose", on); });
         if (on)
             log ("Messprotokoll an");
     }

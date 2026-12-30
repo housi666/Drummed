@@ -1,5 +1,5 @@
 @echo off
-rem Drummed v0.0.13.12 · Build 91 · 2026-12-30 · Pre-Alpha
+rem Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
 rem Aufbau wie build.bat von RoutedMidi und Shuttered. Installer (Inno Setup) wird erstellt, wenn Inno Setup installiert ist.
 setlocal
 cd /d "%~dp0"
@@ -117,7 +117,6 @@ echo.
 echo BUILD ERFOLGREICH!  Drummed %VER% %PHASE% (Build %BLD%)
 echo Alles liegt im Ordner "fertig".
 echo.
-start "" "%cd%\fertig"
 pause
 exit /b 0
 

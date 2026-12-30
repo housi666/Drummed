@@ -1,4 +1,4 @@
-// Drummed v0.0.13.0 · Build 79 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -18,6 +18,34 @@ namespace Drummed
         return o;
     }
 
+    // Die Standalone-App von JUCE haelt eine eigene Kopie genau dieser Datei und schreibt sie beim Beenden zurueck. Eigene
+    // Aenderungen an JUCE vorbei gingen dabei verloren (Build 92). Darum schreibt die App in die Kopie von JUCE.
+    // Liefert nullptr im Plugin: dort bleibt es bei der eigenen Datei. Gesetzt in PluginEditor.cpp.
+    using SharedSettings = juce::PropertiesFile* (*)();
+    inline SharedSettings& sharedSettings()
+    {
+        static SharedSettings f = nullptr;
+        return f;
+    }
+
+    // Einstellungen aendern und sofort speichern: immer hierueber, nie direkt in eine eigene PropertiesFile
+    template <typename Change>
+    void writeSettings (Change&& change)
+    {
+        if (auto get = sharedSettings())
+        {
+            if (auto* shared = get())
+            {
+                change (*shared);
+                shared->saveIfNeeded();
+                return;
+            }
+        }
+        juce::PropertiesFile p (settingsOptions());
+        change (p);
+        p.saveIfNeeded();
+    }
+
     // Automatische Update-Pruefung beim Oeffnen: standardmaessig AUS (wie RoutedMidi).
     // Auch eingeschaltet wird nur geprueft und ein Hinweis gezeigt, nie automatisch geladen oder installiert.
     inline bool autoUpdateEnabled()
@@ -28,9 +56,10 @@ namespace Drummed
 
     inline void setAutoUpdateEnabled (bool enabled)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("autoUpdate", enabled);
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("autoUpdate", enabled);
+        });
     }
 
     // Grafik (Build 50, Lag-Suche F30): 0 = Direct2D (JUCE-Standard unter Windows), 1 = Software. Global fuer alle Instanzen.
@@ -42,9 +71,10 @@ namespace Drummed
 
     inline void setGraphicsMode (int mode)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("graphics", juce::jlimit (0, 1, mode));
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("graphics", juce::jlimit (0, 1, mode));
+        });
     }
 
     // Bildlauf beim Abspielen: 0 = Strich zentriert, 1 = Bild fuer Bild (Standard), 2 = aus. Gilt fuer alle Projekte.
@@ -56,9 +86,10 @@ namespace Drummed
 
     inline void setFollowMode (int mode)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("followMode", juce::jlimit (0, 2, mode));
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("followMode", juce::jlimit (0, 2, mode));
+        });
     }
 
     // Velocity Style (wie EZD3): Index = Art * 3 + Staerke, Art 0..3 = Normal, Half Time, Double Time, Blast Beat,
@@ -71,9 +102,10 @@ namespace Drummed
 
     inline void setVelocityStyle (int style)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("velocityStyle", juce::jlimit (0, 11, style));
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("velocityStyle", juce::jlimit (0, 11, style));
+        });
     }
 
     // Humanizer „Lebendig“ in % (Streuung der Velocity, Build 79), global wie der Style. Vorgabe 35
@@ -85,9 +117,10 @@ namespace Drummed
 
     inline void setHumanLively (int v)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("humanLively", juce::jlimit (0, 100, v));
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("humanLively", juce::jlimit (0, 100, v));
+        });
     }
 
     // Breite der Lane-Liste links (Grenze zum Grid mit der Maus verschiebbar), gilt fuer alle Projekte
@@ -99,9 +132,10 @@ namespace Drummed
 
     inline void setLanesWidth (float w)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("lanesWidth", juce::jlimit (110.0, 320.0, (double) w));
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("lanesWidth", juce::jlimit (110.0, 320.0, (double) w));
+        });
     }
 
     // Fenstergroesse (Mausrad-Zoom, Ziehen an der Ecke), bleibt ueber Neustarts erhalten.
@@ -115,9 +149,10 @@ namespace Drummed
 
     inline void setSavedWindowSize (int w, int h)
     {
-        juce::PropertiesFile p (settingsOptions());
-        p.setValue ("windowW", w);
-        p.setValue ("windowH", h);
-        p.saveIfNeeded();
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("windowW", w);
+            p.setValue ("windowH", h);
+        });
     }
 }

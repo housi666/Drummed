@@ -1,9 +1,16 @@
-Drummed v0.0.13.12 · Build 91 · 2026-12-30
+Drummed v0.0.13.13 · Build 92 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.13 · Build 92 · 30.12.2026 18:49
+- Fix: Standalone-App verlor beim Beenden geänderte Einstellungen (Fenstergrösse, Lane-Breite, Velocity Style, Lebendig, Bildlauf,
+  Grafik, Update-Prüfung, Messprotokoll). JUCE schrieb seine eigene Kopie derselben Datei zurück. Schreiben läuft jetzt über
+  writeSettings (Settings.h), im Plugin unverändert. Nachgestellt mit Build 91, geprüft mit Fenstergrösse und Lane-Breite
+- build.bat öffnet nach dem Build kein Explorer-Fenster mehr (Regel P68)
+- Noch nicht veröffentlicht: wartet auf den Reaper-Test von v0.0.13.12 durch Housi
 
 v0.0.13.12 · Build 91 · 30.12.2026 17:55
 - Rechtstexte: Quellenhinweis zur Logo-Schrift Hypik ergänzt (Regel P59)

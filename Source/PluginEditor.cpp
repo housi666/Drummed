@@ -1,4 +1,4 @@
-// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -6,11 +6,31 @@
 #include "Umlaut.h"
 #include "Version.h"
 
+#if JucePlugin_Build_Standalone
+ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
+ #include <juce_audio_utils/juce_audio_utils.h>
+ #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
+#endif
+
 using namespace Drummed;
 
 namespace
 {
     const juce::String noFunction() { return de ("Noch ohne Funktion (Pre-Alpha)"); }
+
+    // Einstellungsdatei der Standalone-App (nullptr im Plugin), siehe sharedSettings in Settings.h
+    juce::PropertiesFile* standaloneSettings()
+    {
+       #if JucePlugin_Build_Standalone
+        if (auto* holder = juce::StandalonePluginHolder::getInstance())
+            if (auto* f = dynamic_cast<juce::PropertiesFile*> (holder->settings.get()))
+                if (f->getFile() == settingsOptions().getDefaultFile())
+                    return f;
+       #endif
+        return nullptr;
+    }
+
+    const bool sharedSettingsReady = [] { sharedSettings() = &standaloneSettings; return true; }();
 
     // Ein Schritt fuer Rueckgaengig / Wiederholen: ganzer Zustand vorher und nachher (in den beiden Funktionen gespeichert)
     class StepAction : public juce::UndoableAction
