@@ -8,6 +8,7 @@ Neueste Version zuerst. Zeiten = Schweizer Zeit
 v0.0.13.14 · Build 93 · 30.12.2026 19:22
 - Test-Update: prüft Download und Installation direkt in Drummed (Wunsch Housi). Am Programm ist nichts geändert
 - Build 92 hat Housi von Hand installiert
+- Getestet von Housi (30.12.2026): Update von Build 92 auf 93 direkt in Drummed hat geklappt
 
 v0.0.13.13 · Build 92 · 30.12.2026 18:49
 - Fix: Standalone-App verlor beim Beenden geänderte Einstellungen (Fenstergrösse, Lane-Breite, Velocity Style, Lebendig, Bildlauf,
