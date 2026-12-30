@@ -19,7 +19,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - RoadMap.txt: Konzept, Fahrplan, Entscheide, offene Fragen (F-Nummern)
 - Changelog.txt
 - Layout-Skizze.html: Entwurf der Hauptansicht (Carbon-Stil aus RoutedMidi\Source\DisplayStyle.h)
-- CMakeLists.txt (Version, Build, Phase von Hand), build.bat, installer\Drummed.iss (AppId nie ändern)
+- CMakeLists.txt (Version, Build, Phase von Hand), build.bat (alte Setups über alte_setups.ps1 in den Papierkorb), veroeffentlichen.ps1, installer\Drummed.iss (AppId nie ändern)
 - Source\: PluginProcessor (MIDI-Effekt, Transport, Ausgabe, Speichern), PluginEditor (Hauptfenster),
   DrumModel.h (Lanes mit festen ids, Noten, Raster, Pattern), GridEditor.h (Grid, Velocity-Lane),
   ButtonPopup.h (Knopf-Tafel für Menü und Auswahlen; Auswahlen immer so, keine Windows-Menüs), DisplayStyle.h (Glas, Glanz, Farben),
@@ -53,9 +53,11 @@ Gemeinsame Regeln: ..\CLAUDE.md
   Wege (F6): Aufnahme der MIDI-Ausgabe (bisheriger Weg von Housi), Drag & Drop („MIDI ziehen“, seit Build 53). Knopf „Ins Projekt schreiben“ verworfen (Housi 06.12.2026).
 - Repo: github.com/housi666/Drummed (GitHub Desktop). Claude darf committen, pushen und GitHub-Releases anlegen
   (GitHub CLI, Konto housi666): auf Anweisung von Housi, 05.12.2026 (P25 seit 29.11.2026 aufgehoben, Regelwerk-Tabelle X32).
-  Release: Tag vX.Y.Z.R, nur das Setup aus fertig\ anhängen, kein Pre-Release, danach SHA-256 (digest) prüfen.
-  Vor dem Hochladen das Setup mit Defender prüfen: MpCmdRun.exe -Scan -ScanType 3 -File <Setup> -DisableRemediation.
-  Bei Treffer (z. B. Contebrew.A!ml, Fehlalarm seit 13.12.2026) nicht hochladen, mit nächster Build-Nummer neu bauen.
+  Release immer mit veroeffentlichen.ps1 (Housi, 30.12.2026): nach dem Build committen und pushen, dann
+  .\veroeffentlichen.ps1 -Probelauf, dann .\veroeffentlichen.ps1. Es prüft Git, Version, Setup und Defender, legt das Release an
+  (Tag vX.Y.Z.R, nur das Setup, kein Pre-Release), vergleicht SHA-256 und löscht danach ohne Nachfrage ältere Releases:
+  neuestes und vorletztes bleiben, alle Tags bleiben (P60). Bricht es ab: Ursache beheben, nie von Hand daran vorbei.
+  Bei einem Defender-Treffer (z. B. Contebrew.A!ml, Fehlalarm seit 13.12.2026) nicht hochladen, mit nächster Build-Nummer neu bauen.
   Immer direkt nach jedem fertigen Build committen, pushen und veröffentlichen, ohne Nachfrage (Housi, 05.12.2026).
 - Plugin-Gerüst übernimmt den Aufbau von RoutedMidi und Shuttered (CMake, build.bat, Installer, Update-Funktion).
 - Update-Funktion kommt immer in Pre-Alpha, nicht erst in Beta (Regel von Housi, 28.11.2026).
