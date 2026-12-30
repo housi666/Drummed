@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
 // Knopf-Tafel im Carbon-Stil (statt Windows-Menue): Karte mit Amber-Streifen, Titel, Abschnitte und Glas-Knoepfe
 // (DisplayButton, gleicher Glanz wie im Hauptfenster). Liegt als Ebene ueber dem Hauptfenster.
 // Schliesst bei Klick daneben, mit Esc oder nach der Wahl eines Knopfs.
@@ -6,6 +6,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
+#include <utility>
 #include <vector>
 #include "DisplayStyle.h"
 
@@ -22,24 +23,37 @@ namespace Drummed
             bool marked = false;          // aktuelle Wahl: Rand in Akzentfarbe
             juce::String section;         // neuer Abschnitt beginnt, wenn sich der Text aendert (leer = kein Titel)
             bool enabled = true;          // false: Knopf gesperrt (z. B. Velocity Style bei geschlossenem Schloss)
+            bool header = false;          // kleiner Knopf rechts neben dem Titel (Humanizer: Anwenden, Build 87)
         };
 
         // anchor = Knopf, unter dem die Tafel erscheint (Entwurfskoordinaten); designW/H = Groesse des Fensters im Entwurf
         ButtonPopup (const juce::String& titleText, std::vector<Item> itemList, int numColumns, float buttonW, float buttonH,
-                     juce::Rectangle<float> anchor, float designW, float designH, float uiScale, std::function<float()> sweepFn)
-            : title (titleText), items (std::move (itemList)), cols (juce::jmax (1, numColumns)), scale (uiScale), sweep (std::move (sweepFn))
+                     juce::Rectangle<float> anchor, float designW, float designH, float uiScale, std::function<float()> sweepFn,
+                     const juce::String& statusText = {})
+            : title (titleText), status (statusText), items (std::move (itemList)), cols (juce::jmax (1, numColumns)), scale (uiScale), sweep (std::move (sweepFn))
         {
             setWantsKeyboardFocus (true);
 
             // Aufbau in Entwurfskoordinaten
-            const float pad = 12.0f, gap = 6.0f, titleH = 24.0f, sectionH = 18.0f;
+            const float pad = 12.0f, gap = 6.0f, statusH = status.isNotEmpty() ? 20.0f : 0.0f, titleH = 24.0f + statusH, sectionH = 18.0f;
             const float w = pad * 2.0f + (float) cols * buttonW + (float) (cols - 1) * gap;
             float y = pad + titleH;
             juce::String currentSection;
-            int col = 0;
+            int col = 0, headerCount = 0;
+            for (const auto& it : items)
+                headerCount += it.header ? 1 : 0;
+            int headerIndex = 0;
+            bool first = true;
             for (size_t i = 0; i < items.size(); ++i)
             {
-                if (i == 0 || items[i].section != currentSection)
+                if (items[i].header)                                 // rechtsbuendig in der Titelzeile
+                {
+                    const float hw = 56.0f, hg = 5.0f;
+                    const float hx = w - pad - (float) headerCount * hw - (float) (headerCount - 1) * hg;
+                    rects.push_back ({ hx + (float) headerIndex++ * (hw + hg), 9.0f, hw, 21.0f });
+                    continue;
+                }
+                if (std::exchange (first, false) || items[i].section != currentSection)
                 {
                     if (col != 0)
                     {
@@ -126,6 +140,13 @@ namespace Drummed
             g.setFont (displayFont (14.0f));
             g.drawText (upperDe (title), juce::Rectangle<float> (panel.getX() + 12.0f, panel.getY() + 10.0f, panel.getWidth() - 24.0f, 18.0f),
                         juce::Justification::centredLeft, true);
+            if (status.isNotEmpty())
+            {
+                g.setColour (dimCol);
+                g.setFont (interFont (11.0f));
+                g.drawText (status, juce::Rectangle<float> (panel.getX() + 12.0f, panel.getY() + 35.0f, panel.getWidth() - 24.0f, 14.0f),
+                            juce::Justification::centredLeft, true);
+            }
 
             for (const auto& s : sections)
                 drawSection (g, { panel.getX() + 12.0f, panel.getY() + s.y + 2.0f, panel.getWidth() - 24.0f, 11.0f }, s.text, accent);
@@ -160,7 +181,7 @@ namespace Drummed
 
         struct Section { juce::String text; float y; };
 
-        juce::String title;
+        juce::String title, status;     // status = Zeile unter dem Titel (leer = keine)
         std::vector<Item> items;
         int cols;
         float scale;

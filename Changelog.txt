@@ -1,9 +1,14 @@
-Drummed v0.0.13.7 · Build 86 · 2026-12-30
+Drummed v0.0.13.8 · Build 87 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.8 · Build 87 · 30.12.2026 14:02
+- Humanizer: „Alle“, „Auswahl“, „Pattern“ jetzt klein oben rechts neben dem Titel, je eigene Farbe (Wunsch Housi)
+- Humanizer: Nachfrage vor dem Anwenden mit Ziel, Anzahl Noten, Style und Lebendig (Wunsch Housi)
+- Humanizer: Hinweis und Ergebnis stehen in einer Zeile unter dem Titel
 
 v0.0.13.7 · Build 86 · 30.12.2026 13:49
 - Humanizer: Tafel bleibt nach Style, Lebendig und Anwenden offen (vorher zweimal öffnen nötig)

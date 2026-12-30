@@ -1,4 +1,4 @@
-// Drummed v0.0.13.7 · Build 86 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -438,10 +438,10 @@ DrummedEditor::~DrummedEditor()
 
 // Knopf-Tafel im Carbon-Stil oeffnen (ersetzt eine offene)
 void DrummedEditor::showPopup (const juce::String& title, std::vector<ButtonPopup::Item> items, int columns,
-                               float buttonW, float buttonH, juce::Rectangle<float> anchor)
+                               float buttonW, float buttonH, juce::Rectangle<float> anchor, const juce::String& status)
 {
     popup = std::make_unique<ButtonPopup> (title, std::move (items), columns, buttonW, buttonH, anchor,
-                                           designWidth(), baseH, uiScale(), [this] { return currentSweep(); });
+                                           designWidth(), baseH, uiScale(), [this] { return currentSweep(); }, status);
     // Nur genau diese Tafel entfernen (eine inzwischen neu geoeffnete bleibt)
     popup->onDismiss = [safe = juce::Component::SafePointer<DrummedEditor> (this), raw = popup.get()]
     {
@@ -509,7 +509,7 @@ int DrummedEditor::humanVelocity (int lane, double ppq, int orig) const
 }
 
 // Style anwenden wie in EZD3: ueberschreibt die Velocity der betroffenen Noten (Timing bleibt), Rueckgaengig moeglich
-void DrummedEditor::applyHumanizer (int scope)
+void DrummedEditor::applyHumanizer (int scope, bool confirmed)
 {
     constexpr double eps = 1e-6;
     auto inScope = [&] (const Note& n)
@@ -535,6 +535,30 @@ void DrummedEditor::applyHumanizer (int scope)
                                             : juce::String ("Im Grid sind noch keine Noten.");
         juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
                                           .withTitle ("Humanizer").withMessage (msg).withButton ("OK").withAssociatedComponent (this), nullptr);
+        return;
+    }
+    if (! confirmed)                                              // Nachfrage (Wunsch Housi 30.12.2026, Build 87)
+    {
+        const juce::String where = scope == 1 ? "Auswahl" : scope == 2 ? "Pattern" : "Alle";
+        const juce::String notes = juce::String (count) + (count == 1 ? " Note" : " Noten");
+        const juce::String what = scope == 1 ? de ("Wirklich auf die Auswahl anwenden (") + notes + ")?"
+                                : scope == 2 ? de ("Wirklich auf die gew\xc3\xa4hlten Patterns der Song-Spur anwenden (") + notes + ")?"
+                                             : de ("Wirklich auf alle Noten im Projekt anwenden (") + notes + ")?";
+        const juce::String style = juce::String (styleKinds[styleIndex / 3]) + " " + middot() + " " + styleLevels[styleIndex % 3];
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::QuestionIcon)
+                                          .withTitle ("Humanizer: " + where)
+                                          .withMessage (what + "\n\nStyle: " + style + ", Lebendig " + juce::String (lively)
+                                                        + de (" %\nDie Velocity dieser Noten wird \xc3\xbc" "berschrieben. Strg+Z macht es r\xc3\xbc" "ckg\xc3\xa4ngig."))
+                                          .withButton ("Anwenden").withButton ("Abbrechen").withAssociatedComponent (this),
+                                      [safe = juce::Component::SafePointer<DrummedEditor> (this), scope] (int result)
+        {
+            if (safe == nullptr)
+                return;
+            if (result == 1)
+                safe->applyHumanizer (scope, true);
+            else
+                safe->reopenHumanizer ({});
+        });
         return;
     }
     const auto before = takeSnapshot();
@@ -569,6 +593,10 @@ void DrummedEditor::showHumanizer()
 {
     const bool locked = bLock->getToggleState();
     std::vector<ButtonPopup::Item> items;
+    // Anwenden: klein, oben rechts neben dem Titel, je eigene Farbe (Wunsch Housi 30.12.2026, Build 87)
+    items.push_back ({ "Alle", colPinsel, [this] { applyHumanizer (0); }, false, {}, true, true });
+    items.push_back ({ "Auswahl", colAnsicht, [this] { applyHumanizer (1); }, false, {}, true, true });
+    items.push_back ({ "Pattern", colAusgabe, [this] { applyHumanizer (2); }, false, {}, true, true });
     for (int i = 0; i < 12; ++i)
         items.push_back ({ styleLevels[i % 3], colHuman, [this, i]
                            {
@@ -580,17 +608,14 @@ void DrummedEditor::showHumanizer()
                            },
                            i == styleIndex, juce::String (styleKinds[i / 3]) + (locked ? de (" (gesperrt)") : juce::String()), ! locked });
 
-    const juce::String apply = humanResult.isNotEmpty() ? humanResult : juce::String ("Anwenden auf");
-    items.push_back ({ "Alle", colHuman, [this] { applyHumanizer (0); }, false, apply });
-    items.push_back ({ "Auswahl", colHuman, [this] { applyHumanizer (1); }, false, apply });
-    items.push_back ({ "Pattern", colHuman, [this] { applyHumanizer (2); }, false, apply });
     items.push_back ({ "Angleichen", colHuman, [] {}, false, "Ausreisser (folgt)", false });
     for (int v : { 0, 15, 35, 60 })
         items.push_back ({ juce::String (v) + " %", colHuman, [this, v] { lively = v; setHumanLively (v); updateStyleButton(); repaint(); reopenHumanizer ({}); },
                            v == lively, "Lebendig" });
     items.push_back ({ "A / B", colHuman, [] {}, false, "Vergleich (folgt)", false });
 
-    showPopup ("Humanizer", std::move (items), 3, 84.0f, 28.0f, A.styleBox);
+    showPopup ("Humanizer", std::move (items), 3, 84.0f, 28.0f, A.styleBox,
+               humanResult.isNotEmpty() ? humanResult : de ("Style w\xc3\xa4hlen, dann oben rechts anwenden"));
 }
 
 // ---------- Patterns (ersetzen den Metal-Pinsel, Wunsch Housi 05.12.2026) ----------

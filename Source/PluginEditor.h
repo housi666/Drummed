@@ -1,4 +1,4 @@
-// Drummed v0.0.13.7 · Build 86 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -308,7 +308,7 @@ private:
     void updateTargetButton();
     juce::Rectangle<float> zielAnchor;
     void showPopup (const juce::String& title, std::vector<Drummed::ButtonPopup::Item> items, int columns,
-                    float buttonW, float buttonH, juce::Rectangle<float> anchor);
+                    float buttonW, float buttonH, juce::Rectangle<float> anchor, const juce::String& status = {});
     std::unique_ptr<Drummed::ButtonPopup> popup;               // Knopf-Tafel (Menue, Raster, Hauptnote), liegt ueber dem Fenster
     juce::Rectangle<float> menuAnchor, rasterAnchor;           // Lage der Knoepfe (Entwurf) fuer die Tafeln
     Drummed::UpdateChecker updateChecker;    // automatische Pruefung beim Oeffnen (nur wenn eingeschaltet)
@@ -389,7 +389,7 @@ private:
     std::set<int> lanesWithNotes() const;
     void updateStyleButton();
     int humanVelocity (int lane, double ppq, int orig) const;   // Humanizer (Build 79): Style-Velocity, orig < 0 = neue Note
-    void applyHumanizer (int scope);                            // 0 = alle Noten, 1 = Auswahl, 2 = gewaehlte Patterns der Song-Spur
+    void applyHumanizer (int scope, bool confirmed = false);                            // 0 = alle Noten, 1 = Auswahl, 2 = gewaehlte Patterns der Song-Spur
     void reopenHumanizer (const juce::String& result);          // Tafel offen halten, result = Rueckmeldung (Build 86)
     juce::String humanResult;
 
