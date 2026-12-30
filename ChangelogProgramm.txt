@@ -4,6 +4,7 @@ Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Changelog im Programm (UTF-8, wi
 
 # v0.0.13.13 · Build 92 · 30.12.2026
 - fix: Standalone-App merkt sich Fenstergrösse und Einstellungen wieder nach dem Beenden
+- besser: Updates laden und installieren wieder direkt in Drummed, mit Fortschritt und Prüfung statt über den Browser
 
 # v0.0.13.12 · Build 91 · 30.12.2026
 - besser: Rechtstexte nennen die Logo-Schrift Hypik und ihre Quelle

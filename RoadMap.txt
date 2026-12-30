@@ -252,6 +252,9 @@ MITGELIEFERTE BEATS (Phase 0, Housi 25.12.2026)
 
 OFFEN
 -----
+F33 Setup v0.0.13.12 (Build 91) wird seit 30.12.2026 von Windows-Sicherheit gesperrt (Trojan:Win32/Wacatac.B!ml), auch beim Download mit
+    Opera und die Datei in fertig. Beim Veröffentlichen war die Prüfung noch ohne Fund. Vermutlich Fehlalarm der Erkennung mit maschinellem
+    Lernen (!ml), wie Contebrew.A!ml bei Build 68/69. Möglich: Setup bei Microsoft als Fehlalarm melden (Housi), neue Version, Code-Signatur  (C)
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
 F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
@@ -309,6 +312,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Update lädt und installiert wieder direkt in Drummed, Browser nur als Ausweg (Build 92, vorher Build 71)
 - 30.12.2026 Standalone-App behält geänderte Einstellungen beim Beenden (Build 92)
 - 30.12.2026 Überflüssiges weg: alte DrumEditor.exe und %APPDATA%\Drummed\Instrumente
 - 30.12.2026 build.bat legt alte Setups in den Papierkorb (alte_setups.ps1, P60)

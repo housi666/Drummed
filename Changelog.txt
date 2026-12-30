@@ -10,7 +10,11 @@ v0.0.13.13 · Build 92 · 30.12.2026 18:49
   Grafik, Update-Prüfung, Messprotokoll). JUCE schrieb seine eigene Kopie derselben Datei zurück. Schreiben läuft jetzt über
   writeSettings (Settings.h), im Plugin unverändert. Nachgestellt mit Build 91, geprüft mit Fenstergrösse und Lane-Breite
 - build.bat öffnet nach dem Build kein Explorer-Fenster mehr (Regel P68)
-- Noch nicht veröffentlicht: wartet auf den Reaper-Test von v0.0.13.12 durch Housi
+- Update: Setup wird wieder in Drummed selbst geladen und installiert statt über den Browser (Housi 30.12.2026, hebt den Entscheid vom
+  13.12.2026 auf, Build 71). Fortschritt, Abbruch, Prüfung von Grösse und SHA-256 nach dem Laden und nochmals vor dem Start.
+  Bei einer Sperre durch Windows-Sicherheit klare Meldung und Knopf Im Browser laden, der Schutz wird nicht umgangen
+- Windows-Sicherheit stuft das Setup von v0.0.13.12 seit 30.12.2026 als Trojan:Win32/Wacatac.B!ml ein und sperrt es überall
+- Noch nicht veröffentlicht
 
 v0.0.13.12 · Build 91 · 30.12.2026 17:55
 - Rechtstexte: Quellenhinweis zur Logo-Schrift Hypik ergänzt (Regel P59)
