@@ -9,6 +9,8 @@ v0.0.13.12 · Build 91 · 30.12.2026 17:55
 - Rechtstexte: Quellenhinweis zur Logo-Schrift Hypik ergänzt (Regel P59)
 - README.md für GitHub angelegt
 - CLAUDE.md: Verweis auf Regelwerk nachgeführt (P25 aufgehoben, X21 heisst X32)
+- Nach dem Build ergänzt (nicht im Programm): veroeffentlichen.ps1 prüft, veröffentlicht und löscht ältere Releases bis auf die
+  neuesten zwei (Regel P60), mit -Probelauf nur Anzeige. RoadMap: gemeinsame Mauszeiger als Möglichkeit
 
 v0.0.13.11 · Build 90 · 30.12.2026 16:59
 - Unbenutzten Code entfernt (wie Shuttered): showPatternChoice, applyNotes, ppqPerBeat, headerAt, setLaneHeight, setStandardShown,

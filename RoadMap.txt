@@ -86,6 +86,12 @@ Optional
 [ ] Überflüssig (C, 13.12.2026): der Ordner %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
 [ ]
 Zukunft
+[ ] Evtl. die gemeinsamen Mauszeiger einbauen (Housi 30.12.2026, über den zentralen Chat): Ordner ..\Cursors mit hand_open,
+    hand_closed, hand_point, crosshair und hitmarker als SVG (eigene Zeichnungen, in JUCE noch nicht getestet).
+    Heute nutzt Drummed die Windows-Zeiger. Möglich: Fadenkreuz beim Bearbeiten im Grid, Hand auf Knöpfen, offene und
+    geschlossene Hand beim Verschieben von Lanes, Gruppen und Patterns, Hitmarker nur als Klick-Animation.
+    Technik (Vorbild ..\Shuttered\Source\CursorTheme.h): Hände viewBox 0 0 32 32, Ausschnitt 7 6 20 20, bei 32 px Klickpunkt
+    offen 14/18, geschlossen 15/19, zeigend 13/3. Fadenkreuz 27 x 27, Klickpunkt Mitte. Ob und wann entscheidet Housi  (C: Details ergänzt)
 [ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
     und zeigt einen echten Herausgeber. Zum Beispiel Open-Source-Zertifikat (Certum o. ä.), Preise und Bedingungen prüfen.
     Gilt für alle Plugins (RoutedMidi, Shuttered)
@@ -306,6 +312,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Veröffentlichen-Skript veroeffentlichen.ps1 mit Probelauf (P60: neuestes und vorletztes Release bleiben)
 - 30.12.2026 Quellenhinweis zur Logo-Schrift Hypik in Rechtstexten und README (P59), F19 erledigt: Schrift ist frei nutzbar,
   Weitergabe mit Link zur Quelle (Build 91)
 - 30.12.2026 Unbenutzten Code entfernt (12 Namen, LaneWindow.h), Projektordner aufgeräumt, F23 erledigt (Build 90)
