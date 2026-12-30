@@ -1,9 +1,24 @@
-Drummed v0.0.13.9 · Build 88 · 2026-12-30
+Drummed v0.0.13.11 · Build 90 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.11 · Build 90 · 30.12.2026 16:59
+- Unbenutzten Code entfernt (wie Shuttered): showPatternChoice, applyNotes, ppqPerBeat, headerAt, setLaneHeight, setStandardShown,
+  numStandardLanes, visibleCount, mtPowerMapping, grpHiHat, grpToms, lastStartPpq
+- Projektordner aufgeräumt (auf Anweisung von Housi in den Papierkorb): LaneWindow.h, Schriftzug und Icon.svg, Housi-Logo-Weiss.svg
+- Build 89 wurde nicht veröffentlicht, der neue Installer kommt mit diesem Build
+
+v0.0.13.10 · Build 89 · 30.12.2026 16:49
+- Installer: Frage zum Zurücksetzen der Reaper-Plugin-Liste entfernt, die Liste bleibt beim Installieren stehen (Wunsch Housi)
+- Installer: altes Plugin DrumEditor.vst3 (Name bis 28.11.2026, gleiche Plugin-Kennung) wird ersetzt. Nur in diesem Fall wird
+  Reapers Plugin-Liste einmal still zurückgesetzt. Der Programmordner DrumEditor bleibt (Drummed ist dort installiert)
+- Installer: Abschlussfenster „Wie weiter?“ mit Schliessen (vorausgewählt), DAW öffnen (Reaper), Standalone öffnen (Drummed).
+  Ersetzt die Zusatzseite; Reaper wird über die Registry gefunden (Vorbild Shuttered v1.4.10)
+- Installer: Drummed.iss als UTF-8 mit BOM, damit Umlaute stimmen
+- Skizzen (nicht im Programm): Drumset-Skizze.svg, Mikrofon-Ansichten.svg, RoadMap-Eintrag Comic-Drumset
 
 v0.0.13.9 · Build 88 · 30.12.2026 14:13
 - Rahmen beim Markieren (Werkzeug Wählen): Startpunkt hängt an Zeit und Lane statt am Bildschirm, bleibt beim Scrollen und

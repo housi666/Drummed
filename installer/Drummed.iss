@@ -1,8 +1,10 @@
-; Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+﻿; Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 ; Installer fuer Drummed (Inno Setup 6 oder 7). Aufbau wie RoutedMidi.
 ; Updates: gleiche AppId -> neue Version ersetzt die alte (Einstellungen in %APPDATA%\Drummed bleiben erhalten).
 ; AppVersion und AppBuild werden von build.bat automatisch uebergeben.
 #define AppName "Drummed"
+; Name bis 28.11.2026, gleiche Plugin-Kennung. Achtung: der Programmordner kann noch so heissen (UsePreviousAppDir), nie löschen
+#define OldName "DrumEditor"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -58,17 +60,27 @@ Name: "app"; Description: "Standalone-App"; Types: full custom
 Name: "vst3"; Description: "VST3-Plugin (Reaper, ...)"; Types: full custom
 
 [CustomMessages]
-german.ReaperRunning=Reaper ist noch geoeffnet.%n%nBitte Reaper zuerst schliessen und dann auf "Wiederholen" klicken.
+german.ReaperRunning=Reaper ist noch geöffnet.%n%nBitte Reaper zuerst schliessen und dann auf "Wiederholen" klicken.
 english.ReaperRunning=Reaper is still running.%n%nPlease close Reaper first, then click "Retry".
+german.FinishAsk=Wie weiter?
+english.FinishAsk=What next?
+german.FinishClose=Schliessen
+english.FinishClose=Close
+german.FinishDaw=DAW öffnen (Reaper)
+english.FinishDaw=Open DAW (Reaper)
+german.FinishApp=Standalone öffnen (Drummed)
+english.FinishApp=Open standalone (Drummed)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Components: app
-Name: "resetcache"; Description: "Reaper-Plugin-Liste zuruecksetzen (Reaper sucht beim naechsten Start alle Plugins neu) - empfohlen"; GroupDescription: "Reaper:"
 
 [InstallDelete]
 ; Altes Plugin immer komplett entfernen, bevor das neue kopiert wird (keine alten Reste)
 Type: filesandordirs; Name: "{commoncf64}\VST3\{#AppName}.vst3"
-Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins64.ini"; Tasks: resetcache
+; Altes Plugin unter dem Namen DrumEditor ersetzen (sonst zweimal dasselbe Plugin in Reaper). Nur dann Reapers
+; Plugin-Liste still zurücksetzen (Reaper erstellt sie neu), danach nie wieder
+Type: filesandordirs; Name: "{commoncf64}\VST3\{#OldName}.vst3"; Components: vst3
+Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins64.ini"; Check: OldVersionFound
 
 [Files]
 Source: "{#Build}\Standalone\{#AppName}.exe"; DestDir: "{app}"; Components: app; Flags: ignoreversion
@@ -85,7 +97,14 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: deskt
 
 [Code]
 var
-  StartPage: TInputOptionWizardPage;
+  HadOldVersion: Boolean;
+  FinishAskLabel: TNewStaticText;
+  CloseRadio, DawRadio, AppRadio: TNewRadioButton;
+
+function OldVersionFound(): Boolean;
+begin
+  Result := HadOldVersion;
+end;
 
 // Reaper muss geschlossen sein, sonst sind Plugin-Dateien gesperrt
 function InitializeSetup(): Boolean;
@@ -101,41 +120,96 @@ begin
   end;
 end;
 
-// Abschluss-Auswahl: nur beenden, Standalone starten oder DAW (Reaper) starten
-procedure InitializeWizard();
+// Liegt das Plugin noch unter dem alten Namen da? Vor dem Entfernen geprüft
+procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  StartPage := CreateInputOptionPage(wpInstalling,
-    'Installation abgeschlossen', 'Was soll jetzt passieren?',
-    'Bitte auswählen:', True, False);
-  StartPage.Add('Nur beenden');
-  StartPage.Add('Standalone-App starten');
-  StartPage.Add('DAW (Reaper) starten');
-  StartPage.SelectedValueIndex := 0;
+  if CurStep = ssInstall then
+    HadOldVersion := WizardIsComponentSelected('vst3')
+      and DirExists(ExpandConstant('{commoncf64}\VST3\{#OldName}.vst3'));
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
+// Abschlussfenster: Schliessen, DAW öffnen oder Standalone öffnen
+function FindReaper(): String;
 var
-  ResultCode: Integer;
-  ReaperExe: String;
+  Dir: String;
 begin
-  if CurStep <> ssDone then
+  Result := '';
+  if (RegQueryStringValue(HKLM64, 'SOFTWARE\REAPER', '', Dir) or RegQueryStringValue(HKCU, 'SOFTWARE\REAPER', '', Dir))
+     and FileExists(AddBackslash(Dir) + 'reaper.exe') then
+    Result := AddBackslash(Dir) + 'reaper.exe'
+  else if FileExists(ExpandConstant('{commonpf64}\REAPER (x64)\reaper.exe')) then
+    Result := ExpandConstant('{commonpf64}\REAPER (x64)\reaper.exe')
+  else if FileExists(ExpandConstant('{commonpf64}\REAPER\reaper.exe')) then
+    Result := ExpandConstant('{commonpf64}\REAPER\reaper.exe');
+end;
+
+function AddFinishRadio(const Text: String): TNewRadioButton;
+begin
+  Result := TNewRadioButton.Create(WizardForm);
+  Result.Parent := WizardForm.FinishedPage;
+  Result.Caption := Text;
+  Result.Visible := False;
+end;
+
+procedure InitializeWizard();
+begin
+  FinishAskLabel := TNewStaticText.Create(WizardForm);
+  FinishAskLabel.Parent := WizardForm.FinishedPage;
+  FinishAskLabel.Caption := ExpandConstant('{cm:FinishAsk}');
+  FinishAskLabel.Visible := False;
+  CloseRadio := AddFinishRadio(ExpandConstant('{cm:FinishClose}'));
+  DawRadio   := AddFinishRadio(ExpandConstant('{cm:FinishDaw}'));
+  AppRadio   := AddFinishRadio(ExpandConstant('{cm:FinishApp}'));
+  CloseRadio.Checked := True;
+end;
+
+procedure PlaceFinishRadio(Radio: TNewRadioButton; var Y: Integer);
+begin
+  Radio.SetBounds(WizardForm.FinishedLabel.Left, Y, WizardForm.FinishedLabel.Width, ScaleY(20));
+  Radio.Visible := True;
+  Y := Y + ScaleY(24);
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Y: Integer;
+begin
+  // Verlangt Windows einen Neustart, zeigt Inno dort die eigene Auswahl
+  if (CurPageID <> wpFinished) or WizardForm.YesRadio.Visible then
     Exit;
 
-  case StartPage.SelectedValueIndex of
-    1:
-      begin
-        if WizardIsComponentSelected('app') then
-          ExecAsOriginalUser(ExpandConstant('{app}\{#AppName}.exe'), '', '', SW_SHOW, ewNoWait, ResultCode);
-      end;
-    2:
-      begin
-        ReaperExe := ExpandConstant('{autopf64}\REAPER (x64)\reaper.exe');
-        if FileExists(ReaperExe) then
-          ExecAsOriginalUser(ReaperExe, '', '', SW_SHOW, ewNoWait, ResultCode)
-        else
-          MsgBox('Reaper wurde am Standardort nicht gefunden. Bitte starte Reaper von Hand.', mbInformation, MB_OK);
-      end;
-  end;
+  Y := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(12);
+  FinishAskLabel.Left := WizardForm.FinishedLabel.Left;
+  FinishAskLabel.Top := Y;
+  FinishAskLabel.Visible := True;
+  Y := Y + ScaleY(22);
+
+  PlaceFinishRadio(CloseRadio, Y);
+  if WizardIsComponentSelected('vst3') and (FindReaper() <> '') then
+    PlaceFinishRadio(DawRadio, Y);
+  if WizardIsComponentSelected('app') then
+    PlaceFinishRadio(AppRadio, Y);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Target: String;
+  ErrorCode: Integer;
+begin
+  Result := True;
+  if CurPageID <> wpFinished then
+    Exit;
+
+  Target := '';
+  if DawRadio.Visible and DawRadio.Checked then
+    Target := FindReaper()
+  else if AppRadio.Visible and AppRadio.Checked then
+    Target := ExpandConstant('{app}\{#AppName}.exe');
+
+  // Als normaler Benutzer starten, nicht mit den Administratorrechten des Installers
+  if Target <> '' then
+    if not ExecAsOriginalUser(Target, '', ExtractFileDir(Target), SW_SHOWNORMAL, ewNoWait, ErrorCode) then
+      MsgBox(SysErrorMessage(ErrorCode), mbError, MB_OK);
 end;
 
 function InitializeUninstall(): Boolean;

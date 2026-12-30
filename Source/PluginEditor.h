@@ -1,4 +1,4 @@
-// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -212,7 +212,7 @@ private:
     } midiDrag;
     juce::File writeMidiFile (int& count);                       // gewaehlte Noten (sonst alle) als .mid
     void startMidiDrag();
-    double lastStartPpq = -1.0, lastPlayheadPpq = -2.0;
+    double lastPlayheadPpq = -2.0;
     int lastSigNum = 0, lastSigDen = 0;
     void focusGained (FocusChangeType) override;
     bool anyGroupCollapsed() const;                              // Knopf alle auf/zu (Build 47)
@@ -319,7 +319,6 @@ private:
     void commitNotes (std::vector<Drummed::Note> before, const std::vector<Drummed::SongPart>* partsBefore = nullptr);   // Schritt fuer Rueckgaengig
     std::vector<Drummed::SongPart> partsAtMove;                  // Songteile beim Greifen markierter Noten (Build 84)
     std::vector<size_t> partsFollow;                             // Index in partsAtMove: wandern mit
-    void applyNotes (const std::vector<Drummed::Note>& notes);   // von Rueckgaengig / Wiederholen
     void updateUndoButtons();
     void setTool (Drummed::GridState::Tool t);
     juce::Rectangle<int> scaledInt (juce::Rectangle<float> r) const;
@@ -353,7 +352,7 @@ private:
 
     // Humanizer (Velocity Style, Anwenden, Ausreisser, Lebendig, A/B): ein Knopf mit eigener Knopf-Tafel
     Drummed::DisplayButton *bStyle {}, *bPhase {}, *bHousi {};
-    std::unique_ptr<juce::Drawable> housiLogo;                   // Housi-Logo (Housi-Logo-Weiss.svg, wie RoutedMidi), Knopf unten rechts (Build 82)
+    std::unique_ptr<juce::Drawable> housiLogo;                   // Housi-Logo (Housi Logo.svg), Knopf unten rechts (Build 82)
     int styleIndex = 11, lively = 35;
     void showHumanizer();
 
@@ -378,7 +377,6 @@ private:
     juce::String hoverPatternKey;                              // Maus ueber einer Zeile: Vorschau zeigt dieses Pattern
     static constexpr float patternRowH = 24.0f;
     int seenPatternLibVersion = -1;
-    void showPatternChoice();
     void choosePattern (const juce::String& key);
     void loadStamp();                                          // Noten des gewaehlten Patterns ins Werkzeug
     void updatePatternButton();

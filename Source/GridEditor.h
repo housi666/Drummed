@@ -1,4 +1,4 @@
-// Drummed v0.0.13.9 · Build 88 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -124,7 +124,6 @@ namespace Drummed
         int velocityFor (int lane, double ppq) const { return newVelocity ? newVelocity (lane, ppq) : 100; }
 
         double ppqPerBar() const  { return (double) sigNum * 4.0 / (double) sigDen; }
-        double ppqPerBeat() const { return 4.0 / (double) sigDen; }
         double viewPpq() const    { return bars * 4.0; }            // Zoom in 4/4-Takten (Build 76: springt nicht bei Taktartwechseln)
         double rasterPpq() const  { return rasters()[(size_t) juce::jlimit (0, (int) rasters().size() - 1, raster)].ppq; }
 

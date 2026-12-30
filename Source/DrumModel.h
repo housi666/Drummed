@@ -1,4 +1,4 @@
-// Drummed v0.0.12.7 · Build 68 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -44,8 +44,6 @@ namespace Drummed
 
     // Hoechstzahl Lanes (Platz in den Notentabellen fuer Audio-Thread und Mappings)
     constexpr int maxLanes = 128;
-    // Die ersten 16 Lanes sind die bisherigen (bis Build 40): Knopf "Standard (16)" im Fenster Instrumente
-    constexpr int numStandardLanes = 16;
 
     // Alle Schlaege aus dem EZD3-Mapping (Mapping_EZD3.csv, 66 verschiedene Instrument + Artikulation; Wunsch Housi 05.12.2026:
     // EZD3 als Vorlage). Gleiche Schlaege auf mehreren Noten = eine Lane, die anderen Noten sind als Hauptnote waehlbar.
@@ -649,7 +647,6 @@ namespace Drummed
     }
 
     inline const std::vector<MappingEntry>& ezd3Mapping()    { return targetDef (targetEzd3).map; }
-    inline const std::vector<MappingEntry>& mtPowerMapping() { return targetDef (targetMtPower).map; }
     inline const std::vector<MappingEntry>& mappingFor (int target) { return targetDef (target).map; }
 
     // Standard-Hauptnote (eigene Mappings: die im Mapping eingestellte Note)
@@ -759,7 +756,6 @@ namespace Drummed
             scrollY = contentY * (newH / oldH) - anchorY;
             relayout();
         }
-        void setLaneHeight (float h) { laneH = juce::jlimit (minLaneH, maxLaneH, h); relayout(); }
 
         LaneLayout()
         {
@@ -773,15 +769,6 @@ namespace Drummed
         void setAllShown()
         {
             shown.assign ((size_t) numLanes(), true);
-            relayout();
-        }
-
-        // Knopf Standard (16): die bisherigen 16 Lanes eingeblendet, alle weiteren aus
-        void setStandardShown()
-        {
-            shown.assign ((size_t) numLanes(), false);
-            for (int l = 0; l < numLanes() && l < numStandardLanes; ++l)
-                shown[(size_t) l] = true;
             relayout();
         }
 
@@ -959,7 +946,6 @@ namespace Drummed
         }
 
         int laneAt (float y) const          { auto* r = rowAt (y); return (r != nullptr && ! r->header) ? r->lane : -1; }
-        int headerAt (float y) const        { auto* r = rowAt (y); return (r != nullptr && r->header) ? r->group : -1; }
 
         // Oberste eingeblendete Lane einer Gruppe (Hauptklang, Wunsch Housi 29.11.2026)
         int topLane (int group) const

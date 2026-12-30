@@ -1,4 +1,4 @@
-Drummed v0.0.13.9 · Build 88 · 2026-12-30 · Pre-Alpha
+Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 
 RoadMap
 =======
@@ -65,10 +65,25 @@ Mittel
     Englisch später
 [ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
     Programm mit Hinweisen an den Knöpfen oder Videos
+[ ] Comic-Drumset (Housi 30.12.2026, Phase 0): gezeichnetes Drumset zeigt nur die Instrumente, die im Mapping eine Note haben,
+    Klick auf ein Instrument gibt MIDI aus. Skizze: Drumset-Skizze.svg (30.12.2026). Bau erst nach Freigabe
+    - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
+    - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
+      Splash blau, China magenta, Percussion holzbraun  (C: Farbwahl)
+    - Beschriftung schwarz, wie aufgedruckt, der Form angepasst. Toms und Becken am Rack; Snare, Hi-Hat, Mikrofone auf Ständern.
+      Floortoms auf Beinen  (C)
+    - Schlägel, Stick-Köcher, Mikrofone (Art SM57) mit Kabeln, rechts als Strang aus dem Bild, Teppich, Garagen-Studio (Housi)
+    - Katze oder Hund (wählbar) läuft durchs Bild, wenn länger als 15 Sekunden kein MIDI kommt oder ausgelöst wird (Housi).
+      Verschwindet beim ersten Schlag, dazu Auswahl „Aus“  (C)
+    - Katzennummer (Housi): hereinlaufen, auf Snare und Toms springen, putzen, auf dem Floortom schlafen, wieder gehen. Löst dabei
+      nie MIDI aus  (C). Aschenbecher unter der Snare und einzelne Stümmel rauchen, sobald die Katze da ist (Housi)
+    - Stümmel und Bierflaschen im Raum (Housi). Mikrofone perspektivisch, auf die Fellmitte gerichtet: Mikrofon-Ansichten.svg
+      (8 Winkel, Housi). Hi-Hat-Pedal grau wie die Bassdrum-Pedale (Housi)
+    - Vorschlag: Klickzonen, Rechtsklick = Knopf-Tafel mit allen Schlägen, Aufleuchten beim Abspielen. Zierde löst nichts aus  (C)
 Optional
-[ ] Überflüssig (C, 25.12.2026): Housi-Logo-Weiss.svg im Projektordner (Kopie aus RoutedMidi, ersetzt durch „Housi Logo.svg“). Housi löscht selbst
-[ ] Überflüssig (C, 13.12.2026): LaneWindow.h (Fenster Instrumente, seit Build 73 nicht mehr benutzt) und der Ordner
-    %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
+[ ] Überflüssig (C, 30.12.2026): alte DrumEditor.exe in C:\Program Files\DrumEditor (28.11.2026). Der Ordner selbst muss bleiben,
+    Drummed ist dort installiert. Housi löscht selbst
+[ ] Überflüssig (C, 13.12.2026): der Ordner %APPDATA%\Drummed\Instrumente mit alten Vorlagen. Housi löscht selbst
 [ ]
 Zukunft
 [ ] Code-Signatur für die Setups (C, 13.12.2026): senkt Fehlalarme von Windows-Sicherheit (Contebrew.A!ml bei Build 68/69)
@@ -240,7 +255,6 @@ F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle 
 F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf und Strg+X/C/V im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten. Prüfen, ob das reicht  (C)
 F19 Schriftzug und Icon nutzen seit Build 33 die Schrift „Hypik“ (laut neuer SVG, vorher „Over There“). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
 F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
-F23 „Schriftzug und Icon.svg“ (alter Schriftzug, DD) wird seit Build 33 nicht mehr verwendet: ersetzt durch „Drummed Schriftzug und Icon.svg“ (Kopie aus Claude Plugins\Logos). Housi löscht die alte Datei, falls nicht mehr gebraucht  (C)
 F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor dem Gebrauch im jeweiligen Drum-Plugin
     nachhören. Bezeichnungen sind normalisiert, nicht die Originalnamen. Becken-Slots in SD3 sind je Kit anders. Geprüfte
     Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
@@ -293,6 +307,8 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Unbenutzten Code entfernt (12 Namen, LaneWindow.h), Projektordner aufgeräumt, F23 erledigt (Build 90)
+- 30.12.2026 Installer: keine Frage zur Reaper-Plugin-Liste mehr, Abschlussfenster „Wie weiter?“ (Build 89)
 - 30.12.2026 Rahmen beim Markieren hängt am Inhalt, Scrollen mit Mausrad und am Rand (Build 88)
 - 30.12.2026 Humanizer: Anwenden-Knöpfe oben rechts in eigenen Farben, Nachfrage vor dem Anwenden (Build 87)
 - 30.12.2026 Humanizer-Tafel bleibt offen und meldet das Ergebnis des Anwendens (Build 86)

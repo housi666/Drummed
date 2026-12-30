@@ -1,4 +1,4 @@
-// Drummed v0.0.13.9 · Build 88 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -620,31 +620,6 @@ void DrummedEditor::showHumanizer()
 
 // ---------- Patterns (ersetzen den Metal-Pinsel, Wunsch Housi 05.12.2026) ----------
 
-// Knopf "Pattern" (Build 74): alle verfuegbaren Patterns; Klick holt eines ins Projekt (Liste rechts) und waehlt es
-void DrummedEditor::showPatternChoice()
-{
-    auto& lib = PatternLibrary::get();
-    const auto inProject = projectPatternKeys();
-    std::vector<ButtonPopup::Item> items;
-    for (int i = 0; i < lib.size(); ++i)
-    {
-        const auto& p = lib.at (i);
-        if (p.hidden)
-            continue;
-        const auto key = p.key;
-        const bool there = std::find (inProject.begin(), inProject.end(), key) != inProject.end();
-        items.push_back ({ p.name, colPinsel, [this, key] { choosePattern (key); }, there,
-                           "Alle Patterns (markiert = im Projekt)" });
-    }
-    if (items.empty())
-        items.push_back ({ "Noch keine Patterns", colInfo, [] {}, false, "Alle Patterns", false });
-    const juce::String edit = "Bearbeiten";
-    items.push_back ({ "Aus Auswahl speichern", colPinsel, [this] { savePatternFromSelection(); }, false, edit });
-    items.push_back ({ de ("Patterns verwalten \xe2\x80\xa6"), colPinsel, [this] { openPatterns(); }, false, edit });
-    const int n = (int) items.size();
-    showPopup ("Pattern", std::move (items), n > 12 ? 3 : n > 6 ? 2 : 1, 180.0f, 28.0f, A.patternAnchor);
-}
-
 // Patterns dieses Projekts: zuerst die gespeicherte Liste, dann in der Song-Spur benutzte; geloeschte fallen weg
 std::vector<juce::String> DrummedEditor::projectPatternKeys() const
 {
@@ -1192,15 +1167,6 @@ void DrummedEditor::commitSnapshot (const Snapshot& before)
                                          [this, before] { applySnapshot (before); },
                                          (int) (before.notes.size() + after.notes.size()) + 1));
     updateUndoButtons();
-}
-
-void DrummedEditor::applyNotes (const std::vector<Note>& notes)
-{
-    if (gridState.notes == notes)
-        return;
-    gridState.notes = notes;
-    publishNotes();
-    repaint();
 }
 
 void DrummedEditor::updateUndoButtons()

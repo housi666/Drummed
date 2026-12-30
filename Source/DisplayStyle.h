@@ -1,4 +1,4 @@
-// Drummed v0.0.12.11 · Build 72 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
 // Gemeinsamer Display-Stil (aus RoutedMidi uebernommen): dunkel leuchtendes Glas, schraeges Glanzband,
 // Kohlefaser-Gewebe und DisplayButton (Knopf als animiertes Display). Farben Drummed siehe unten.
 #pragma once
@@ -25,8 +25,6 @@ namespace Drummed
     // Instrumentgruppen im Grid
     inline const juce::Colour grpFuss   (0xffff4a4a);
     inline const juce::Colour grpSnare  (0xffffd23a);
-    inline const juce::Colour grpHiHat  (0xff4dd4ff);
-    inline const juce::Colour grpToms   (0xff3dff7a);
     inline const juce::Colour grpBecken (0xffb466ff);
 
     // Carbon-Basis (Carbon-Theme.md)
