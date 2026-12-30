@@ -1,4 +1,4 @@
-﻿Drummed v0.0.13.11 · Build 90 · 2026-12-30 · CLAUDE.md
+﻿Drummed v0.0.13.12 · Build 91 · 2026-12-30 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
@@ -27,6 +27,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   ReaperHost.h/.cpp (Reaper-Transport Play/Pause über IReaperHostApplication, nur VST3 in Reaper),
   UpdateChecker.h + UpdateWindow.h (Update; Download über den Browser seit Build 71, Drummed prüft im Download-Ordner), Diagnose.h (Messprotokoll, Menü > Fehlersuche, schreibt Dokumente\Drummed\Diagnose.txt;
   Achtung: Claude sieht %APPDATA% nur umgeleitet (App-Paket), echte Dateien dort sind für Claude unsichtbar), InfoWindows.h (Tipps, Changelog, Support, Rechtstexte), Dialogs.h (Fenster, Text-Parser)
+- README.md: Kurzbeschreibung für GitHub, mit Quellenhinweis zu Hypik (P59)
 - Tipps.txt, ChangelogProgramm.txt, Rechtstexte.txt: Texte der Fenster (UTF-8, eingebettet). Bei jeder Version für Benutzer
   einen Eintrag in ChangelogProgramm.txt ergänzen; Tipps nur zu Funktionen, die es wirklich gibt.
 - „Drummed Schriftzug und Icon.svg“ (von Housi, Kopie aus ..\Logos): Pfad path8 = Schriftzug „DRUMMED“ (Titel im Fenster), path9 = „DM“.
@@ -51,7 +52,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 - Ergebnis soll am Ende als normales MIDI-Item in Reaper landen (1 MIDI-Drum-Spur für Mastering und Release), danach braucht das Projekt das Plugin nicht mehr.
   Wege (F6): Aufnahme der MIDI-Ausgabe (bisheriger Weg von Housi), Drag & Drop („MIDI ziehen“, seit Build 53). Knopf „Ins Projekt schreiben“ verworfen (Housi 06.12.2026).
 - Repo: github.com/housi666/Drummed (GitHub Desktop). Claude darf committen, pushen und GitHub-Releases anlegen
-  (GitHub CLI, Konto housi666): Abweichung von Regel P25 auf Anweisung von Housi, 05.12.2026 (Regelwerk-Tabelle X21).
+  (GitHub CLI, Konto housi666): auf Anweisung von Housi, 05.12.2026 (P25 seit 29.11.2026 aufgehoben, Regelwerk-Tabelle X32).
   Release: Tag vX.Y.Z.R, nur das Setup aus fertig\ anhängen, kein Pre-Release, danach SHA-256 (digest) prüfen.
   Vor dem Hochladen das Setup mit Defender prüfen: MpCmdRun.exe -Scan -ScanType 3 -File <Setup> -DisableRemediation.
   Bei Treffer (z. B. Contebrew.A!ml, Fehlalarm seit 13.12.2026) nicht hochladen, mit nächster Build-Nummer neu bauen.

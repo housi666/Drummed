@@ -1,4 +1,4 @@
-Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+Drummed v0.0.13.12 · Build 91 · 2026-12-30 · Pre-Alpha
 
 RoadMap
 =======
@@ -253,7 +253,6 @@ F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl 
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
 F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
 F21 Tastatur in Reaper: Tasten gehen zuerst an Reaper. Für Pfeile, Enter, Entf und Strg+X/C/V im FX-Fenster von Drummed „Send all keyboard input to plugin“ einschalten. Prüfen, ob das reicht  (C)
-F19 Schriftzug und Icon nutzen seit Build 33 die Schrift „Hypik“ (laut neuer SVG, vorher „Over There“). Lizenz der Schrift für Logo und Verteilung prüfen, bevor Drummed öffentlich wird  (C)
 F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
 F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor dem Gebrauch im jeweiligen Drum-Plugin
     nachhören. Bezeichnungen sind normalisiert, nicht die Originalnamen. Becken-Slots in SD3 sind je Kit anders. Geprüfte
@@ -307,6 +306,8 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 30.12.2026 Quellenhinweis zur Logo-Schrift Hypik in Rechtstexten und README (P59), F19 erledigt: Schrift ist frei nutzbar,
+  Weitergabe mit Link zur Quelle (Build 91)
 - 30.12.2026 Unbenutzten Code entfernt (12 Namen, LaneWindow.h), Projektordner aufgeräumt, F23 erledigt (Build 90)
 - 30.12.2026 Installer: keine Frage zur Reaper-Plugin-Liste mehr, Abschlussfenster „Wie weiter?“ (Build 89)
 - 30.12.2026 Rahmen beim Markieren hängt am Inhalt, Scrollen mit Mausrad und am Rand (Build 88)

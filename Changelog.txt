@@ -1,9 +1,14 @@
-Drummed v0.0.13.11 · Build 90 · 2026-12-30
+Drummed v0.0.13.12 · Build 91 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.12 · Build 91 · 30.12.2026 17:55
+- Rechtstexte: Quellenhinweis zur Logo-Schrift Hypik ergänzt (Regel P59)
+- README.md für GitHub angelegt
+- CLAUDE.md: Verweis auf Regelwerk nachgeführt (P25 aufgehoben, X21 heisst X32)
 
 v0.0.13.11 · Build 90 · 30.12.2026 16:59
 - Unbenutzten Code entfernt (wie Shuttered): showPatternChoice, applyNotes, ppqPerBeat, headerAt, setLaneHeight, setStandardShown,
