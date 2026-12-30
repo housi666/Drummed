@@ -1,4 +1,4 @@
-// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.13.9 · Build 88 · 2026-12-30 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -1798,7 +1798,7 @@ void DrummedEditor::timerCallback()
         }
     }
     // Bildlauf: zentriert = Strich bleibt in der Mitte, Bild fuer Bild = taktweise weiterblaettern, aus = Ansicht bleibt stehen
-    if (hostTime && t.playing.load() && follow != 2)
+    if (hostTime && t.playing.load() && follow != 2 && ! gridState.marqueeActive)
     {
         const double ph = gridState.playheadPpq, view = gridState.viewPpq();
         if (follow == 0)
@@ -1816,7 +1816,7 @@ void DrummedEditor::timerCallback()
             || lastHostPpq < 0.0)                               // (Rundung Viertel -> Sekunden -> Viertel nicht als Bewegung werten)
         {
             setEditCursor (hp, false);
-            if (hp < gridState.startPpq || hp >= gridState.startPpq + gridState.viewPpq())
+            if (! gridState.marqueeActive && (hp < gridState.startPpq || hp >= gridState.startPpq + gridState.viewPpq()))
                 gridState.startPpq = gridState.barMap.barStart (hp);   // Ansicht springt zum Cursor (Build 77)
         }
         lastHostPpq = hp;

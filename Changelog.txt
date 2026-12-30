@@ -1,9 +1,16 @@
-Drummed v0.0.13.8 · Build 87 · 2026-12-30
+Drummed v0.0.13.9 · Build 88 · 2026-12-30
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.13.9 · Build 88 · 30.12.2026 14:13
+- Rahmen beim Markieren (Werkzeug Wählen): Startpunkt hängt an Zeit und Lane statt am Bildschirm, bleibt beim Scrollen und
+  Zoomen stehen (Wunsch Housi)
+- Scrollen bei offenem Rahmen: mit den Mausrädern, oder Maus nahe am linken/rechten Rand (näher = schneller). Oben/unten
+  aus dem Grid gezogen: Lanes scrollen. Rechts ist kurz nach der letzten Note Schluss
+- Solange der Rahmen offen ist, folgt die Ansicht nicht der Abspielposition
 
 v0.0.13.8 · Build 87 · 30.12.2026 14:02
 - Humanizer: „Alle“, „Auswahl“, „Pattern“ jetzt klein oben rechts neben dem Titel, je eigene Farbe (Wunsch Housi)

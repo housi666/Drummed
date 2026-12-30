@@ -1,4 +1,4 @@
-// Drummed v0.0.13.5 · Build 84 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.13.9 · Build 88 · 2026-12-30 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -104,6 +104,7 @@ namespace Drummed
         double editCursor = 0.0;          // Cursor aus der Taktleiste (Einfuegestelle; in Reaper auch dessen Bearbeitungs-Cursor, Build 59)
         double selStart = 0.0, selEnd = 0.0;   // Zeitauswahl (selEnd <= selStart: keine), in Reaper abgeglichen (Build 64)
         bool hasTimeSel() const { return selEnd > selStart + 1e-9; }
+        bool marqueeActive = false;       // Rahmen wird gezogen: Ansicht folgt dann nicht der Abspielposition (Build 88)
 
         // Auswahl (Lane + Zeit als Schluessel) und Tastatur-Cursor
         std::set<std::pair<int, double>> selection;
@@ -364,7 +365,7 @@ namespace Drummed
     };
 
     // ---------- Grid ----------
-    class GridComponent : public juce::Component, public juce::SettableTooltipClient
+    class GridComponent : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
     {
     public:
         explicit GridComponent (GridState& s) : st (s) { updateCursor(); }
@@ -639,6 +640,7 @@ namespace Drummed
                     st.selection.clear();
                 mode = Mode::marquee;
                 marqueeBase = st.selection;
+                beginMarquee (d);
                 st.view();
                 return;
             }
@@ -660,8 +662,8 @@ namespace Drummed
             }
             if (mode == Mode::marquee)
             {
-                marquee = juce::Rectangle<float> (dragStart, d);
-                updateMarqueeSelection();
+                lastDrag = d;
+                updateMarquee();
                 st.view();
             }
             else if (mode == Mode::moveSel)
@@ -732,6 +734,8 @@ namespace Drummed
             }
             if ((mode == Mode::paint || mode == Mode::erase || mode == Mode::moveSel) && st.notes != before && st.onCommit)
                 st.onCommit (before);
+            stopTimer();
+            st.marqueeActive = false;
             mode = Mode::none;
             marquee = {};
             st.view();
@@ -740,6 +744,12 @@ namespace Drummed
         void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override
         {
             st.wheel (e, w, juce::jlimit (0.0f, 1.0f, e.position.x / (float) juce::jmax (1, getWidth())));
+            if (mode == Mode::marquee)                               // Rahmen offen: er waechst mit (Build 88)
+            {
+                lastDrag = e.position / st.scale;
+                updateMarquee();
+                st.view();
+            }
         }
 
     private:
@@ -775,6 +785,91 @@ namespace Drummed
                 if (r.header && y >= r.y && y < r.y + r.h)
                     return st.layout->collapsed[(size_t) r.group] ? r.group : -1;
             return -1;
+        }
+
+        // ---------- Rahmen (Build 88, Wunsch Housi 30.12.2026) ----------
+        // Der Startpunkt haengt an Zeit und Zeile, nicht am Bildschirm. So bleibt er beim Scrollen und Zoomen stehen.
+        void beginMarquee (juce::Point<float> d)
+        {
+            anchorPpq = ppqAt (d.x);
+            anchorContentY = d.y + st.layout->scrollY;
+            anchorHasRow = false;
+            if (const auto* r = st.layout->rowAt (d.y))
+            {
+                anchorRow = *r;
+                anchorFrac = (d.y - r->y) / juce::jmax (1.0f, r->h);
+                anchorHasRow = true;
+            }
+            lastDrag = d;
+            edgeArmed = false;
+            lastTick = juce::Time::getMillisecondCounterHiRes();
+            st.marqueeActive = true;
+            startTimerHz (50);
+        }
+
+        float anchorY() const
+        {
+            if (anchorHasRow)
+                for (const auto& r : st.layout->rows)
+                    if (r.header == anchorRow.header && r.group == anchorRow.group && r.lane == anchorRow.lane)
+                        return r.y + anchorFrac * r.h;
+            return anchorContentY - st.layout->scrollY;
+        }
+
+        void updateMarquee()
+        {
+            const float W = (float) getWidth() / st.scale;
+            const float ax = (float) ((anchorPpq - st.startPpq) / st.viewPpq()) * W;
+            marquee = juce::Rectangle<float> (juce::Point<float> (ax, anchorY()), lastDrag);
+            updateMarqueeSelection();
+        }
+
+        // Nahe am linken oder rechten Rand (und darueber hinaus) laeuft die Ansicht mit, je naeher desto schneller.
+        // Senkrecht erst, wenn die Maus oben oder unten aus dem Grid geht.
+        void timerCallback() override
+        {
+            const double now = juce::Time::getMillisecondCounterHiRes();
+            const double dt = juce::jlimit (0.0, 0.1, (now - lastTick) / 1000.0);
+            lastTick = now;
+            if (mode != Mode::marquee || st.layout == nullptr)
+            {
+                stopTimer();
+                return;
+            }
+            constexpr float zone = 36.0f;
+            const float W = (float) getWidth() / st.scale, H = (float) getHeight() / st.scale;
+            const float left = zone - lastDrag.x, right = lastDrag.x - (W - zone);
+            if ((left <= 0.0f && right <= 0.0f) || lastDrag.x < 0.0f || lastDrag.x > W
+                || std::abs (lastDrag.x - dragStart.x) > 12.0f)
+                edgeArmed = true;                                    // Start nahe am Rand: nicht sofort loslaufen
+
+            const double oldStart = st.startPpq;
+            const float oldScroll = st.layout->scrollY;
+            if (edgeArmed && (left > 0.0f || right > 0.0f))
+            {
+                const double depth = juce::jmin (3.0, (double) juce::jmax (left, right) / zone);
+                const double step = (0.15 + 0.6 * depth) * st.viewPpq() * dt;       // Fensterbreiten pro Sekunde
+                if (left > 0.0f)
+                    st.startPpq = juce::jmax (0.0, st.startPpq - step);
+                else
+                {
+                    double last = 0.0;
+                    for (const auto& n : st.notes)
+                        last = juce::jmax (last, n.ppq);
+                    const double limit = juce::jmax (st.startPpq, last - st.viewPpq() * 0.5);   // nicht endlos ueber die letzte Note hinaus
+                    st.startPpq = juce::jmin (limit, st.startPpq + step);
+                }
+            }
+            if (lastDrag.y < 0.0f)
+                st.layout->scrollBy (-(float) (dt * 300.0));
+            else if (lastDrag.y > H)
+                st.layout->scrollBy ((float) (dt * 300.0));
+
+            if (st.startPpq != oldStart || st.layout->scrollY != oldScroll)
+            {
+                updateMarquee();
+                st.view();
+            }
         }
 
         void updateMarqueeSelection()
@@ -834,6 +929,11 @@ namespace Drummed
         std::vector<Note> before;
         juce::Point<float> dragStart;
         juce::Rectangle<float> marquee;
+        double anchorPpq = 0.0, lastTick = 0.0;       // Rahmen: Startpunkt in Zeit und Zeile (Build 88)
+        float anchorContentY = 0.0f, anchorFrac = 0.0f;
+        LaneLayout::Row anchorRow {};
+        bool anchorHasRow = false, edgeArmed = false;
+        juce::Point<float> lastDrag;
         std::set<std::pair<int, double>> marqueeBase;
         double rangeStart = 0.0, rangeEnd = 0.0;
         double moveCell = 0.0, lastDt = 0.0;          // Verschieben markierter Noten (Build 66)
