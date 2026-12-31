@@ -1,4 +1,4 @@
-# Drummed v0.0.13.15 · Build 94 · 2026-12-30 · Pre-Alpha
+# Drummed v0.0.13.16 · Build 95 · 2026-12-31 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.13.15)
-set(DRUMMED_BUILD 94)
+project(Drummed VERSION 0.0.13.16)
+set(DRUMMED_BUILD 95)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")
@@ -49,6 +49,13 @@ juce_add_plugin(Drummed
     COPY_PLUGIN_AFTER_BUILD   FALSE
     VST3_CATEGORIES           Fx
 )
+
+# JUCE erzeugt die Dateiversion (Eigenschaften > Details) sonst nur neu, wenn sich das Icon aendert (wie Shuttered)
+if(WIN32)
+    get_target_property(DRUMMED_INFO_FILE Drummed JUCE_INFO_FILE)
+    get_target_property(DRUMMED_GEN_DIR Drummed JUCE_GENERATED_SOURCES_DIRECTORY)
+    add_custom_command(OUTPUT "${DRUMMED_GEN_DIR}/Drummed_resources.rc" APPEND DEPENDS "${DRUMMED_INFO_FILE}")
+endif()
 
 # Schriften liegen gemeinsam fuer alle Plugins in "Claude Plugins\Fonts" (eine Ebene ueber dem Projektordner).
 # Texte der Fenster (UTF-8, direkt im Projektordner, von Housi bearbeitbar): Tipps, Rechtstexte, Changelog im Programm.

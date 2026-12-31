@@ -1,4 +1,4 @@
-Drummed v0.0.13.15 · Build 94 · 2026-12-30 · Pre-Alpha
+Drummed v0.0.13.16 · Build 95 · 2026-12-31 · Pre-Alpha
 
 RoadMap
 =======
@@ -329,6 +329,7 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 31.12.2026 Dateiversion von Exe und VST3 stimmt wieder (Build 95)
 - 30.12.2026 Rechtstexte: nur noch ein Reiter markiert (Build 94)
 - 30.12.2026 Test durch Housi mit Build 93, „alle gut“: Update und Installation, Standalone-App, Noten setzen, rückgängig, speichern und
   laden, MIDI auf Reaper-Spur ziehen, Zeitauswahl und Loop-Taste, Pattern-Spur, Fenster, Tasten in Reaper (F21 erledigt)
