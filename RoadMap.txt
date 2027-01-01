@@ -78,6 +78,9 @@ Mittel
       dicker Comic-Konturen. Gilt für das ganze Set. Die Katze folgt „Konzept Katze“  (C: Geltung fürs ganze Set und Katze)
     - Katze läuft stufenlos mit Gelenken statt mit Einzelbildern: Körper aus „Katze Lauf 2“, Beine aus dem Code. Muster ist
       Grafik\Vorschau Katze.html (Housi 01.01.2027: „passt so“). Offen: Springen, Putzen, Schlafen, dafür je ein Bild
+    - Aufbau (Housi 01.01.2027, Vorschau: Grafik\Vorschau Drumset.html), Blick vom Hocker aus: Rackstange hoch über der Kick, im Bogen ums
+      Set. Nebenpedal links neben dem Snareständer, Welle dahinter durch, an beiden Gelenken leicht geknickt. Hi-Hat mit zwei Becken,
+      Zugstange und Pedal links neben dem Nebenpedal. China nach echtem Profil: gewölbt, Rand flach hochgebogen (Grafik\China 1.png)  (C)
     - Crash: Grafik\Crash1.jfif für alle vier Crashes, Lila kräftiger. Anschlag per Code: Becken kippt und schwingt aus  (C)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
