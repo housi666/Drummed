@@ -68,6 +68,9 @@ Mittel
     Englisch später
 [ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
     Programm mit Hinweisen an den Knöpfen oder Videos
+[ ] Unbenutzten Code entfernen (Housi 01.01.2027), erst nach dem Release von Build 97, also mit Build 98: altes Ausblenden von Lanes
+    aus dem Fenster Instrumente (shown, setAllShown, isShown, showLanesWithNotes, shownToString, shownFromString, Callback shownLanes,
+    Attribute shownLanes und shownVer), dazu laneAt, setGlow, lastPlayheadPpq. Ausblenden im eigenen Mapping (mapOff) bleibt
 [ ] Comic-Drumset (Housi 30.12.2026, Phase 0): gezeichnetes Drumset zeigt nur die Instrumente, die im Mapping eine Note haben,
     Klick auf ein Instrument gibt MIDI aus. Skizze: Drumset-Skizze.svg (30.12.2026). Bau erst nach Freigabe
     - Housi erstellt ein Bild mit einem Bildgenerator, die Skizze dient als Vorlage (01.01.2027). Für den Einbau braucht es jedes

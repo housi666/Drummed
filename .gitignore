@@ -1,4 +1,4 @@
-# Drummed v0.0.2.3 · Build 21 · 2026-11-28 · .gitignore
+# Drummed v0.0.15.0 · Build 97 · 2027-01-01 · .gitignore
 # Build-Ergebnisse und Protokolle gehoeren nicht ins Repo (werden mit build.bat neu erzeugt).
 build/
 fertig/
@@ -9,3 +9,6 @@ build_log.txt
 
 # Unterlagen von Herstellern (z. B. Toontrack) nicht veroeffentlichen. Die Noten stehen in Mapping_EZD3.csv.
 EZD3 Mapping.pdf
+
+# Bilder und Vorschau fuers Comic-Drumset: nur lokal, bis Housi ueber den Upload entscheidet.
+Grafik/
