@@ -85,6 +85,8 @@ Mittel
       ohne Pads, Pads aus dem Code. One Shot, Shaker und Tambourine liegen auf dem Gerät statt als eigene Instrumente (Housi): mit EZD3
       also drei Pads. Höchstens 6 Pads (Housi), bei mehr Klängen wählt der Benutzer aus (C). Mehr als diese drei braucht neue Lanes
       (Cowbell, Clap, Bongos usw.): Freigabe offen
+    - Zwischenstand 01.01.2027: Aufbau bleibt vorerst so, passt aber noch nicht ganz (Housi). Später: Aufbau nachbessern (Housi sagt,
+      was), Instrumente beschriften (Housi). Quelldateien der Vorschau: Grafik\Vorschau Quelle (nur auf diesem PC)
     - Crash: Grafik\Crash1.jfif für alle vier Crashes, Lila kräftiger. Anschlag per Code: Becken kippt und schwingt aus  (C)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
