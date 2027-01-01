@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -138,6 +138,21 @@ namespace Drummed
         writeSettings ([&] (juce::PropertiesFile& p)
         {
             p.setValue ("infos", enabled);
+        });
+    }
+
+    // Nachfrage, bevor ein eingesetztes Pattern Noten ersetzt (Build 97). Aus = "nie wieder fragen", im Menue wieder einschaltbar
+    inline bool askReplace()
+    {
+        juce::PropertiesFile p (settingsOptions());
+        return p.getBoolValue ("askReplace", true);
+    }
+
+    inline void setAskReplace (bool ask)
+    {
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("askReplace", ask);
         });
     }
 

@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Grid-Editor und Velocity-Lane. Beide zeichnen in Entwurfskoordinaten (gleiche Skalierung wie das Hauptfenster).
 // Werkzeug Bearbeiten: Klick setzt bzw. loescht eine Note, Ziehen malt bzw. loescht mehrere, Rechtsklick loescht.
 // Werkzeug Waehlen: Klick waehlt eine Note (Strg = dazu/weg), Rahmen ziehen markiert mehrere.
@@ -125,6 +125,8 @@ namespace Drummed
                 return active && n.ppq >= start - 1e-6 && n.ppq < end - 1e-6 && (allLanes || lanes.count (n.lane) > 0);
             }
         } ghost;
+
+        bool locked = false;              // Bearbeiten gesperrt: Klick waehlt nur die Lane (Fenster Patterns, Build 97)
 
         std::function<void()> onNotesChanged;                         // Noten ans Pattern geben und neu zeichnen
         std::function<void (std::vector<Note> before)> onCommit;      // Schritt fuer Rueckgaengig abschliessen
@@ -354,8 +356,10 @@ namespace Drummed
 
         void updateCursor()
         {
-            setMouseCursor (st.tool == GridState::Tool::edit ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor);
-            setTooltip (st.tool == GridState::Tool::edit
+            setMouseCursor (st.tool == GridState::Tool::edit && ! st.locked ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor);
+            setTooltip (st.locked
+                ? juce::String::fromUTF8 ("Bearbeiten ist gesperrt. Das Schloss oben entsperrt dieses Pattern.")
+                : st.tool == GridState::Tool::edit
                 ? juce::String::fromUTF8 ("Bearbeiten: Klick setzt oder l\xc3\xb6scht eine Note, Ziehen malt, Rechtsklick l\xc3\xb6scht. "
                                           "Auf der Kopfzeile einer Gruppe gilt die oberste Lane. Mausrad scrollt, Strg + Mausrad zoomt.")
 
@@ -582,7 +586,11 @@ namespace Drummed
                 st.cursorPpq = juce::jmax (0.0, cell);
                 st.selectedLane = lane;
             }
-
+            if (st.locked)
+            {
+                st.view();
+                return;
+            }
 
             if (st.tool == GridState::Tool::select)
             {
@@ -979,6 +987,8 @@ namespace Drummed
     private:
         void apply (juce::Point<float> d)
         {
+            if (st.locked)
+                return;
             const float W = (float) getWidth() / st.scale, H = (float) getHeight() / st.scale;
             const double ppq = st.startPpq + (double) (d.x / W) * st.viewPpq();
             const double cell = st.cellAt (ppq), r = st.rasterPpq();

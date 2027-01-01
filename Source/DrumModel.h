@@ -1,4 +1,4 @@
-// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Datenmodell des Grid-Editors: Lanes (Artikulationen mit Ausgabenote), Hauptnoten aus dem EZD3-Mapping,
 // Gruppen-Ansicht (Reihenfolge, zugeklappt), Noten, Raster und das Pattern, das Editor und Audio-Thread gemeinsam nutzen.
 #pragma once
@@ -399,7 +399,8 @@ namespace Drummed
             if (! isCustom (t))
                 return;
             auto& d = list[(size_t) t];
-            d.file.deleteFile();
+            if (! d.file.moveToTrash())                            // in den Papierkorb (Build 97, vorher endgueltig geloescht)
+                return;
             d.hidden = true;
             changed();
         }

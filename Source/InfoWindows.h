@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Fenster nach Regelwerk (Vorbild StageMate / RoutedMidi):
 //  - Tipps (Hinweis "Dieses Tool wurde mit Claude (KI) erstellt", Kategorien auf-/zuklappbar)
 //  - Changelog im Programm (Typen neu / besser / fix / intern)
@@ -291,7 +291,7 @@ namespace Drummed
 
     inline void openTipsWindow()
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
+        static juce::Component::SafePointer<PanelWindow> window;
         openDialog (window, new TipsPanel(), "Tipps", true);
     }
 
@@ -329,7 +329,7 @@ namespace Drummed
 
     inline void openChangelogWindow()
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
+        static juce::Component::SafePointer<PanelWindow> window;
         openDialog (window, new ChangelogPanel(), "Changelog", true);
     }
 
@@ -410,10 +410,8 @@ namespace Drummed
     // startTab: 0 = Nutzungsbedingungen, 1 = Datenschutz, 2 = Lizenzen (Reihenfolge wie in Rechtstexte.txt)
     inline void openLegalWindow (int startTab = 0)
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
-        if (window != nullptr)
-            window->exitModalState (0);                            // neu oeffnen, damit der gewuenschte Teil gezeigt wird
-        window = nullptr;
+        static juce::Component::SafePointer<PanelWindow> window;
+        delete window.getComponent();                              // neu oeffnen, damit der gewuenschte Teil gezeigt wird
         openDialog (window, new LegalPanel (startTab), "Rechtstexte", true);
     }
 
@@ -471,7 +469,7 @@ namespace Drummed
 
     inline void openSupportWindow()
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
+        static juce::Component::SafePointer<PanelWindow> window;
         openDialog (window, new SupportPanel(), "Support & Social Media", false);
     }
 }

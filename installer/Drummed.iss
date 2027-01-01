@@ -1,9 +1,9 @@
-﻿; Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+﻿; Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 ; Installer fuer Drummed (Inno Setup 6 oder 7). Aufbau wie RoutedMidi.
 ; Updates: gleiche AppId -> neue Version ersetzt die alte (Einstellungen in %APPDATA%\Drummed bleiben erhalten).
 ; AppVersion und AppBuild werden von build.bat automatisch uebergeben.
 #define AppName "Drummed"
-; Name bis 28.11.2026, gleiche Plugin-Kennung. Achtung: der Programmordner kann noch so heissen (UsePreviousAppDir), nie löschen
+; Name bis 28.11.2026, gleiche Plugin-Kennung. Heisst der Programmordner noch so, zieht das Setup nach Drummed um (Build 97, siehe [Code])
 #define OldName "DrumEditor"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -30,9 +30,10 @@ VersionInfoDescription=Drummed Setup - Housi Guntern (@housi_666)
 VersionInfoProductName=Drummed
 AppPublisherURL=https://github.com/housi666/Drummed
 AppUpdatesURL=https://github.com/housi666/Drummed/releases
-DefaultDirName={autopf}\{#AppName}
-UsePreviousAppDir=yes
-UsePreviousGroup=yes
+; Bisheriger Ordner bleibt (selbst gewählt), ausser er heisst noch wie das alte Produkt: dann {autopf}\Drummed
+DefaultDirName={code:ProgramDir}
+UsePreviousAppDir=no
+UsePreviousGroup=no
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=Output
@@ -98,6 +99,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: deskt
 [Code]
 var
   HadOldVersion: Boolean;
+  PreviousDir: String;
   FinishAskLabel: TNewStaticText;
   CloseRadio, DawRadio, AppRadio: TNewRadioButton;
 
@@ -106,10 +108,47 @@ begin
   Result := HadOldVersion;
 end;
 
+function OldProgramDir(): String;
+begin
+  Result := ExpandConstant('{autopf}\{#OldName}');
+end;
+
+// Ordner der letzten Installation (von Inno Setup in der Registry vermerkt)
+function ProgramDir(Param: String): String;
+begin
+  if (PreviousDir <> '') and (CompareText(RemoveBackslashUnlessRoot(PreviousDir), OldProgramDir()) <> 0) then
+    Result := PreviousDir
+  else
+    Result := ExpandConstant('{autopf}\{#AppName}');
+end;
+
+// Nach dem Umzug: nur die eigenen Dateien aus dem alten Ordner entfernen. Liegt sonst noch etwas darin, bleibt der Ordner stehen
+procedure RemoveOldProgramDir();
+var
+  Dir, Group: String;
+begin
+  Dir := OldProgramDir();
+  if (CompareText(RemoveBackslashUnlessRoot(PreviousDir), Dir) <> 0) or (CompareText(ExpandConstant('{app}'), Dir) = 0) then
+    Exit;
+  DeleteFile(Dir + '\{#AppName}.exe');
+  DeleteFile(Dir + '\{#OldName}.exe');
+  DeleteFile(Dir + '\unins000.exe');
+  DeleteFile(Dir + '\unins000.dat');
+  DeleteFile(Dir + '\unins000.msg');
+  RemoveDir(Dir);
+  Group := ExpandConstant('{autoprograms}\{#OldName}');
+  DeleteFile(Group + '\{#AppName}.lnk');
+  DeleteFile(Group + '\{#OldName}.lnk');
+  RemoveDir(Group);
+end;
+
 // Reaper muss geschlossen sein, sonst sind Plugin-Dateien gesperrt
 function InitializeSetup(): Boolean;
 begin
   Result := True;
+  if not RegQueryStringValue(HKA, ExpandConstant('Software\Microsoft\Windows\CurrentVersion\Uninstall\{#SetupSetting("AppId")}_is1'),
+                             'Inno Setup: App Path', PreviousDir) then
+    PreviousDir := '';
   while FindWindowByClassName('REAPERwnd') <> 0 do
   begin
     if MsgBox(ExpandConstant('{cm:ReaperRunning}'), mbError, MB_RETRYCANCEL) = IDCANCEL then
@@ -126,6 +165,8 @@ begin
   if CurStep = ssInstall then
     HadOldVersion := WizardIsComponentSelected('vst3')
       and DirExists(ExpandConstant('{commoncf64}\VST3\{#OldName}.vst3'));
+  if CurStep = ssPostInstall then
+    RemoveOldProgramDir();
 end;
 
 // Abschlussfenster: Schliessen, DAW öffnen oder Standalone öffnen

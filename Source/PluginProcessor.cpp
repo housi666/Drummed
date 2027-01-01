@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -36,6 +36,7 @@ bool DrummedProcessor::startPatternPreview (const juce::String& key, std::vector
         loopNotes.swap (notes);                              // der alte Speicher wird erst nach dem Sperren freigegeben
         loopLen = juce::jmax (0.25, lengthPpq);
         loopPos = 0.0;
+        loopShown.store (0.0);
     }
     loopOn.store (true);
     return true;
@@ -55,6 +56,7 @@ void DrummedProcessor::renderPatternPreview (juce::MidiBuffer& midi, int numSamp
     const double hostBpm = transport.bpm.load();
     const double perSample = (hostBpm > 0.0 ? hostBpm : 120.0) / 60.0 / sampleRate;
     const int noteLength = juce::jmax (1, (int) (0.06 * sampleRate));
+    loopShown.store (loopPos);
     double done = 0.0;                                       // schon ausgegebene Viertel dieses Blocks
     const double total = (double) numSamples * perSample;
     while (done < total - 1e-12)

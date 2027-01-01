@@ -1,4 +1,4 @@
-// Drummed v0.0.9.0 · Build 40 · 2026-12-05 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Carbon: Schrift Inter (wie StageMate/Shuttered/RoutedMidi), eingebettet, Lizenz siehe ..\Fonts\Inter-LICENSE.txt
 // Display-Schrift Russo One (SIL Open Font License, ..\Fonts\RussoOne-OFL.txt)
 // Menue (Knopf oben rechts) im Carbon-Stil: Kartenfarbe mit Akzent-Streifen, gewaehlter Eintrag als Glasflaeche in Amber.
@@ -41,6 +41,10 @@ namespace Drummed
         return juce::Font (juce::FontOptions (interTypeface (bold)).withHeight (height));
     }
 
+    // Glas der Knoepfe, steht in DisplayStyle.h (hier nur fuer die Infofenster gebraucht)
+    inline void drawGlass (juce::Graphics&, juce::Rectangle<float>, float corner, juce::Colour glow);
+    inline void drawGloss (juce::Graphics&, juce::Rectangle<float>, float corner, float sweepX, float bandW);
+
     class CarbonLookAndFeel : public juce::LookAndFeel_V4
     {
     public:
@@ -60,6 +64,34 @@ namespace Drummed
         juce::Typeface::Ptr getTypefaceForFont (const juce::Font& f) override
         {
             return f.isBold() ? bold : regular;
+        }
+
+        // ---------- Infofenster beim Darueberschweben: Glas wie die Knoepfe (Wunsch Housi 01.01.2027, Build 97) ----------
+        static juce::TextLayout tipLayout (const juce::String& text)
+        {
+            juce::AttributedString s;
+            s.setJustification (juce::Justification::centredLeft);
+            s.setLineSpacing (2.0f);
+            s.append (text, interFont (13.5f), juce::Colour (0xffeef1f6));
+            juce::TextLayout l;
+            l.createLayoutWithBalancedLineLengths (s, 360.0f);
+            return l;
+        }
+
+        juce::Rectangle<int> getTooltipBounds (const juce::String& text, juce::Point<int> pos, juce::Rectangle<int> area) override
+        {
+            const auto l = tipLayout (text);
+            const int w = (int) std::ceil (l.getWidth()) + 30, h = (int) std::ceil (l.getHeight()) + 22;
+            return juce::Rectangle<int> (pos.x > area.getCentreX() ? pos.x - (w + 12) : pos.x + 20,
+                                         pos.y > area.getCentreY() ? pos.y - (h + 6) : pos.y + 8, w, h).constrainedWithin (area);
+        }
+
+        void drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height) override
+        {
+            const auto r = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (3.0f);
+            drawGlass (g, r, 8.0f, juce::Colour (0xff1ba3a8));                          // Petrol wie die Info-Knoepfe
+            drawGloss (g, r, 8.0f, r.getX() + r.getWidth() * 0.62f, 70.0f);             // stehendes Lichtband
+            tipLayout (text).draw (g, r.reduced (12.0f, 8.0f));
         }
 
         // ---------- Menue ----------

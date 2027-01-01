@@ -1,6 +1,18 @@
-Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
+Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Changelog im Programm (UTF-8, wird beim Build eingebettet)
 // Aufbau: "# " = Version, darunter je Zeile "- typ: Text" mit typ = neu, besser, fix oder intern. Neueste Version zuerst.
 // Nur was für Benutzer des Plugins zählt. Das vollständige Protokoll steht in Changelog.txt.
+
+# v0.0.15.0 · Build 97 · 01.01.2027
+- neu: Patterns direkt aus dem Fenster Patterns ins Grid oder in die Song-Spur ziehen
+- neu: Schloss im Fenster Patterns schützt vor versehentlichen Änderungen
+- neu: Nachfrage, bevor ein Pattern bestehende Noten ersetzt (im Menü abschaltbar)
+- besser: Drummed bleibt bedienbar, während Patterns, Mappings oder andere Fenster offen sind
+- besser: Fenster Patterns mit klappbaren Listen wie im Hauptfenster und mitlaufendem Strich bei der Vorschau
+- besser: Umschalt rastet Patterns auch in der Song-Spur auf das Raster ein
+- besser: Infos im Glas-Look, auch im Menü und in allen Auswahlen
+- besser: Gelöschte Patterns und Mappings landen im Papierkorb
+- besser: Das Mausrad verändert die Fenstergrösse nicht mehr, dafür die Ecke unten rechts ziehen
+- fix: Der Programmordner heisst jetzt Drummed statt DrumEditor
 
 # v0.0.14.0 · Build 96 · 01.01.2027
 - neu: Patterns aus der Liste rechts direkt ins Grid oder in die Song-Spur ziehen, mit Vorschau und Einrasten (ersetzt das Einsetzen per Klick)

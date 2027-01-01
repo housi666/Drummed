@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Update-Fenster (Einstellung "automatisch pruefen", Knopf "Update suchen") und Download-Fenster.
 // Aus RoutedMidi uebernommen. Regelwerk: neuestes GitHub-Release, nie automatisch laden oder installieren,
 // SHA-256-Pruefung, "Installieren" erst nach geprueftem Download. Benutzerdaten in %APPDATA% bleiben.
@@ -187,8 +187,8 @@ namespace Drummed
 
             closeButton.onClick = [this]
             {
-                if (auto* w = findParentComponentOfClass<juce::DialogWindow>())
-                    w->exitModalState (0);
+                if (auto* w = findParentComponentOfClass<PanelWindow>())
+                    w->closeLater();
             };
             installButton.onClick = [this] { install(); };
             retryButton.onClick   = [this] { startDownload(); };
@@ -439,7 +439,7 @@ namespace Drummed
     // Ohne passende Setup-Datei im Release wird die Release-Seite im Browser geoeffnet
     inline void openDownloadWindow (const UpdateInfo& info)
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
+        static juce::Component::SafePointer<PanelWindow> window;
         if (info.downloadUrl.isEmpty())
         {
             juce::URL (info.url.isNotEmpty() ? info.url : releasesPage()).launchInDefaultBrowser();
@@ -547,7 +547,7 @@ namespace Drummed
 
     inline void openUpdateWindow()
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
+        static juce::Component::SafePointer<PanelWindow> window;
         openDialog (window, new UpdatePanel(), "Update", false);
     }
 }

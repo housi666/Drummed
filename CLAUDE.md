@@ -1,17 +1,19 @@
-﻿Drummed v0.0.14.0 · Build 96 · 2027-01-01 · CLAUDE.md
+﻿Drummed v0.0.15.0 · Build 97 · 2027-01-01 · CLAUDE.md
 
 # Drummed (vorher DrumEditor)
 
 Drum-Editor als VST3 + Standalone (Windows, Reaper), Basis-Idee wie EZdrummer 3, aber übersichtlicher und im Carbon-Design.
 Nur Editor mit MIDI-Ausgabe und Mapping: kein eigener Sampler, kein Groove-Browser für Housi selbst (schreibt alle Drums selbst).
-Seit 25.12.2026 geplant: mitgelieferte Beats für andere Benutzer: von Housi, T.2.B, von Claude geschrieben, Groove MIDI Dataset (CC BY 4.0). RoadMap MITGELIEFERTE BEATS.
+Geplant: mitgelieferte Beats für andere Benutzer: von Claude geschrieben und Groove MIDI Dataset (CC BY 4.0), seit 01.01.2027 ohne Housis Songs und T.2.B. RoadMap MITGELIEFERTE BEATS.
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
 - Pre-Alpha (Freigabe 28.11.2026). Plugin-Gerüst, Grundfunktionen (Update, Tipps, Changelog, Support, Rechtstexte) und
   Grid-Editor (erster Schritt, v0.0.3.0) stehen. Offen: Reaper-Test des Grid-Editors durch Housi.
 - Infos beim Darüberfahren überall: jeder neue Knopf bekommt eine Info, Platzhalter zusätzlich „Noch ohne Funktion“.
-- Mausrad: im Grid scrollen, Strg+Mausrad Grid-Zoom, sonst Fenster-Zoom (F15, bewusste Abweichung vom Regelwerk).
+- Mausrad: im Grid scrollen, Strg+Mausrad Grid-Zoom. Kein Fenster-Zoom mehr (Housi 01.01.2027, bewusste Abweichung vom Regelwerk).
+- Eigene Fenster (PanelWindow in Dialogs.h) sperren das Hauptfenster nicht. Neue Fenster immer mit openDialog öffnen.
+- build.bat startet Housi selbst (Housi, 01.01.2027).
 - Produktakzent Amber #ff9a1f. Layout gemäss Layout-Skizze.html (fürs Erste, Änderungen im Verlauf erwartet).
 - Alles Inhaltliche steht in RoadMap.txt: zuerst lesen.
 

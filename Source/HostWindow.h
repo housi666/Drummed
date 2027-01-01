@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Lage des Fensters, in dem Drummed steckt (FX-Fenster von Reaper oder Standalone), und Arbeitsflaeche des Bildschirms.
 // Anlass (Housi 01.01.2027): Reaper maximiert das FX-Fenster auf ganze Bildschirmhoehe, der untere Teil liegt dann
 // hinter der Taskleiste. Nur lesen, das fremde Fenster wird nie veraendert.
@@ -17,4 +17,7 @@ namespace Drummed
     };
 
     HostWindowInfo hostWindowInfo (void* nativeHandle);
+
+    // Eigenes Fenster (z. B. Patterns) vor dem Fenster halten, in dem Drummed steckt: nur das eigene Fenster wird geaendert (Build 97)
+    void keepAboveHost (void* ownWindow, void* drummedView);
 }

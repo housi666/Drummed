@@ -1,4 +1,4 @@
-Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 
 RoadMap
 =======
@@ -59,14 +59,18 @@ EIGENE EINTRÄGE
 Wichtig
 [ ]
 Mittel
-[ ] Mitgelieferte Beats (Housi 25.12.2026): eigene Beats von Housi und Grooves von T.2.B als fertige Patterns in Drummed,
-    für andere Benutzer zum Reinwerfen. Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
+[ ] Mitgelieferte Beats (Housi 25.12.2026): fertige Patterns in Drummed, für andere Benutzer zum Reinwerfen.
+    Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
+[ ] Beat-Generator oder neue Ordnung der Beats (Housi 01.01.2027): Der normale Benutzer findet einfach, was er sucht. Wählbar: Stil (Rock,
+    Punk, Double Bass, Breakdown, Blastbeat …), Abwechslung, Fill an/aus, Länge und Position des Fills. Zuerst Konzept (Phase 0)
 [ ] Ausführliche Bedienungsanleitung als Fenster in Drummed (Housi 25.12.2026): alle Funktionen Schritt für Schritt, auf Deutsch,
     Englisch später
 [ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
     Programm mit Hinweisen an den Knöpfen oder Videos
 [ ] Comic-Drumset (Housi 30.12.2026, Phase 0): gezeichnetes Drumset zeigt nur die Instrumente, die im Mapping eine Note haben,
     Klick auf ein Instrument gibt MIDI aus. Skizze: Drumset-Skizze.svg (30.12.2026). Bau erst nach Freigabe
+    - Housi erstellt ein Bild mit einem Bildgenerator, die Skizze dient als Vorlage (01.01.2027). Für den Einbau braucht es jedes
+      Instrument einzeln (ein- und ausblenden, Klickzonen), nicht nur ein Gesamtbild  (C)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
       Splash blau, China magenta, Percussion holzbraun  (C: Farbwahl)
@@ -115,9 +119,9 @@ GRUNDIDEE
 ---------
 - Basis wie EZD3: im Grid selbst schreiben, Song-Track, MIDI raus
 - Kein Groove-Browser: Housi nutzt nie vorgefertigte Grooves, schreibt alles selbst (28.11.2026)
-  Geändert 25.12.2026 (Housi): Drummed liefert vorbereitete Beats für andere Benutzer mit, nur eigene Beats von Housi und
-  Grooves von T.2.B (Rechte bei Housi), dazu von Claude geschriebene und aus dem Groove MIDI Dataset. Für Housi selbst bleibt
-  es beim Selberschreiben. Siehe MITGELIEFERTE BEATS
+  Geändert 25.12.2026 (Housi): Drummed liefert vorbereitete Beats für andere Benutzer mit, von Claude geschriebene und aus dem
+  Groove MIDI Dataset (seit 01.01.2027 ohne Housis Songs und T.2.B). Für Housi selbst bleibt es beim Selberschreiben.
+  Siehe MITGELIEFERTE BEATS
 - Form: VST3 + Standalone, gelöst wie bei RoutedMidi und Shuttered (28.11.2026)
 - Spielt keine Sounds ab: Ausgabe geht in EZD3 oder MT Power Drum Kit 2 dahinter
 - In Reaper: Drummed als erstes FX, Drum-Plugin danach in derselben Spur
@@ -129,7 +133,7 @@ DESIGN
 - Layout Hauptansicht (F13, 28.11.2026, Layout-Skizze.html): Kopfzeile mit Transport, Ansicht, Profil, Ziel-Mapping; Song-Track; Lanes links, Grid, Velocity-Lane; Humanizer und Metal-Pinsel (seit Build 40: Patterns) rechts; Ausgabe unten. Fürs Erste gut, Änderungen im Verlauf erwartet
 - Gruppen- und Knopffarben aus der Skizze gelten vorerst, solange Housi nichts anderes sagt  (C)
 - Glänzende Display-Knöpfe, Klick-Animation, eigene Knopffarbe je Aufgabe
-- Zoom nach Regelwerk (Mausrad 10 %, Ecke ziehen, Grösse bleibt erhalten)
+- Fenstergrösse: Ecke ziehen, Grösse bleibt erhalten. Kein Fenster-Zoom mit dem Mausrad (Housi 01.01.2027, ABWEICHUNG vom Regelwerk)
 - Fusszeile: Drummed, Version, Made by Housi, Coded with Claude
 
 INSTRUMENT-DARSTELLUNG (Kernproblem EZD3)  (C)
@@ -235,25 +239,20 @@ REAPER-SETUP VON HOUSI (Wiring Diagram, Projekt Egojam 11.10, 28.11.2026)
 
 MITGELIEFERTE BEATS (Phase 0, Housi 25.12.2026)
 ------------------------------------------------
-- Quellen: nur eigene Beats von Housi und Grooves von T.2.B (Housi hat die Rechte, T.2.B wird erste externe Testperson).
+- Geändert 01.01.2027 (Housi): keine Beats aus Housis Songs und keine von T.2.B. Quellen sind Claude und das Groove MIDI Dataset.
   Keine gekauften MIDI-Pakete (Toontrack, GetGood usw.): die dürfen nicht weitergegeben werden  (C)
-- Ablauf: Housi gibt MIDI-Dateien, Claude schneidet sie in Patterns (Groove, Fill, Intro …) und rechnet das Mapping um
-  (GM, EZD3 oder anderes bekanntes Mapping, nie raten)  (C)
 - Im Programm eingebettet, nur lesbar, feste Schlüssel (Projekte bleiben nach Updates gültig), getrennt von eigenen Patterns.
   Zum Ändern in die eigenen Patterns kopieren  (C)
 - Pattern-Fenster braucht dafür Kategorien (z. B. Rock, Metal, Blast, Half Time, Fills), Tempo, Taktart, Urheber, Suche  (C)
-- Nennung: Urheber je Beat sichtbar (z. B. „T.2.B“), dazu Eintrag in Rechtstexte.txt  (C)
-- Entscheid Housi 25.12.2026: Mischung aus vier Quellen (Vorschlag Claude)  (C)
+- Nennung: Quelle je Beat sichtbar, dazu Eintrag in Rechtstexte.txt  (C)
+- Entscheid Housi 25.12.2026, angepasst 01.01.2027: Mischung aus zwei Quellen  (C)
   - Metal-Grundlagen schreibt Claude: Blast, D-Beat, Skank, Half Time, Double Bass, Gallop, 6/8 usw. mit Variationen
     und Fills (Grundrhythmen sind Allgemeingut). Housi hört durch und sortiert aus
   - Andere Stile und Fills aus dem Groove MIDI Dataset (Google Magenta, CC BY 4.0: Weitergabe erlaubt, Quelle nennen,
     https://magenta.tensorflow.org/datasets/groove). Mapping Roland TD-11, umrechnen auf Drummed-Lanes
-  - Highlights: Song-Pakete aus Housis Songs und Grooves von T.2.B
+
   - Nicht verwendbar: gekaufte oder Gratis-Pakete von Herstellern (nur eigene Verwendung erlaubt), Sammlungen ohne klare Lizenz
-- Offene Frage (Housi 25.12.2026): Sind Song-Teile ausserhalb des Songs brauchbar? Kick folgt im Metal dem Riff, Stops und
-  Akzente sind songgebunden. Test mit T.2.B: Teile unter fremdem Riff ausprobieren  (C)
-- Erster automatischer Schnittvorschlag (98 Teile aus 5 Songs, nur Kick/Snare verglichen) passt Housi nicht: Housis Songs
-  variieren fast jeden Takt. Besser Marker in Reaper oder ganze Songs als Pakete  (C)
+- Claude-Beats müssen spielbar sein: höchstens zwei Hände und zwei Füsse gleichzeitig, Wege der Hände machbar (Housi 01.01.2027)
 
 OFFEN
 -----
@@ -274,8 +273,9 @@ F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor
     Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
-F32 Mitgelieferte Beats: Rechte von T.2.B am besten kurz schriftlich festhalten (Nachricht oder Mail: darf in Drummed kostenlos
-    mitgeliefert werden, Nennung als Urheber). Offen ausserdem: Kategorien, Umfang zum Start, in welchem Mapping die MIDI-Dateien kommen  (C)
+F32 Mitgelieferte Beats: Offen sind Kategorien und Umfang zum Start, zusammen mit dem Beat-Generator klären  (C)
+F35 Umschalt beim Ziehen von Patterns nahm bei Housi in Build 96 weiter den Takt. Ob im Grid oder in der Song-Spur, ist offen. Build 97
+    fragt die Taste direkt ab, in Reaper prüfen  (C)
 
 
 ZUKUNFT
@@ -317,6 +317,10 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 01.01.2027 Fenster Patterns neu (Listen wie im Hauptfenster, klappbar, Schloss, Strich, Patterns herausziehen), Fenster sperren das
+  Hauptfenster nicht mehr, Umschalt in der Song-Spur, Nachfrage vor dem Ersetzen, Infos im Glas-Look und überall, kein Fenster-Zoom
+  mit dem Mausrad, Löschen in den Papierkorb, Programmordner heisst Drummed, 14 Claude-Beats korrigiert (Build 97). Test in Reaper offen
+- 01.01.2027 Test von Build 96 durch Housi in Reaper: Vorschau, Fenstergrösse und altes Projekt ok, Infos lückenhaft, Umschalt ging nicht
 - 01.01.2027 Patterns aus der Liste ziehen, Pattern-Vorschau mit Ton, Infos abschaltbar (P69), Fenstergrösse passt auf den Bildschirm,
   build.bat bricht bei gesperrten Dateien ab (Build 96). Test in Reaper durch Housi offen
 - 31.12.2026 Dateiversion von Exe und VST3 stimmt wieder (Build 95)

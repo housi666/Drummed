@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Gemeinsame Teile der Fenster (Update, Tipps, Changelog, Support, Rechtstexte): Hintergrund mit Akzent-Streifen,
 // Fenster oeffnen bzw. ein offenes nach vorn holen, Texte aus den eingebetteten Textdateien lesen.
 #pragma once
@@ -8,6 +8,7 @@
 #include "BinaryData.h"
 #include "CarbonLookAndFeel.h"
 #include "DisplayStyle.h"
+#include "HostWindow.h"
 #include "Settings.h"
 
 namespace Drummed
@@ -16,7 +17,7 @@ namespace Drummed
     class InfoTips : public juce::TooltipWindow
     {
     public:
-        explicit InfoTips (juce::Component* parent) : juce::TooltipWindow (parent, 600) {}
+        explicit InfoTips (juce::Component* parent) : juce::TooltipWindow (parent, 600) { setOpaque (false); }   // runde Glasecken
         juce::String getTipFor (juce::Component& c) override
         {
             return infosEnabled() ? juce::TooltipWindow::getTipFor (c) : juce::String();
@@ -58,25 +59,104 @@ namespace Drummed
         InfoTips infos { this };      // jedes Fenster braucht ein eigenes, sonst bleiben seine Infos unsichtbar (Build 96)
     };
 
+    // Hauptfenster, in dem zuletzt geklickt wurde: zu ihm gehoeren die danach geoeffneten Fenster
+    inline juce::Component::SafePointer<juce::Component>& dialogOwner()
+    {
+        static juce::Component::SafePointer<juce::Component> owner;
+        return owner;
+    }
+
+    // Eigenes Fenster (Patterns, Mappings, Tipps ...). Sperrt das Hauptfenster nicht (Wunsch Housi 01.01.2027, Build 97),
+    // bleibt aber davor und schliesst mit ihm: sonst bliebe Code des Plugins in Gebrauch, wenn der Host es entlaedt.
+    class PanelWindow : public juce::DialogWindow
+    {
+    public:
+        PanelWindow (const juce::String& title, juce::Component* content, bool canResize, bool esc)
+            : juce::DialogWindow (title, dialogBg, esc, true), escCloses (esc)
+        {
+            setContentOwned (content, true);
+            centreAroundComponent (nullptr, getWidth(), getHeight());
+            setResizable (canResize, false);
+            setUsingNativeTitleBar (true);
+            setAlwaysOnTop (juce::WindowUtils::areThereAnyAlwaysOnTopWindows());
+            setOwner (dialogOwner().getComponent());
+            all().push_back (this);
+            setVisible (true);
+            toFront (true);
+        }
+
+        ~PanelWindow() override { all().erase (std::remove (all().begin(), all().end(), this), all().end()); }
+
+        void setOwner (juce::Component* o) { owner = o; stayAbove(); }
+        bool belongsTo (const juce::Component* o) const { return owner.getComponent() == o; }
+
+        // Aus einem Klick im Fenster selbst heraus: erst verstecken, geloescht wird nach dem Klick
+        void closeLater()
+        {
+            setVisible (false);
+            juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<PanelWindow> (this)] { delete safe.getComponent(); });
+        }
+
+        void closeButtonPressed() override { closeLater(); }
+        bool escapeKeyPressed() override
+        {
+            if (escCloses)
+                closeLater();
+            return escCloses;
+        }
+
+        static void closeAllOf (const juce::Component* o)                 // Hauptfenster schliesst
+        {
+            for (auto* w : std::vector<PanelWindow*> (all()))
+                if (w->belongsTo (o))
+                    delete w;
+        }
+
+        static void keepAllAbove()                                       // Timer des Hauptfensters (z. B. FX-Fenster neu angedockt)
+        {
+            for (auto* w : all())
+                w->stayAbove();
+        }
+
+    private:
+        static std::vector<PanelWindow*>& all() { static std::vector<PanelWindow*> v; return v; }
+
+        void stayAbove()
+        {
+            auto* mine = getPeer();
+            auto* host = owner != nullptr ? owner->getPeer() : nullptr;
+            if (mine != nullptr && host != nullptr)
+                keepAboveHost (mine->getNativeHandle(), host->getNativeHandle());
+        }
+
+        juce::Component::SafePointer<juce::Component> owner;
+        bool escCloses;
+    };
+
     // Fenster oeffnen; ist es schon offen, wird es nach vorn geholt
-    inline void openDialog (juce::Component::SafePointer<juce::DialogWindow>& window, juce::Component* content,
+    inline void openDialog (juce::Component::SafePointer<PanelWindow>& window, juce::Component* content,
                             const juce::String& title, bool resizable, bool escCloses = true)
     {
-        if (window != nullptr)
+        if (window != nullptr && window->isVisible())
         {
             delete content;
+            window->setOwner (dialogOwner().getComponent());
             window->toFront (true);
             return;
         }
+        window = new PanelWindow (title, content, resizable, escCloses);
+    }
 
-        juce::DialogWindow::LaunchOptions o;
-        o.content.setOwned (content);
-        o.dialogTitle = title;
-        o.dialogBackgroundColour = dialogBg;
-        o.escapeKeyTriggersCloseButton = escCloses;
-        o.useNativeTitleBar = true;
-        o.resizable = resizable;
-        window = o.launchAsync();
+    // Fenster mit Rueckrufen ins Hauptfenster: schon offen und vom selben Hauptfenster = nach vorn holen (true), sonst schliessen
+    inline bool reusePanel (juce::Component::SafePointer<PanelWindow>& window)
+    {
+        if (window != nullptr && window->isVisible() && window->belongsTo (dialogOwner().getComponent()))
+        {
+            window->toFront (true);
+            return true;
+        }
+        delete window.getComponent();
+        return false;
     }
 
     // Texte aus eingebetteten UTF-8-Dateien (Tipps.txt, Rechtstexte.txt, ChangelogProgramm.txt im Projektordner).

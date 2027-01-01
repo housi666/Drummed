@@ -1,4 +1,4 @@
-// Drummed v0.0.13.8 · Build 87 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Knopf-Tafel im Carbon-Stil (statt Windows-Menue): Karte mit Amber-Streifen, Titel, Abschnitte und Glas-Knoepfe
 // (DisplayButton, gleicher Glanz wie im Hauptfenster). Liegt als Ebene ueber dem Hauptfenster.
 // Schliesst bei Klick daneben, mit Esc oder nach der Wahl eines Knopfs.
@@ -24,6 +24,7 @@ namespace Drummed
             juce::String section;         // neuer Abschnitt beginnt, wenn sich der Text aendert (leer = kein Titel)
             bool enabled = true;          // false: Knopf gesperrt (z. B. Velocity Style bei geschlossenem Schloss)
             bool header = false;          // kleiner Knopf rechts neben dem Titel (Humanizer: Anwenden, Build 87)
+            juce::String tip {};          // Info beim Darueberschweben (P69, Build 97)
         };
 
         // anchor = Knopf, unter dem die Tafel erscheint (Entwurfskoordinaten); designW/H = Groesse des Fensters im Entwurf
@@ -88,6 +89,7 @@ namespace Drummed
                 auto* b = buttons.add (new DisplayButton (items[i].text, items[i].colour));
                 b->setMarked (items[i].marked);
                 b->setEnabled (items[i].enabled);
+                b->setTooltip (items[i].tip);
                 b->onClick = [this, i]
                 {
                     auto action = items[i].action;

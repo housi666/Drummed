@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -122,6 +122,7 @@ namespace Drummed
                 }
                 auto* b = buttons.add (new DisplayButton (items[i].text, items[i].note < 0 ? colInfo : colZiel));
                 b->setMarked (items[i].marked);
+                b->setTooltip (items[i].text + (items[i].note < 0 ? de (": dieses Instrument gibt keine Note aus") : de (": als Note dieser Lane w\xc3\xa4hlen")));
                 b->setFontScale (0.85f);
                 b->setBounds (col * (bw + gap), y, bw, bh);
                 if (items[i].marked && markedY < 0)
@@ -219,7 +220,7 @@ namespace Drummed
         juce::OwnedArray<DisplayButton> buttons;
     };
 
-    class MappingPanel : public DialogPanel, private juce::ChangeListener
+    class MappingPanel : public DialogPanel, private juce::ChangeListener, private juce::Timer
     {
     public:
         MappingPanel (std::function<int()> currentTarget, std::function<void (int)> useTarget, std::function<void (int)> preview)
@@ -292,6 +293,8 @@ namespace Drummed
             setTips();
             selected = getCurrent ? getCurrent() : 0;
             MappingRegistry::get().addChangeListener (this);
+            seenTarget = getCurrent ? getCurrent() : -1;
+            startTimerHz (4);
             rebuildList();
             refresh();
         }
@@ -394,6 +397,7 @@ namespace Drummed
                                                                   + (full.contains (" (") ? full.upToFirstOccurrenceOf (" (", false, false) : full),
                                                                   d.kind == kindCustom ? colAusgabe : colZiel));
                     b->setMarked (t == selected);
+                    b->setTooltip (full + de (": anzeigen und bearbeiten. Der Punkt zeigt das Ziel-Mapping dieser Spur."));
                     b->onClick = [this, t] { select (t); };
                     listIndex.push_back ({ t, y });
                     listContent.addAndMakeVisible (b);
@@ -564,8 +568,7 @@ namespace Drummed
             auto opts = juce::MessageBoxOptions()
                             .withIconType (juce::MessageBoxIconType::WarningIcon)
                             .withTitle (de ("Mapping l\xc3\xb6schen"))
-                            .withMessage (de ("\xe2\x80\x9e") + targetName (t) + de ("\xe2\x80\x9c endg\xc3\xbcltig l\xc3\xb6schen? Die Datei in %APPDATA%\\Drummed\\Mappings wird entfernt. "
-                                              "Projekte, die dieses Mapping nutzen, behalten ihre Kopie.\n\nTipp: vorher exportieren."))
+                            .withMessage (de ("\xe2\x80\x9e") + targetName (t) + de ("\xe2\x80\x9c in den Papierkorb legen? Projekte, die dieses Mapping nutzen, behalten ihre Kopie."))
                             .withButton (de ("L\xc3\xb6schen"))
                             .withButton ("Abbrechen")
                             .withAssociatedComponent (this);
@@ -622,6 +625,17 @@ namespace Drummed
             });
         }
 
+        // Ziel-Mapping im Hauptfenster gewechselt: Markierung nachfuehren (das Fenster sperrt es seit Build 97 nicht mehr)
+        void timerCallback() override
+        {
+            const int t = getCurrent ? getCurrent() : -1;
+            if (std::exchange (seenTarget, t) == t)
+                return;
+            rebuildList();
+            refresh();
+        }
+        int seenTarget = -1;
+
         void changeListenerCallback (juce::ChangeBroadcaster*) override
         {
             if (selected >= numTargets() || targetDef (selected).hidden)
@@ -663,13 +677,9 @@ namespace Drummed
 
     inline void openMappingWindow (std::function<int()> currentTarget, std::function<void (int)> useTarget, std::function<void (int)> preview)
     {
-        static juce::Component::SafePointer<juce::DialogWindow> window;
-        if (window != nullptr)
-        {
-            window->exitModalState (0);
-            delete window.getComponent();
-        }
-        window = nullptr;
+        static juce::Component::SafePointer<PanelWindow> window;
+        if (reusePanel (window))
+            return;
         openDialog (window, new MappingPanel (std::move (currentTarget), std::move (useTarget), std::move (preview)), "Mappings", false);
     }
 }

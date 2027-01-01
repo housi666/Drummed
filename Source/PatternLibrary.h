@@ -1,4 +1,4 @@
-// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Pattern-Bibliothek (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns, global in
 // %APPDATA%\Drummed\Patterns als .drummedpattern (JSON), in allen Projekten verfuegbar, Export und Import als Datei.
 // Ein Pattern = Laenge (ganze Takte) + Noten mit Lane-Schluessel, Position ab Pattern-Anfang (Viertel) und Velocity.
@@ -124,13 +124,14 @@ namespace Drummed
             return add (std::move (p));
         }
 
-        void remove (int i)
+        // In den Papierkorb (Build 97, vorher endgueltig geloescht). false: Datei liess sich nicht verschieben, Pattern bleibt
+        bool remove (int i)
         {
-            if (i < 0 || i >= size())
-                return;
-            list[(size_t) i].file.deleteFile();
+            if (i < 0 || i >= size() || ! list[(size_t) i].file.moveToTrash())
+                return false;
             list[(size_t) i].hidden = true;
             changed();
+            return true;
         }
 
         juce::String uniqueName (const juce::String& base) const

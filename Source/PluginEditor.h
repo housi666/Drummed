@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -188,7 +188,7 @@ private:
     // Fenster unten hinter der Taskleiste (Reaper), wird nur bis zu deren Oberkante gezeichnet.
     void checkHostWindow();
     int hiddenBottom = 0;                                        // verdeckte Hoehe unten (Pixel des Editors)
-    juce::Point<int> maxSize { 4096, 1600 };                     // groesste Groesse, die auf den Bildschirm passt
+
     juce::Point<int> normalSize;                                 // letzte Groesse, die nicht maximiert war (wird gespeichert)
     bool hostMaximised = false;
     int hostWindowTick = 0, hostWindowTimer = 0;
@@ -276,7 +276,7 @@ private:
     void clearSongRange (double from, double to);                // Noten und Bloecke im Bereich [from, to) entfernen bzw. kuerzen
     void insertPattern (const juce::String& key, double at, double len, std::optional<Drummed::SongPart> replaced);
     void placePattern (double at, std::optional<Drummed::SongPart> replaced = std::nullopt);   // gewaehltes Pattern setzen (Nachfrage bei Ueberlappung)
-    void askReplacePart (const Drummed::SongPart& old);
+
     void moveParts (std::set<int> idx, double delta, bool copy); // mehrere zusammen verschieben oder kopieren
     void resizePart (int idx, double newLen);
     void deleteParts (std::set<int> idx);
@@ -395,11 +395,23 @@ private:
         juce::Point<float> last;                                 // letzte Mausposition (Entwurf)
         std::vector<Drummed::Note> notes;
         double length = 4.0;
+        double freeUntil = 0.0;                                  // Umschalt zaehlt kurz nach: oft wird es mit der Maus losgelassen (Build 97)
     } patternDrag;
     void beginPatternDrag (const juce::String& key);
-    void updatePatternDrag (bool free);
+    void updatePatternDrag (bool shift);
     void endPatternDrag (bool drop);
+    void dragFromWindow (juce::Point<int> screen, bool shift);   // aus dem Fenster Patterns gezogen (Build 97)
     void dropOnGrid (const juce::String& key, double at);
+    // Vor dem Ersetzen von Noten fragen: Ueberschreiben, nie wieder fragen, Abbrechen (Wunsch Housi 01.01.2027, Build 97)
+    void confirmReplace (int count, const juce::String& what, std::function<void()> go);
+
+    // Merkt sich, in welchem Hauptfenster zuletzt geklickt wurde: zu ihm gehoeren danach geoeffnete Fenster
+    struct OwnerMark : juce::MouseListener
+    {
+        explicit OwnerMark (juce::Component& c) : comp (c) {}
+        void mouseDown (const juce::MouseEvent&) override { Drummed::dialogOwner() = &comp; }
+        juce::Component& comp;
+    } ownerMark { *this };
 
     // Pattern-Vorschau mit Ton (Build 96)
     void togglePatternPreview (const juce::String& key);

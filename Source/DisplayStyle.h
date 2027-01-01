@@ -1,4 +1,4 @@
-// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Gemeinsamer Display-Stil (aus RoutedMidi uebernommen): dunkel leuchtendes Glas, schraeges Glanzband,
 // Kohlefaser-Gewebe und DisplayButton (Knopf als animiertes Display). Farben Drummed siehe unten.
 #pragma once
@@ -58,7 +58,7 @@ namespace Drummed
     }
 
     // Glanz: festes Licht oben, dazu ein schraeges Lichtband bei sweepX (Lage des Bandes auf Hoehe 0)
-    inline void drawGloss (juce::Graphics& g, juce::Rectangle<float> r, float corner, float sweepX, float bandW = glossBandW)
+    inline void drawGloss (juce::Graphics& g, juce::Rectangle<float> r, float corner, float sweepX, float bandW)
     {
         juce::Graphics::ScopedSaveState state (g);
         juce::Path clip;
@@ -94,6 +94,11 @@ namespace Drummed
 
         g.setColour (juce::Colour (0x30ffffff));
         g.drawLine (r.getX() + corner, r.getY() + 1.2f, r.getRight() - corner, r.getY() + 1.2f, 1.0f);
+    }
+
+    inline void drawGloss (juce::Graphics& g, juce::Rectangle<float> r, float corner, float sweepX)
+    {
+        drawGloss (g, r, corner, sweepX, glossBandW);
     }
 
     // Gemeinsames Glanzband des Hauptfensters (Entwurfskoordinaten): ca. 11 Sekunden pro Durchgang, danach kurze Pause.
@@ -173,6 +178,65 @@ namespace Drummed
         g.setColour (silkCol);
         g.setFont (interFont (r.getHeight() * 0.8f, true));
         g.drawText (upperDe (text), r.withTrimmedLeft (9.0f), juce::Justification::centredLeft, true);
+    }
+
+    // ---------- Listen wie die Instrumente links im Hauptfenster (gemeinsam mit dem Fenster Patterns seit Build 97) ----------
+    // Kopf einer Gruppe: Balken und Name, rechts ein Pfeil (unten = offen, rechts = zugeklappt)
+    inline void drawListHeader (juce::Graphics& g, juce::Rectangle<float> row, const juce::String& name, juce::Colour c, bool closed)
+    {
+        drawSection (g, row.reduced (0.0f, 2.0f).withTrimmedRight (20.0f), name, c);
+        juce::Path arrow;
+        const float ax = row.getRight() - 12.0f, ay = row.getCentreY();
+        if (closed) arrow.addTriangle (ax - 2.5f, ay - 4.0f, ax - 2.5f, ay + 4.0f, ax + 3.5f, ay);
+        else        arrow.addTriangle (ax - 4.0f, ay - 2.5f, ax + 4.0f, ay - 2.5f, ax, ay + 3.5f);
+        g.setColour (c);
+        g.fillPath (arrow);
+    }
+
+    // Zeile: Punkt, Name; gewaehlt = Flaeche und Punkt in der Farbe der Gruppe, Name in Akzentfarbe. right = Platz fuer das Feld rechts
+    inline void drawListRow (juce::Graphics& g, juce::Rectangle<float> row, const juce::String& name, juce::Colour c, bool selected,
+                             float right = 38.0f, float fontSize = 11.5f)
+    {
+        if (selected)
+        {
+            g.setColour (c.withAlpha (0.10f));
+            g.fillRoundedRectangle (row.reduced (2.0f, 1.0f), 4.0f);
+        }
+        g.setColour (selected ? c : dimCol);
+        g.fillEllipse (row.getX() + 5.0f, row.getCentreY() - 4.5f, 9.0f, 9.0f);
+        g.setColour (selected ? accent : textCol);
+        g.setFont (interFont (fontSize, selected));
+        g.drawText (name, row.withTrimmedLeft (20.0f).withTrimmedRight (right), juce::Justification::centredLeft, true);
+    }
+
+    // Kleines Feld rechts in der Zeile (Note, Anzahl, Takte); changed = Amber
+    inline void drawListBox (juce::Graphics& g, juce::Rectangle<float> box, const juce::String& text, bool changed = false)
+    {
+        g.setColour (juce::Colour (0x14ffffff));
+        g.fillRoundedRectangle (box, 4.0f);
+        g.setColour (changed ? accent : juce::Colour (0x30ffffff));
+        g.drawRoundedRectangle (box, 4.0f, 1.0f);
+        g.setColour (changed ? accent : mutedCol.brighter (0.3f));
+        g.setFont (interFont (9.5f, changed));
+        g.drawText (text, box, juce::Justification::centred, false);
+    }
+
+    // Schloss: offen = Buegel angehoben (Humanizer und Fenster Patterns)
+    inline void drawLockIcon (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c, bool locked)
+    {
+        const float s = juce::jmin (r.getWidth(), r.getHeight());
+        const float cx = r.getCentreX();
+        const auto body = juce::Rectangle<float> (s * 0.8f, s * 0.55f).withCentre ({ cx, r.getCentreY() + s * 0.2f });
+        const float rad = body.getWidth() * 0.3f;
+        const float archY = body.getY() - s * 0.15f - (locked ? 0.0f : s * 0.15f);
+        juce::Path shackle;
+        shackle.startNewSubPath (cx - rad, body.getY());
+        shackle.lineTo (cx - rad, archY);
+        shackle.addCentredArc (cx, archY, rad, rad, 0.0f, -juce::MathConstants<float>::halfPi, juce::MathConstants<float>::halfPi, false);
+        shackle.lineTo (cx + rad, locked ? body.getY() : archY + s * 0.1f);
+        g.setColour (c);
+        g.strokePath (shackle, juce::PathStrokeType (s * 0.12f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.fillRoundedRectangle (body, s * 0.1f);
     }
 
     // Knopf als animiertes Display: Glas in einer Farbe, Text oder Symbol, laufender Glanz.

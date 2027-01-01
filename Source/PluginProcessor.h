@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -94,6 +94,7 @@ public:
     bool startPatternPreview (const juce::String& key, std::vector<Drummed::Note> notes, double lengthPpq);
     void updatePatternPreview (std::vector<Drummed::Note> notes, double lengthPpq);   // Pattern bearbeitet: laeuft weiter
     void stopPatternPreview() { loopOn.store (false); }
+    double patternPreviewPos() const { return loopShown.load(); }                    // Viertel ab Anfang des Patterns
     juce::String patternPreviewKey() const { return loopOn.load() ? loopKey : juce::String(); }   // leer = keine Vorschau
 
     // Eigene Namen fuer Lanes und Gruppen (leer = Standardname); nur Message-Thread, im Projekt gespeichert
@@ -131,6 +132,7 @@ private:
 
     // Pattern-Vorschau: Noten, Laenge und Position unter previewLock
     void renderPatternPreview (juce::MidiBuffer& midi, int numSamples);
+    std::atomic<double> loopShown { 0.0 };           // Position fuer die Anzeige (Strich im Fenster Patterns)
     std::atomic<bool> loopOn { false };
     std::vector<Drummed::Note> loopNotes;
     double loopLen = 4.0, loopPos = 0.0;             // Viertel

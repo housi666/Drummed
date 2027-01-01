@@ -1,4 +1,4 @@
-// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
+// Drummed v0.0.15.0 · Build 97 · 2027-01-01 · Pre-Alpha
 // Eigene Datei, damit windows.h nicht mit JUCE zusammen eingebunden wird (siehe HostWindow.h)
 #include "HostWindow.h"
 
@@ -28,7 +28,19 @@ namespace Drummed
         i.valid = IsIconic (root) == 0 && i.view.w() > 0 && i.view.h() > 0;
         return i;
     }
+
+    void keepAboveHost (void* ownWindow, void* drummedView)
+    {
+        const auto own = (HWND) ownWindow;
+        const auto root = drummedView != nullptr ? GetAncestor ((HWND) drummedView, GA_ROOT) : nullptr;
+        if (own != nullptr && root != nullptr && own != root && (HWND) GetWindowLongPtrW (own, GWLP_HWNDPARENT) != root)
+            SetWindowLongPtrW (own, GWLP_HWNDPARENT, (LONG_PTR) root);
+    }
 }
 #else
-namespace Drummed { HostWindowInfo hostWindowInfo (void*) { return {}; } }
+namespace Drummed
+{
+    HostWindowInfo hostWindowInfo (void*) { return {}; }
+    void keepAboveHost (void*, void*) {}
+}
 #endif

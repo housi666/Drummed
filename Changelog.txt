@@ -1,9 +1,27 @@
-Drummed v0.0.14.0 · Build 96 · 2027-01-01
+Drummed v0.0.15.0 · Build 97 · 2027-01-01
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.15.0 · Build 97 · 01.01.2027 13:41
+- Fenster Patterns (Wünsche Housi 01.01.2027): Ordner, Patterns und Instrumente sehen aus wie die Instrumentenliste im Hauptfenster,
+  Gruppen und Ordner klappbar, oranger Strich läuft bei der Vorschau mit
+  - Schloss sperrt das Bearbeiten: Patterns in einem Ordner sind beim Öffnen gesperrt, eigene offen. Kopien sind immer offen
+  - Patterns direkt aus dem Fenster ins Grid oder in die Song-Spur ziehen, auch von einem anderen Bildschirm. Esc bricht ab
+- Alle Fenster von Drummed sperren das Hauptfenster nicht mehr. Sie bleiben vor Drummed und schliessen mit Drummed. Fragen sperren weiter
+- Patterns einsetzen: Umschalt rastet auch in der Song-Spur auf das Raster. Umschalt wird direkt an der Tastatur abgefragt und zählt
+  kurz nach dem Loslassen noch. Gemeldet von Housi, im Test nicht nachstellbar: in Reaper prüfen
+- Nachfrage vor dem Ersetzen von Noten: Überschreiben, Überschreiben und nie wieder fragen, Abbrechen. Im Menü wieder einschaltbar
+- Infofenster im Glas-Look der Knöpfe. Fehlende Infos ergänzt: Menü, alle Auswahl-Tafeln, Fenster Mappings
+- Entfernt: Fenster-Zoom mit dem Mausrad (Wunsch Housi). Abweichung vom Regelwerk (Zoom), Grund: Grösse über die Ecke reicht
+- Löschen legt eigene Patterns und Mappings in den Papierkorb (bisher endgültig gelöscht)
+- Setup: Programmordner und Startmenü heissen neu Drummed statt DrumEditor. Aus dem alten Ordner verschwinden nur die eigenen Dateien,
+  liegt sonst etwas darin, bleibt er stehen. Ein selbst gewählter Ordner bleibt
+- Claude Metal: alle 36 Beats auf Spielbarkeit geprüft (zwei Hände, zwei Füsse), 14 korrigiert, darunter Blast 01 und Fill 07
+- Pläne: Beats aus Housis Songs und von T.2.B gestrichen
+- Getestet mit einem Prüfprogramm in der Standalone-App (52 Prüfungen), Umzug des Setups mit einer Testversion (4 Fälle). Reaper offen
 
 v0.0.14.0 · Build 96 · 01.01.2027 12:27
 - Patterns ziehen (Wunsch Housi 30.12.2026): aus der Liste rechts ins Grid oder in die Song-Spur. Vorschau an der Zielstelle,
