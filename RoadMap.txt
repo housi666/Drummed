@@ -76,6 +76,9 @@ Mittel
       Klemmen, Halter, Pedale mit Kette). (C: Aufzählung)
     - Stil (Housi 01.01.2027): wie das Blatt „Crash 1“ im Ordner Grafik, also feine Linien, echtes Metall, technische Details statt
       dicker Comic-Konturen. Gilt für das ganze Set. Die Katze folgt „Konzept Katze“  (C: Geltung fürs ganze Set und Katze)
+    - Katze läuft stufenlos mit Gelenken statt mit Einzelbildern: Körper aus „Katze Lauf 2“, Beine aus dem Code. Muster ist
+      Grafik\Vorschau Katze.html (Housi 01.01.2027: „passt so“). Offen: Springen, Putzen, Schlafen, dafür je ein Bild
+    - Crash: Grafik\Crash1.jfif für alle vier Crashes, Lila kräftiger. Anschlag per Code: Becken kippt und schwingt aus  (C)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
       Splash blau, China magenta, Percussion holzbraun  (C: Farbwahl)
