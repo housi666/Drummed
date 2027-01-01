@@ -72,6 +72,8 @@ Mittel
     Klick auf ein Instrument gibt MIDI aus. Skizze: Drumset-Skizze.svg (30.12.2026). Bau erst nach Freigabe
     - Housi erstellt ein Bild mit einem Bildgenerator, die Skizze dient als Vorlage (01.01.2027). Für den Einbau braucht es jedes
       Instrument einzeln (ein- und ausblenden, Klickzonen), nicht nur ein Gesamtbild  (C)
+    - Vorgabe Housi 01.01.2027: Alle Instrumente zeigen ihre technisch wichtigen Teile (Stimmschrauben, Flügelmuttern, Filze, Gelenke,
+      Klemmen, Halter, Pedale mit Kette). Stilvorlage ist die Snare aus dem Bildgenerator (Ordner Grafik)  (C: Aufzählung, Vorlage)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
       Splash blau, China magenta, Percussion holzbraun  (C: Farbwahl)
