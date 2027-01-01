@@ -1,4 +1,4 @@
-// Drummed v0.0.2.1 · Build 19 · 2026-11-28 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Gemeinsame Teile der Fenster (Update, Tipps, Changelog, Support, Rechtstexte): Hintergrund mit Akzent-Streifen,
 // Fenster oeffnen bzw. ein offenes nach vorn holen, Texte aus den eingebetteten Textdateien lesen.
 #pragma once
@@ -8,9 +8,21 @@
 #include "BinaryData.h"
 #include "CarbonLookAndFeel.h"
 #include "DisplayStyle.h"
+#include "Settings.h"
 
 namespace Drummed
 {
+    // Infofenster beim Darueberschweben: zeigt nichts, solange es im Menue ausgeschaltet ist (P69, Build 96)
+    class InfoTips : public juce::TooltipWindow
+    {
+    public:
+        explicit InfoTips (juce::Component* parent) : juce::TooltipWindow (parent, 600) {}
+        juce::String getTipFor (juce::Component& c) override
+        {
+            return infosEnabled() ? juce::TooltipWindow::getTipFor (c) : juce::String();
+        }
+    };
+
     inline const juce::Colour dialogBg (0xff131a26);
 
     // Grundflaeche aller Fenster: Kartenfarbe, oben ein Streifen in Akzentfarbe
@@ -43,6 +55,7 @@ namespace Drummed
         }
 
         CarbonLookAndFeel lnf;
+        InfoTips infos { this };      // jedes Fenster braucht ein eigenes, sonst bleiben seine Infos unsichtbar (Build 96)
     };
 
     // Fenster oeffnen; ist es schon offen, wird es nach vorn geholt

@@ -1,4 +1,4 @@
-// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 #include "PluginEditor.h"
 #include "Settings.h"
 #include "UpdateWindow.h"
@@ -412,7 +412,12 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
         parts = std::move (out);
         publishParts();
     };
-    gridState.onViewChanged = [this] { repaintEditArea(); };
+    gridState.onViewChanged = [this]
+    {
+        if (patternDrag.active)                                    // beim Ziehen gescrollt: Zielstelle nachfuehren
+            updatePatternDrag (juce::ModifierKeys::currentModifiers.isShiftDown());
+        repaintEditArea();
+    };
     gridState.newVelocity = [this] (int lane, double ppq) { return humanVelocity (lane, ppq, -1); };   // Humanizer (Build 79)
     gridState.onGridPress = [this]
     {
@@ -436,7 +441,12 @@ DrummedEditor::DrummedEditor (DrummedProcessor& p)
     constrainer.setSizeLimits (420, 320, 4096, 1600);
     setConstrainer (&constrainer);
     setResizable (true, true);
-    const auto size = savedWindowSize();
+    auto size = savedWindowSize();
+    juce::Point<int> room;                                         // groesster Bildschirm; genau geprueft wird in checkHostWindow
+    for (const auto& disp : juce::Desktop::getInstance().getDisplays().displays)
+        room = { juce::jmax (room.x, disp.userArea.getWidth()), juce::jmax (room.y, disp.userArea.getHeight() - 60) };
+    if (room.x > 420 && room.y > 320)
+        size = { juce::jmin (size.x, room.x), juce::jmin (size.y, room.y) };
     setSize (size.x, size.y);
 
     startTimerHz (30);
@@ -450,8 +460,53 @@ DrummedEditor::~DrummedEditor()
     stopTimer();
     if (bZiehen != nullptr)
         bZiehen->removeMouseListener (&midiDrag);
-    setSavedWindowSize (getWidth(), getHeight());
+    processor.stopPatternPreview();
+    if (normalSize.x > 0)                                          // maximierte Groesse nicht merken (Build 96)
+        setSavedWindowSize (normalSize.x, normalSize.y);
+    else if (! hostMaximised)
+        setSavedWindowSize (getWidth(), getHeight());
     setLookAndFeel (nullptr);
+}
+
+// Platz auf dem Bildschirm pruefen (Timer, 6x pro Sekunde): siehe PluginEditor.h
+void DrummedEditor::checkHostWindow()
+{
+    auto* peer = getPeer();
+    if (peer == nullptr || getWidth() <= 0)
+        return;
+    const auto info = hostWindowInfo (peer->getNativeHandle());
+    auto& top = peer->getComponent();
+    if (! info.valid || top.getWidth() <= 0)
+        return;
+    const double f = (double) info.view.w() / (double) top.getWidth();             // echte Pixel je Pixel des Editors
+    const auto mine = top.getLocalArea (this, getLocalBounds());
+    hostMaximised = info.maximised;
+
+    int hidden = 0;
+    if (info.maximised)
+    {
+        const double bottom = info.view.y + mine.getBottom() * f;
+        hidden = juce::jlimit (0, juce::jmax (0, getHeight() - 320), (int) std::ceil ((bottom - info.work.bottom) / f));
+        maxSize = { getWidth(), getHeight() };
+    }
+    else
+    {
+        const double frameW = juce::jmax (0.0, info.root.w() - mine.getWidth() * f), frameH = juce::jmax (0.0, info.root.h() - mine.getHeight() * f);
+        maxSize = { juce::jlimit (420, 4096, (int) ((info.work.w() - frameW) / f)), juce::jlimit (320, 1600, (int) ((info.work.h() - frameH) / f)) };
+        if (! sizeChecked && ++hostWindowTick >= 3)                // einmal nach dem Oeffnen, wenn das Fenster steht
+        {
+            sizeChecked = true;
+            if (getWidth() > maxSize.x || getHeight() > maxSize.y)
+                setSize (juce::jmin (getWidth(), maxSize.x), juce::jmin (getHeight(), maxSize.y));
+        }
+        normalSize = { getWidth(), getHeight() };
+    }
+    if (hidden != hiddenBottom)
+    {
+        hiddenBottom = hidden;
+        resized();
+        repaint();
+    }
 }
 
 // ---------- Knopf-Tafeln ----------
@@ -484,6 +539,8 @@ void DrummedEditor::showMenu()
         { "Tipps",                   colInfo,    [] { openTipsWindow(); },      false, "Hilfe" },
         { "Support & Social Media",  colPinsel,  [] { openSupportWindow(); },   false, "Hilfe" },
         { "Rechtstexte",             colZiel,    [] { openLegalWindow (0); },   false, "Hilfe" },
+        { infosEnabled() ? "Infos: ein" : "Infos: aus", colAnsicht,          // zeigt den Zustand, Klick schaltet um (P69)
+          [] { setInfosEnabled (! infosEnabled()); },                       infosEnabled(), de ("Infofenster beim Dar\xc3\xbc" "berschweben") },
         { "Direct2D",                colInfo,    [this] { setGraphics (0); },   graphicsMode() == 0, "Grafik (bei Ruckeln umstellen)" },
         { "Software",                colInfo,    [this] { setGraphics (1); },   graphicsMode() == 1, "Grafik (bei Ruckeln umstellen)" },
         { Diag::enabled() ? "Messprotokoll: an" : "Messprotokoll: aus", colPinsel,   // zeigt den Zustand, Klick schaltet um
@@ -683,7 +740,8 @@ int DrummedEditor::patternRowAt (juce::Point<float> d) const
     return row >= 0 && row < (int) projectPatternKeys().size() ? row : -1;
 }
 
-// Liste rechts: Klick waehlt (nochmals Klick = keins), Rechtsklick: aus dem Projekt entfernen, verwalten.
+// Liste rechts: Klick waehlt (nochmals Klick = keins), Ziehen setzt ein (Build 96), Symbol links spielt vor,
+// Rechtsklick: aus dem Projekt entfernen, verwalten.
 // Klick-Rueckmeldung nach Regelwerk P21 (Build 78): beim Druecken Rand und Text in Akzentfarbe, Text 1 px tiefer,
 // ausgeloest wird beim Loslassen ueber derselben Zeile
 void DrummedEditor::patternListMouseDown (const juce::MouseEvent& e, juce::Point<float> d)
@@ -691,11 +749,24 @@ void DrummedEditor::patternListMouseDown (const juce::MouseEvent& e, juce::Point
     pressedPatternRow = patternRowAt (d);
     pressedPatternPopup = e.mods.isPopupMenu();
     pressedPatternOver = pressedPatternRow >= 0;
+    pressedPatternPlay = pressedPatternOver && ! pressedPatternPopup && d.x < A.patternList.getX() + 2.0f + patternPlayW;
     repaintDesign (A.patternList.expanded (2.0f));
 }
 
-void DrummedEditor::patternListMouseDrag (juce::Point<float> d)
+void DrummedEditor::patternListMouseDrag (const juce::MouseEvent& e, juce::Point<float> d)
 {
+    if (! patternDrag.active && ! pressedPatternPopup && e.getDistanceFromDragStart() > 6)
+    {
+        const auto keys = projectPatternKeys();
+        if (pressedPatternRow < (int) keys.size())
+            beginPatternDrag (keys[(size_t) pressedPatternRow]);
+    }
+    if (patternDrag.active)
+    {
+        patternDrag.last = d;
+        updatePatternDrag (e.mods.isShiftDown());
+        return;
+    }
     const bool over = pressedPatternRow >= 0 && patternRowAt (d) == pressedPatternRow;
     if (over != pressedPatternOver)
     {
@@ -707,9 +778,14 @@ void DrummedEditor::patternListMouseDrag (juce::Point<float> d)
 void DrummedEditor::patternListMouseUp()
 {
     const int row = pressedPatternRow;
-    const bool act = pressedPatternOver, asMenu = pressedPatternPopup;
+    const bool act = pressedPatternOver, asMenu = pressedPatternPopup, play = pressedPatternPlay;
     pressedPatternRow = -1;
-    pressedPatternOver = false;
+    pressedPatternOver = pressedPatternPlay = false;
+    if (patternDrag.active)
+    {
+        endPatternDrag (true);
+        return;
+    }
     repaintDesign (A.patternList.expanded (2.0f));
     const auto keys = projectPatternKeys();
     if (! act || row < 0 || row >= (int) keys.size())
@@ -730,7 +806,177 @@ void DrummedEditor::patternListMouseUp()
                    { A.patternList.getX(), A.patternList.getY() + (float) row * patternRowH - patternListScroll, A.patternList.getWidth(), patternRowH });
         return;
     }
+    if (play)
+    {
+        togglePatternPreview (key);
+        return;
+    }
     choosePattern (key == patternKey ? juce::String() : key);
+}
+
+// ---------- Pattern ziehen (Build 96) ----------
+
+void DrummedEditor::beginPatternDrag (const juce::String& key)
+{
+    auto& lib = PatternLibrary::get();
+    const int i = lib.indexForKey (key);
+    if (i < 0)
+        return;
+    grabKeyboardFocus();                                          // Esc bricht ab
+    choosePattern (key);
+    patternDrag = {};
+    patternDrag.active = true;
+    patternDrag.key = key;
+    patternDrag.notes = lib.at (i).toNotes();
+    patternDrag.length = juce::jmax (0.25, lib.at (i).lengthPpq);
+    pressedPatternOver = false;
+    gridState.marqueeActive = true;                               // Ansicht folgt beim Ziehen nicht der Abspielposition
+    setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+}
+
+// Zielstelle unter der Maus: Grid = nur die Lanes des Patterns, Song-Spur = ganzer Bereich. free = Raster statt Takt
+void DrummedEditor::updatePatternDrag (bool free)
+{
+    const auto d = patternDrag.last;
+    auto& gh = gridState.ghost;
+    const bool onGrid = A.grid.contains (d), onSong = A.songLane.contains (d) || A.ruler.contains (d);
+    const bool wasActive = gh.active;
+    const double oldStart = gh.start;
+    const bool oldAll = gh.allLanes;
+    gh.active = onGrid || onSong;
+    patternDrag.toSong = onSong;
+    if (gh.active)
+    {
+        const double ppq = juce::jmax (0.0, lanePpqAt (d.x));
+        gh.start = free && onGrid ? gridState.cellAt (ppq) : gridState.barMap.barStart (ppq);
+        gh.end = gh.start + patternDrag.length;
+        gh.allLanes = onSong;
+        gh.notes.clear();
+        gh.lanes.clear();
+        for (const auto& n : patternDrag.notes)
+        {
+            gh.notes.push_back ({ n.lane, gh.start + n.ppq, n.velocity });
+            gh.lanes.insert (n.lane);
+        }
+        // Im Grid entsteht ein Block nur, wo noch keiner ist. In einem bestehenden gehoeren die Noten zu diesem
+        patternDrag.makesPart = onSong || std::none_of (parts.begin(), parts.end(), [&gh] (const SongPart& p)
+                                                        { return p.start < gh.end - 1e-6 && gh.start < p.end() - 1e-6; });
+    }
+    if (gh.active != wasActive || gh.allLanes != oldAll || std::abs (gh.start - oldStart) > 1e-9)
+    {
+        gridComp.repaint();
+        repaintDesign (A.songLane.expanded (2.0f));
+    }
+}
+
+void DrummedEditor::endPatternDrag (bool drop)
+{
+    const bool hit = gridState.ghost.active, toSong = patternDrag.toSong;
+    const double at = gridState.ghost.start;
+    const auto key = patternDrag.key;
+    patternDrag = {};
+    gridState.ghost = {};
+    gridState.marqueeActive = false;
+    setMouseCursor (juce::MouseCursor::NormalCursor);
+    repaintEditArea();
+    repaintDesign (A.songLane.getUnion (A.patternList).expanded (4.0f));
+    if (! drop || ! hit)
+        return;
+    if (! toSong)
+    {
+        dropOnGrid (key, at);
+        return;
+    }
+    // Song-Spur: am Anfang eines anderen Patterns losgelassen = ersetzen (mit Nachfrage), sonst einsetzen
+    std::optional<SongPart> old;
+    for (const auto& p : parts)
+        if (std::abs (p.start - at) < 1e-6 && p.patternKey != key)
+            old = p;
+    juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<DrummedEditor> (this), old, at]
+    {
+        if (safe == nullptr)
+            return;
+        if (old.has_value())
+            safe->askReplacePart (*old);
+        else
+            safe->placePattern (at);
+    });
+}
+
+// Im Grid losgelassen: ersetzt nur die Noten in den Lanes des Patterns, alles andere bleibt. Ein Schritt fuer Rueckgaengig.
+void DrummedEditor::dropOnGrid (const juce::String& key, double at)
+{
+    auto& lib = PatternLibrary::get();
+    const int i = lib.indexForKey (key);
+    if (i < 0)
+        return;
+    const auto& pat = lib.at (i);
+    const auto before = takeSnapshot();
+    constexpr double eps = 1e-6;
+    SongPart p;
+    p.start = juce::jmax (0.0, at);
+    p.patternLen = p.length = juce::jmax (0.25, pat.lengthPpq);
+    p.name = pat.name;
+    p.patternKey = key;
+    const auto fresh = pat.toNotes (p.start);
+    std::set<int> used;
+    for (const auto& n : fresh)
+        used.insert (n.lane);
+    auto& all = gridState.notes;
+    all.erase (std::remove_if (all.begin(), all.end(), [&] (const Note& n)
+               { return used.count (n.lane) > 0 && n.ppq >= p.start - eps && n.ppq < p.end() - eps; }), all.end());
+    gridState.selection.clear();
+    for (const auto& n : fresh)
+        if (n.ppq < p.end() - eps)
+        {
+            all.push_back (n);
+            gridState.selection.insert (GridState::key (n));
+        }
+    sortNotes (all);
+    clearPartSelection();
+    const bool free = std::none_of (parts.begin(), parts.end(), [&p, eps] (const SongPart& q)
+                                    { return q.start < p.end() - eps && p.start < q.end() - eps; });
+    if (free)
+        parts.push_back (p);
+    publishNotes();
+    if (free)
+        publishParts();
+    addProjectPattern (key);
+    commitSnapshot (before);
+    repaintEditArea();
+}
+
+void DrummedEditor::modifierKeysChanged (const juce::ModifierKeys& m)
+{
+    if (patternDrag.active)
+        updatePatternDrag (m.isShiftDown());
+    juce::AudioProcessorEditor::modifierKeysChanged (m);
+}
+
+// ---------- Pattern-Vorschau mit Ton (Build 96) ----------
+
+void DrummedEditor::togglePatternPreview (const juce::String& key)
+{
+    auto& lib = PatternLibrary::get();
+    const int i = lib.indexForKey (key);
+    if (i < 0 || processor.patternPreviewKey() == key)
+        processor.stopPatternPreview();
+    else
+        processor.startPatternPreview (key, lib.at (i).toNotes(), lib.at (i).lengthPpq);
+    repaintDesign (A.patternList.expanded (2.0f));
+}
+
+void DrummedEditor::refreshPatternPreview()
+{
+    const auto key = processor.patternPreviewKey();
+    if (key.isEmpty())
+        return;
+    auto& lib = PatternLibrary::get();
+    const int i = lib.indexForKey (key);
+    if (i < 0 || lib.at (i).hidden)
+        processor.stopPatternPreview();
+    else
+        processor.updatePatternPreview (lib.at (i).toNotes(), lib.at (i).lengthPpq);
 }
 
 // Liste der Projekt-Patterns: gewaehltes mit Akzent, Laenge in Takten rechts
@@ -753,6 +999,8 @@ void DrummedEditor::drawPatternList (juce::Graphics& g)
         return;
     }
     patternListScroll = juce::jlimit (0.0f, juce::jmax (0.0f, (float) keys.size() * patternRowH - R.getHeight()), patternListScroll);
+    const auto playingKey = processor.patternPreviewKey();
+    const bool hostPlays = processor.transport.playing.load();
     for (int r = 0; r < (int) keys.size(); ++r)
     {
         const int i = lib.indexForKey (keys[(size_t) r]);
@@ -776,9 +1024,23 @@ void DrummedEditor::drawPatternList (juce::Graphics& g)
             g.drawRoundedRectangle (row, 3.0f, down ? 1.6f : 1.2f);
         }
         const auto tr = down ? row.translated (0.0f, 1.0f) : row;
+        // Vorschau: Dreieck = abspielen, Quadrat = stoppen (Build 96). Gedaempft, solange der Host spielt
+        {
+            const auto ic = juce::Rectangle<float> (tr.getX(), tr.getY(), patternPlayW, tr.getHeight()).withSizeKeepingCentre (8.0f, 9.0f);
+            const bool on = keys[(size_t) r] == playingKey;
+            g.setColour (on || down ? accent : colTransport.brighter (0.4f).withAlpha (hostPlays ? 0.3f : 0.95f));
+            if (on)
+                g.fillRoundedRectangle (ic.withSizeKeepingCentre (8.0f, 8.0f), 1.0f);
+            else
+            {
+                juce::Path t;
+                t.addTriangle (ic.getX(), ic.getY(), ic.getX(), ic.getBottom(), ic.getRight(), ic.getCentreY());
+                g.fillPath (t);
+            }
+        }
         g.setColour (down ? accent : sel ? textCol : textCol.withAlpha (0.85f));
         g.setFont (interFont (10.5f, sel));
-        g.drawText (p.name, tr.reduced (6.0f, 0.0f).withTrimmedRight (20.0f), juce::Justification::centredLeft, true);
+        g.drawText (p.name, tr.withTrimmedLeft (patternPlayW).withTrimmedRight (22.0f), juce::Justification::centredLeft, true);
         g.setColour (down ? accent : dimCol);
         g.setFont (interFont (9.0f));
         g.drawText (juce::String (p.bars()) + "T", tr.reduced (5.0f, 0.0f), juce::Justification::centredRight, false);
@@ -801,7 +1063,7 @@ void DrummedEditor::drawPatternPreview (juce::Graphics& g)
     {
         g.setColour (mutedCol);
         g.setFont (interFont (9.5f));
-        g.drawFittedText ("Pattern in der Liste anklicken oder mit der Maus darauf zeigen", inner.toNearestInt(), juce::Justification::centred, 3);
+        g.drawFittedText ("Pattern in der Liste anklicken oder darauf zeigen", inner.toNearestInt(), juce::Justification::centred, 3);
         return;
     }
     const auto& p = lib.at (i);
@@ -839,33 +1101,20 @@ void DrummedEditor::drawPatternPreview (juce::Graphics& g)
         g.fillRect (x, y + rowH * 0.15f, dotW, juce::jmax (1.0f, rowH * 0.7f));
     }
 }
-// Pattern waehlen: Werkzeug Pattern (leer = zurueck zu Bearbeiten)
+
+// Pattern waehlen: zeigt die Vorschau und markiert die Zeile (leer = keins). Das Werkzeug im Grid bleibt (Build 96)
 void DrummedEditor::choosePattern (const juce::String& key)
 {
     patternKey = key;
     addProjectPattern (key);                                             // gewaehlt = im Projekt (Liste rechts, Build 74)
-    loadStamp();
     updatePatternButton();
-    setTool (key.isNotEmpty() ? GridState::Tool::pattern : GridState::Tool::edit);
-}
-
-void DrummedEditor::loadStamp()
-{
-    auto& lib = PatternLibrary::get();
-    const int i = patternKey.isNotEmpty() ? lib.indexForKey (patternKey) : -1;
-    if (patternKey.isNotEmpty() && i < 0)
-        patternKey = {};                                                 // geloescht
-    gridState.stamp = i >= 0 ? lib.at (i).toNotes() : std::vector<Note>();
-    gridState.stampLen = i >= 0 ? lib.at (i).lengthPpq : 0.0;
-    if (i < 0 && gridState.tool == GridState::Tool::pattern)
-        setTool (GridState::Tool::edit);
 }
 
 void DrummedEditor::updatePatternButton()
 {
     bPattern->setButtonText ("Pattern");
     bPattern->setTooltip (de ("\xc3\x96" "ffnet den Pattern-Browser: Ordner, Suche, Ansicht und Bearbeiten. Doppelklick oder \xe2\x80\x9eIns Projekt\xe2\x80\x9c "
-                              "holt Patterns in die Liste darunter (auch mehrere mit Strg/Shift-Klick)."));
+                              "holt Patterns in die Liste darunter (auch mehrere mit Strg/Shift-Klick). Von dort ins Grid ziehen."));
     repaintDesign (A.patternList.getUnion (A.patternPreview).expanded (4.0f));
 }
 
@@ -940,6 +1189,8 @@ void DrummedEditor::openPatterns()
         if (note >= 0)
             proc->previewNote (note);
     };
+    cb.togglePreview = [safe] (const juce::String& key) { if (safe != nullptr) safe->togglePatternPreview (key); };
+    cb.previewKey = [safe, proc] { return safe != nullptr ? proc->patternPreviewKey() : juce::String(); };
     cb.laneName = [safe, proc] (int lane)
     {
         return safe != nullptr ? proc->laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
@@ -1201,7 +1452,6 @@ void DrummedEditor::setTool (GridState::Tool t)
     gridComp.updateCursor();
     bEdit->setToggleState (t == GridState::Tool::edit, juce::dontSendNotification);
     bSelect->setToggleState (t == GridState::Tool::select, juce::dontSendNotification);
-    repaintDesign (A.patternList.expanded (4.0f));
     repaint();
 }
 
@@ -1211,6 +1461,16 @@ bool DrummedEditor::keyPressed (const juce::KeyPress& key)
     const auto mods = key.getModifiers();
     const int code = key.getKeyCode();
     const bool cmd = mods.isCommandDown() || mods.isCtrlDown();
+
+    if (patternDrag.active)                                       // Pattern wird gezogen: Esc bricht ab, sonst keine Tasten
+    {
+        if (key == juce::KeyPress::escapeKey)
+        {
+            pressedPatternRow = -1;
+            endPatternDrag (false);
+        }
+        return true;
+    }
 
     // Gewaehlter Songteil: Entf loescht ihn samt Noten, Esc hebt die Wahl auf (Build 61)
     if (! selParts.empty() && (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey))
@@ -1342,7 +1602,6 @@ void DrummedEditor::mouseDown (const juce::MouseEvent& e)
 
     // Song-Spur: Songteile einfuegen, waehlen, verschieben, verlaengern (Build 61)
     partDrag = PartDrag::none;
-    insertOnUp = false;
     if (A.songLane.contains (d))
     {
         grabKeyboardFocus();
@@ -1383,7 +1642,7 @@ void DrummedEditor::mouseDrag (const juce::MouseEvent& e)
     const auto d = e.position / uiScale();
     if (pressedPatternRow >= 0)                                  // Pattern-Liste (P21, Build 78)
     {
-        patternListMouseDrag (d);
+        patternListMouseDrag (e, d);
         return;
     }
     if (splitterDrag)
@@ -1434,7 +1693,7 @@ void DrummedEditor::mouseUp (const juce::MouseEvent& e)
         return;
     }
 
-    if (partDrag != PartDrag::none || insertOnUp)
+    if (partDrag != PartDrag::none)
     {
         songLaneMouseUp (e);
         return;
@@ -1592,11 +1851,23 @@ juce::String DrummedEditor::getTooltip()
             const int bars = gridState.barMap.barsBetween (p.start, p.end());
             return de ("Pattern \xe2\x80\x9e") + p.name + de ("\xe2\x80\x9c, ") + juce::String (bars) + (bars == 1 ? " Takt" : " Takte")
                  + de (". Ziehen verschiebt (Strg: kopiert), rechter Rand verl\xc3\xa4ngert und wiederholt, Doppelklick benennt um, "
-                       "Entf l\xc3\xb6scht (mit Noten), Rechtsklick: Men\xc3\xbc. Klick mit einem anderen gew\xc3\xa4hlten Pattern: ersetzen.");
+                       "Entf l\xc3\xb6scht (mit Noten), Rechtsklick: Men\xc3\xbc. Ein anderes Pattern aus der Liste auf den Anfang ziehen: ersetzen.");
         }
-        return de ("Song-Spur: Klick setzt an diesem Takt das rechts gew\xc3\xa4hlte Pattern ein. Die Noten landen im Grid und ersetzen, "
-                   "was dort im Bereich steht.");
+        return de ("Song-Spur: Pattern rechts aus der Liste hierher ziehen. Es rastet auf Takte ein, die Noten landen im Grid und "
+                   "ersetzen alles, was dort im Bereich steht. Ins Grid gezogen ersetzt es nur die Lanes, die es benutzt.");
     }
+
+    if (A.patternList.contains (d))
+    {
+        const int row = patternRowAt (d);
+        if (row >= 0 && d.x < A.patternList.getX() + 2.0f + patternPlayW)
+            return de ("Vorschau: spielt das Pattern als Schleife im Tempo von Reaper, nochmals Klick stoppt. Den Ton macht das "
+                       "Drum-Plugin nach Drummed. Geht nur, solange Reaper steht, und endet, sobald Reaper startet.");
+        return de ("Patterns dieses Projekts: ins Grid oder in die Song-Spur ziehen setzt das Pattern ein (rastet auf Takte ein, im Grid "
+                   "mit Umschalt auf das Raster, Esc bricht ab). Klick zeigt es unten, Rechtsklick entfernt es aus der Liste.");
+    }
+    if (A.patternPreview.contains (d))
+        return de ("Noten des Patterns unter der Maus, sonst des angeklickten. Helligkeit = Velocity.");
 
     if (A.ruler.contains (d))
         return de ("Taktleiste: Klick setzt den Cursor, Ziehen zieht eine Zeitauswahl auf, Rechtsklick entfernt sie "
@@ -1635,7 +1906,7 @@ juce::String DrummedEditor::getTooltip()
     if (A.tSig.contains (d))
         return de ("Taktart von Reaper (z. B. 4/4)");
     if (A.song.contains (d))
-        return de ("Song-Track: Song-Teile anordnen (folgt in Alpha)");
+        return de ("Kurzhilfe zur Song-Spur unter der Taktleiste");
     if (A.styleBox.contains (d))
         return de ("Velocity Style wie EZdrummer 3 (folgt): Standard global gespeichert, sperrbar");
     if (A.outlier.contains (d))
@@ -1675,6 +1946,15 @@ void DrummedEditor::setGraphics (int mode)
 void DrummedEditor::timerCallback()
 {
     applyGraphics();
+    if (++hostWindowTimer % 5 == 0)
+        checkHostWindow();
+    // Pattern-Vorschau gestartet, beendet (auch vom Host) oder Host spielt: Symbole in der Liste nachfuehren (Build 96)
+    if (const auto pk = processor.patternPreviewKey(); pk != seenPreviewKey || processor.transport.playing.load() != seenPlaying)
+    {
+        seenPreviewKey = pk;
+        seenPlaying = processor.transport.playing.load();
+        repaintDesign (A.patternList.expanded (2.0f));
+    }
     // Messprotokoll: Timer-Luecke = Message-Thread war blockiert (von Drummed oder vom Host); Audio einmal pro Sekunde
     if (Diag::enabled())
     {
@@ -1701,8 +1981,10 @@ void DrummedEditor::timerCallback()
     if (PatternLibrary::get().getVersion() != seenPatternLibVersion)
     {
         seenPatternLibVersion = PatternLibrary::get().getVersion();
-        loadStamp();
+        if (patternKey.isNotEmpty() && PatternLibrary::get().indexForKey (patternKey) < 0)
+            patternKey = {};                                      // geloescht
         updatePatternButton();
+        refreshPatternPreview();
     }
 
     // Noten neu laden, wenn der Host den Zustand gesetzt hat (Projekt geladen)
@@ -2096,14 +2378,7 @@ void DrummedEditor::placePattern (double at, std::optional<SongPart> replaced)
     auto& lib = PatternLibrary::get();
     const int i = patternKey.isNotEmpty() ? lib.indexForKey (patternKey) : -1;
     if (i < 0)
-    {
-        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
-                                          .withTitle ("Pattern einsetzen")
-                                          .withMessage (de ("Zuerst rechts unter PATTERNS ein Pattern w\xc3\xa4hlen. "
-                                                            "Weitere holst du mit dem Knopf \xe2\x80\x9ePattern\xe2\x80\x9c ins Projekt."))
-                                          .withButton ("OK").withAssociatedComponent (this), nullptr);
         return;
-    }
     const auto key = patternKey;
     const auto& pat = lib.at (i);
     const double len = juce::jmax (0.25, pat.lengthPpq);
@@ -2139,7 +2414,7 @@ void DrummedEditor::placePattern (double at, std::optional<SongPart> replaced)
     });
 }
 
-// Klick auf einen bestehenden Block mit einem anderen gewaehlten Pattern: Nachfrage, ob er ueberschrieben wird
+// Anderes Pattern auf den Anfang eines bestehenden Blocks gezogen: Nachfrage, ob er ersetzt wird
 void DrummedEditor::askReplacePart (const SongPart& old)
 {
     auto& lib = PatternLibrary::get();
@@ -2356,7 +2631,6 @@ void DrummedEditor::startPartRename (int idx)
 void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<float> d)
 {
     const int idx = partAt (d.x);
-    partReplaceOnUp = false;
     if (e.mods.isPopupMenu())
     {
         if (idx >= 0)
@@ -2377,9 +2651,7 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
         // Shift + Klick: alle Bloecke vom letzten bis zu diesem; Klick: nur dieser (Build 67)
         const bool ctrl = e.mods.isCtrlDown() || e.mods.isCommandDown();
         partToggleOnUp = partSingleOnUp = false;
-        // Klick ohne Taste auf einen Block mit anderem Pattern als dem gewaehlten: beim Loslassen Ersetzen anbieten (Build 74)
-        partReplaceOnUp = ! ctrl && ! e.mods.isShiftDown() && e.getNumberOfClicks() == 1 && patternKey.isNotEmpty()
-                          && parts[(size_t) idx].patternKey != patternKey;
+
         if (e.mods.isShiftDown())
         {
             const int a = partAnchor >= 0 && partAnchor < (int) parts.size() ? partAnchor : idx;
@@ -2415,11 +2687,7 @@ void DrummedEditor::songLaneMouseDown (const juce::MouseEvent& e, juce::Point<fl
         partDragged = false;
     }
     else
-    {
-        clearPartSelection();
-        insertOnUp = true;
-        insertBar = gridState.barMap.barStart (juce::jmax (0.0, lanePpqAt (d.x)));   // Taktkarte (Build 76)
-    }
+        clearPartSelection();                                      // eingesetzt wird durch Ziehen aus der Liste (Build 96)
     repaintDesign (A.songLane.expanded (2.0f));
 }
 
@@ -2452,22 +2720,8 @@ void DrummedEditor::songLaneMouseUp (const juce::MouseEvent& e)
 {
     const auto drag = partDrag;
     partDrag = PartDrag::none;
-    if (insertOnUp)
-    {
-        insertOnUp = false;
-        if (! e.mouseWasDraggedSinceMouseDown())
-            placePattern (insertBar);                               // gewaehltes Pattern setzen (Build 74, ohne Tafel)
-        return;
-    }
     if (! partDragged)
     {
-        if (partReplaceOnUp && dragPart >= 0 && dragPart < (int) parts.size())
-        {
-            const auto old = parts[(size_t) dragPart];
-            partReplaceOnUp = false;
-            juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<DrummedEditor> (this), old]
-                                             { if (safe != nullptr) safe->askReplacePart (old); });
-        }
         if (dragPart >= 0 && partToggleOnUp)
         {
             selParts.erase (dragPart);
@@ -2479,13 +2733,13 @@ void DrummedEditor::songLaneMouseUp (const juce::MouseEvent& e)
             selParts = { dragPart };
             partAnchor = dragPart;
         }
-        partToggleOnUp = partSingleOnUp = partReplaceOnUp = false;
+        partToggleOnUp = partSingleOnUp = false;
         dragPart = -1;
         repaintDesign (A.songLane.expanded (2.0f));
         return;
     }
     partDragged = false;
-    partToggleOnUp = partSingleOnUp = partReplaceOnUp = false;
+    partToggleOnUp = partSingleOnUp = false;
     if (drag == PartDrag::move && dragPart >= 0 && dragPart < (int) parts.size())
     {
         selParts.insert (dragPart);
@@ -2516,7 +2770,7 @@ void DrummedEditor::drawSongLane (juce::Graphics& g)
     {
         g.setColour (mutedCol);
         g.setFont (interFont (10.5f));
-        g.drawText (de ("Klick: rechts gew\xc3\xa4hltes Pattern einsetzen"), R.reduced (8.0f, 0.0f), juce::Justification::centredLeft, false);
+        g.drawText (de ("Pattern rechts aus der Liste hierher oder ins Grid ziehen"), R.reduced (8.0f, 0.0f), juce::Justification::centredLeft, false);
     }
 
     for (int i = 0; i < (int) parts.size(); ++i)
@@ -2545,17 +2799,19 @@ void DrummedEditor::drawSongLane (juce::Graphics& g)
         g.drawRoundedRectangle (r, 3.0f, sel ? 1.6f : 1.0f);
     }
 
-    // Vorschau beim Ziehen (beim Verschieben fuer alle gewaehlten Bloecke)
+    // Vorschau beim Ziehen (beim Verschieben fuer alle gewaehlten Bloecke, sonst fuer das Pattern aus der Liste)
+    auto ghost = [&] (double s, double len)
+    {
+        const float x1 = laneXOf (s), x2 = laneXOf (s + len);
+        g.setColour (accent.withAlpha (0.18f));
+        g.fillRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f);
+        g.setColour (accent);
+        g.drawRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f, 1.5f);
+    };
+    if (patternDrag.active && gridState.ghost.active && patternDrag.makesPart)
+        ghost (gridState.ghost.start, patternDrag.length);
     if (partDrag != PartDrag::none && partDragged && dragPart >= 0 && dragPart < (int) parts.size())
     {
-        auto ghost = [&] (double s, double len)
-        {
-            const float x1 = laneXOf (s), x2 = laneXOf (s + len);
-            g.setColour (accent.withAlpha (0.18f));
-            g.fillRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f);
-            g.setColour (accent);
-            g.drawRoundedRectangle (x1 + 1.0f, R.getY() + 1.0f, x2 - x1 - 2.0f, R.getHeight() - 2.0f, 3.0f, 1.5f);
-        };
         if (partDrag == PartDrag::move)
         {
             const double delta = ghostStart - parts[(size_t) dragPart].start;
@@ -2815,7 +3071,14 @@ void DrummedEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::Mouse
         return;
     }
 
-    const float f = wheel.deltaY > 0.0f ? 1.1f : 1.0f / 1.1f;
+    // Fenster-Zoom: nie groesser, als auf dem Bildschirm Platz ist (Build 96). Maximiert gibt es nichts zu vergroessern
+    float f = wheel.deltaY > 0.0f ? 1.1f : 1.0f / 1.1f;
+    if (f > 1.0f)
+    {
+        f = juce::jmin (f, (float) maxSize.x / (float) getWidth(), (float) maxSize.y / (float) getHeight());
+        if (f < 1.002f)
+            return;
+    }
     setSize (juce::jlimit (420, 4096, juce::roundToInt ((float) getWidth() * f)),
              juce::jlimit (320, 1600, juce::roundToInt ((float) getHeight() * f)));
 }
@@ -3098,7 +3361,7 @@ void DrummedEditor::drawSongTrack (juce::Graphics& g)
     drawScreen (g, A.song, 6.0f);
     g.setColour (mutedCol);
     g.setFont (interFont (11.0f));
-    g.drawText (de ("Song-Spur: Klick f\xc3\xbcgt ein Pattern ein \xc2\xb7 Ziehen verschiebt \xc2\xb7 Strg kopiert \xc2\xb7 "
+    g.drawText (de ("Song-Spur: Pattern aus der Liste hineinziehen \xc2\xb7 Ziehen verschiebt \xc2\xb7 Strg kopiert \xc2\xb7 "
                     "Rand wiederholt \xc2\xb7 Doppelklick benennt um"),
                 A.song.reduced (10.0f, 0.0f), juce::Justification::centredLeft, true);
 }

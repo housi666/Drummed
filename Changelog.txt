@@ -1,9 +1,25 @@
-Drummed v0.0.13.16 · Build 95 · 2026-12-31
+Drummed v0.0.14.0 · Build 96 · 2027-01-01
 
 Changelog
 Neueste Version zuerst. Zeiten = Schweizer Zeit
 
 ** PRE-ALPHA **
+
+v0.0.14.0 · Build 96 · 01.01.2027 12:27
+- Patterns ziehen (Wunsch Housi 30.12.2026): aus der Liste rechts ins Grid oder in die Song-Spur. Vorschau an der Zielstelle,
+  rastet auf Takte ein, im Grid mit Umschalt auf das Raster, Esc bricht ab, Scrollen beim Ziehen möglich
+  - Im Grid werden nur die Noten in den Lanes des Patterns ersetzt. Ein Block in der Song-Spur entsteht, wo noch keiner ist
+  - In der Song-Spur wird wie bisher der ganze Bereich ersetzt, mit Nachfrage beim Überlappen und Ersetzen
+  - Entfernt: Einsetzen per Klick in Grid und Song-Spur, Werkzeug Pattern (Bereich aufziehen). Mehrere Takte: Block verlängern
+- Pattern-Vorschau mit Ton (Wunsch Housi 30.12.2026): Play in der Liste und im Fenster Patterns. Schleife im Tempo des Hosts (ohne
+  Host 120 BPM), endet beim Start des Hosts und beim Schliessen des Fensters. Änderungen am Pattern sind sofort zu hören
+- Infofenster beim Darüberschweben im Menü ein- und ausschaltbar (P69), gilt für alle Projekte
+- Fix: In den eigenen Fenstern (Patterns, Mappings, Update usw.) erschienen die Infos nie. Fehlende Texte ergänzt
+- Fenstergrösse (gemeldet von Housi 01.01.2027): Drummed öffnet und zoomt nie grösser, als auf dem Bildschirm Platz ist. Die Grösse
+  eines maximierten Fensters wird nicht mehr gemerkt. Liegt ein maximiertes Fenster hinter der Taskleiste (Reaper), zeichnet
+  Drummed nur bis zu deren Oberkante
+- build.bat bricht ab, wenn build_log.txt gesperrt ist oder Dateien in „fertig“ nicht ersetzt werden können (F26)
+- Getestet mit einem Prüfprogramm in der Standalone-App (39 Prüfungen), in Reaper noch nicht
 
 v0.0.13.16 · Build 95 · 31.12.2026 18:28
 - Fix: Exe und VST3 meldeten unter Eigenschaften > Details noch Version 0.0.4. JUCE erzeugte die Angabe nur bei einer Änderung am

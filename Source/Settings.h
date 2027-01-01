@@ -1,4 +1,4 @@
-// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Globale Einstellungen in %APPDATA%\Drummed (nicht im Projekt). Spaeter auch der Standard-Velocity-Style.
 #pragma once
 
@@ -120,6 +120,24 @@ namespace Drummed
         writeSettings ([&] (juce::PropertiesFile& p)
         {
             p.setValue ("humanLively", juce::jlimit (0, 100, v));
+        });
+    }
+
+    // Infofenster beim Darueberschweben (P69, Build 96): ein (Standard) oder aus, gilt fuer alle Projekte.
+    // Im Speicher gehalten, weil es bei jeder Mausbewegung gefragt wird; gilt damit sofort in allen Drummed-Fenstern.
+    inline bool& infosState()
+    {
+        static bool on = juce::PropertiesFile (settingsOptions()).getBoolValue ("infos", true);
+        return on;
+    }
+    inline bool infosEnabled() { return infosState(); }
+
+    inline void setInfosEnabled (bool enabled)
+    {
+        infosState() = enabled;
+        writeSettings ([&] (juce::PropertiesFile& p)
+        {
+            p.setValue ("infos", enabled);
         });
     }
 

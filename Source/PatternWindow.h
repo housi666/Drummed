@@ -1,8 +1,8 @@
-// Drummed v0.0.13.4 · Build 83 · 2026-12-25 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Fenster "Patterns" (ersetzt den Metal-Pinsel, Wunsch Housi 05.12.2026): eigene Patterns neu erstellen, kopieren,
 // umbenennen, im eigenen Grid bearbeiten (Noten und Velocity), Laenge in Takten, loeschen, importieren und exportieren
 // (.drummedpattern). Gespeichert global in %APPDATA%\Drummed\Patterns, Aenderungen sofort.
-// "Verwenden" waehlt das Pattern im Hauptfenster (Werkzeug Pattern: Bereich im Grid aufziehen).
+// "Ins Projekt" holt das Pattern in die Liste im Hauptfenster, von dort wird es ins Grid gezogen (Build 96).
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -16,7 +16,7 @@
 
 namespace Drummed
 {
-    class PatternPanel : public DialogPanel, private juce::ChangeListener
+    class PatternPanel : public DialogPanel, private juce::ChangeListener, private juce::Timer
     {
     public:
         struct Callbacks
@@ -24,6 +24,8 @@ namespace Drummed
             std::function<juce::String()> currentKey;                  // Pattern, das im Hauptfenster gewaehlt ist
             std::function<void (const juce::String&)> use;              // Pattern im Hauptfenster waehlen
             std::function<void (int)> previewLane;                      // Lane vorhoeren (Hauptnote im Ziel-Mapping)
+            std::function<void (const juce::String&)> togglePreview;    // Pattern als Schleife vorspielen / stoppen (Build 96)
+            std::function<juce::String()> previewKey;                   // Pattern, das gerade vorgespielt wird (leer = keins)
             std::function<juce::String (int)> laneName;                 // Lane-Name wie im Hauptfenster (umbenannt)
             std::function<std::pair<int, int>()> signature;             // Taktart der Spur fuer neue Patterns
             std::function<std::vector<bool>()> shownLanes;               // eingeblendete Lanes des Projekts (Fenster Instrumente)
@@ -98,10 +100,16 @@ namespace Drummed
             bImportDir.onClick = [this] { importDir(); };
             bExport.onClick = [this] { exportFile(); };
             bUse.onClick    = [this] { useMarked(); };                 // mehrere markierte ins Projekt (Build 81)
+            bPlay.onClick   = [this]
+            {
+                if (selected >= 0 && cb.togglePreview)
+                    cb.togglePreview (PatternLibrary::get().at (selected).key);
+                updatePlay();
+            };
 
             for (auto* c : std::initializer_list<juce::Component*> { &title, &listView, &catView, &search, &countLabel, &nameEdit, &info, &hint, &names, &grid, &velo,
                                                                       &bBarsMinus, &bBarsPlus, &barsLabel, &bRasterMinus, &bRasterPlus, &rasterLabel,
-                                                                      &bNew, &bCopy, &bDelete, &bImport, &bImportDir, &bExport, &bUse })
+                                                                      &bNew, &bCopy, &bDelete, &bImport, &bImportDir, &bExport, &bUse, &bPlay })
                 addAndMakeVisible (c);
             for (auto* l : { &barsLabel, &rasterLabel })
             {
@@ -121,9 +129,17 @@ namespace Drummed
             lib.addChangeListener (this);
             rebuildList();
             load();
+            startTimerHz (8);                                          // Knopf Abspielen folgt der Vorschau (endet z. B. mit Play in Reaper)
         }
 
-        ~PatternPanel() override { PatternLibrary::get().removeChangeListener (this); }
+        ~PatternPanel() override
+        {
+            PatternLibrary::get().removeChangeListener (this);
+            const auto key = previewing();                             // Fenster zu: Vorschau des gezeigten Patterns beenden
+            if (key.isNotEmpty() && selected >= 0 && selected < PatternLibrary::get().size()
+                && PatternLibrary::get().at (selected).key == key && cb.togglePreview)
+                cb.togglePreview (key);
+        }
 
         void resized() override
         {
@@ -161,6 +177,8 @@ namespace Drummed
             barsLabel.setBounds (top.removeFromRight (76));
             bBarsMinus.setBounds (top.removeFromRight (30));
             top.removeFromRight (16);
+            bPlay.setBounds (top.removeFromRight (104));
+            top.removeFromRight (8);
             nameEdit.setBounds (top);
             a.removeFromTop (4);
             info.setBounds (a.removeFromTop (18));
@@ -472,6 +490,17 @@ namespace Drummed
             return cb.laneName ? cb.laneName (lane) : juce::String::fromUTF8 (laneDefs()[(size_t) lane].name);
         }
 
+        juce::String previewing() const { return cb.previewKey ? cb.previewKey() : juce::String(); }
+
+        void updatePlay()
+        {
+            const bool on = selected >= 0 && previewing().isNotEmpty() && previewing() == PatternLibrary::get().at (selected).key;
+            bPlay.setMarked (on);
+            bPlay.setButtonText (on ? "Stop" : "Abspielen");
+        }
+
+        void timerCallback() override { updatePlay(); }
+
         int bars() const { return selected >= 0 ? PatternLibrary::get().at (selected).bars() : 1; }
 
         void rebuildList()
@@ -573,8 +602,11 @@ namespace Drummed
             if (i < 0 || i >= PatternLibrary::get().size() || PatternLibrary::get().at (i).hidden)
                 return;
             commitName();
+            const bool listening = previewing().isNotEmpty() && i != selected;
             selected = i;
             marked.clear();
+            if (listening && cb.togglePreview)                         // laeuft die Vorschau, spielt gleich das neu gewaehlte
+                cb.togglePreview (PatternLibrary::get().at (i).key);
             updateDeleteTip();
             undoStack.clear();
             rebuildList();
@@ -610,8 +642,10 @@ namespace Drummed
             nameEdit.setText (has ? lib.at (selected).name : juce::String(), juce::dontSendNotification);
             nameEdit.setReadOnly (! has);
             for (juce::Component* c : { (juce::Component*) &grid, (juce::Component*) &velo, (juce::Component*) &bBarsMinus, (juce::Component*) &bBarsPlus,
-                                        (juce::Component*) &bCopy, (juce::Component*) &bDelete, (juce::Component*) &bExport, (juce::Component*) &bUse })
+                                        (juce::Component*) &bCopy, (juce::Component*) &bDelete, (juce::Component*) &bExport, (juce::Component*) &bUse,
+                                        (juce::Component*) &bPlay })
                 c->setEnabled (has);
+            updatePlay();
             barsLabel.setText (juce::String (bars()) + (bars() == 1 ? " Takt" : " Takte"), juce::dontSendNotification);
             rasterLabel.setText (rasters()[(size_t) st.raster].label, juce::dontSendNotification);
             if (has)
@@ -628,7 +662,7 @@ namespace Drummed
             const auto cur = cb.currentKey ? cb.currentKey() : juce::String();
             const bool active = has && lib.at (selected).key == cur;
             bUse.setMarked (active);
-            bUse.setButtonText (active ? de ("Im Grid gew\xc3\xa4hlt") : "Ins Projekt");
+            bUse.setButtonText (active ? de ("In der Liste gew\xc3\xa4hlt") : "Ins Projekt");
             repaintGrid();
             repaint();
         }
@@ -874,7 +908,9 @@ namespace Drummed
             listContent.setTooltip (de ("Klick w\xc3\xa4hlt und zeigt das Pattern rechts, Strg-Klick oder Shift-Klick markiert mehrere, Doppelklick holt es ins Projekt. Punkt = im Projekt."));
             bExport.setTooltip (de ("Gew\xc3\xa4hltes Pattern als .drummedpattern speichern (zum Sichern oder Weitergeben)."));
             bUse.setTooltip (de ("Pattern ins Projekt holen (Liste rechts im Hauptfenster) und dort w\xc3\xa4hlen, auch per Doppelklick. Mehrere markiert (Strg/Shift-Klick): alle kommen ins Projekt. "
-                                 "Danach in der Song-Spur oder im Grid einsetzen."));
+                                 "Danach aus der Liste ins Grid oder in die Song-Spur ziehen."));
+            bPlay.setTooltip (de ("Spielt das Pattern als Schleife im Tempo von Reaper, nochmals Klick stoppt. Den Ton macht das Drum-Plugin nach Drummed. "
+                                  "Geht nur, solange Reaper steht, und endet, sobald Reaper startet."));
             bBarsMinus.setTooltip (de ("Pattern k\xc3\xbcrzer (ganze Takte). Noten dahinter fallen weg, Strg+Z holt sie zur\xc3\xbc" "ck."));
             bBarsPlus.setTooltip (de ("Pattern l\xc3\xa4nger (ganze Takte, bis 16)."));
             bRasterMinus.setTooltip (de ("Raster gr\xc3\xb6" "ber (nur Ansicht und Setzen)"));
@@ -909,7 +945,7 @@ namespace Drummed
         DisplayButton bBarsMinus { "-", colPinsel }, bBarsPlus { "+", colPinsel }, bRasterMinus { "-", colAnsicht }, bRasterPlus { "+", colAnsicht };
         DisplayButton bNew { "Neu", colAusgabe }, bCopy { "Kopieren", colAusgabe }, bDelete { de ("L\xc3\xb6schen"), colPinsel },
                       bImport { "Importieren", colInfo }, bImportDir { "Ordner importieren", colInfo }, bExport { "Exportieren", colInfo },
-                      bUse { "Ins Projekt", colPinsel };
+                      bUse { "Ins Projekt", colPinsel }, bPlay { "Abspielen", colTransport };
     };
 
     inline void openPatternWindow (PatternPanel::Callbacks cb)

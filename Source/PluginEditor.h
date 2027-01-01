@@ -1,4 +1,4 @@
-// Drummed v0.0.13.11 · Build 90 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Hauptfenster nach Layout-Skizze.html (F13): Aufteilung, Carbon-Stil, Zoom, Fusszeile, Transport-Anzeige,
 // Grundfunktionen (Menue, Update, Tipps, Changelog, Support, Rechtstexte), Grid-Editor mit Velocity-Lane,
 // Lane-Liste (Vorhoeren, Gruppen klappen/verschieben, Hauptnote waehlen), Status-Symbole und Infos beim Darueberfahren.
@@ -16,6 +16,7 @@
 #include "MappingWindow.h"
 #include "PatternWindow.h"
 #include "Humanizer.h"
+#include "HostWindow.h"
 
 namespace Drummed
 {
@@ -170,17 +171,28 @@ public:
     void mouseDoubleClick (const juce::MouseEvent&) override;   // Doppelklick auf Lane oder Gruppenkopf: umbenennen
     void mouseMove (const juce::MouseEvent&) override;          // Mauszeiger ueber der Grenze Lanes/Grid
     void mouseExit (const juce::MouseEvent&) override;          // Vorschau der Pattern-Liste zuruecksetzen
+    void modifierKeysChanged (const juce::ModifierKeys&) override;   // Umschalt beim Ziehen eines Patterns: Raster statt Takt
     juce::String getTooltip() override;                          // Infos fuer gezeichnete Flaechen (Lane-Liste, Displays)
 
 private:
     // Entwurf: Hoehe 680, Breite frei (Regelwerk: Entwurfshoehe 680, Mindestbreite 780).
     // Alles wird mit uiScale() auf die echte Groesse skaliert, die Entwurfsbreite folgt der Fensterbreite.
     static constexpr float baseH = 680.0f, minDesignW = 780.0f;
-    float uiScale() const { return juce::jmin ((float) getHeight() / baseH, (float) getWidth() / minDesignW); }
+    float uiScale() const { return juce::jmin ((float) (getHeight() - hiddenBottom) / baseH, (float) getWidth() / minDesignW); }
     float designWidth() const { return (float) getWidth() / uiScale(); }
     float currentSweep() const { return Drummed::globalSweep (designWidth(), baseH); }
 
     void timerCallback() override;
+
+    // Fenstergroesse und Bildschirm (Build 96): nie groesser oeffnen oder zoomen, als Platz ist. Liegt ein maximiertes
+    // Fenster unten hinter der Taskleiste (Reaper), wird nur bis zu deren Oberkante gezeichnet.
+    void checkHostWindow();
+    int hiddenBottom = 0;                                        // verdeckte Hoehe unten (Pixel des Editors)
+    juce::Point<int> maxSize { 4096, 1600 };                     // groesste Groesse, die auf den Bildschirm passt
+    juce::Point<int> normalSize;                                 // letzte Groesse, die nicht maximiert war (wird gespeichert)
+    bool hostMaximised = false;
+    int hostWindowTick = 0, hostWindowTimer = 0;
+    bool sizeChecked = false;
 
     // Gezielt neu zeichnen (Build 45, Lag beim Editieren waehrend Reaper spielt): nicht mehr 30x pro Sekunde das ganze Fenster
     void repaintDesign (juce::Rectangle<float> designRect);      // Flaeche in Entwurfskoordinaten
@@ -252,9 +264,9 @@ private:
     enum class PartDrag { none, move, resize };
     PartDrag partDrag = PartDrag::none;
     int dragPart = -1;
-    bool partDragged = false, insertOnUp = false, partToggleOnUp = false, partSingleOnUp = false;
+    bool partDragged = false, partToggleOnUp = false, partSingleOnUp = false;
     float partPressX = 0.0f;
-    double partPressPpq = 0.0, ghostStart = 0.0, ghostLen = 0.0, insertBar = 0.0;
+    double partPressPpq = 0.0, ghostStart = 0.0, ghostLen = 0.0;
     int renamePart = -1;
     void drawSongLane (juce::Graphics&);
     float laneXOf (double ppq) const;                            // Zeit -> x in Taktleiste/Song-Spur (Entwurf)
@@ -265,7 +277,6 @@ private:
     void insertPattern (const juce::String& key, double at, double len, std::optional<Drummed::SongPart> replaced);
     void placePattern (double at, std::optional<Drummed::SongPart> replaced = std::nullopt);   // gewaehltes Pattern setzen (Nachfrage bei Ueberlappung)
     void askReplacePart (const Drummed::SongPart& old);
-    bool partReplaceOnUp = false;                                // Klick (ohne Ziehen) auf Block: Ersetzen anbieten
     void moveParts (std::set<int> idx, double delta, bool copy); // mehrere zusammen verschieben oder kopieren
     void resizePart (int idx, double newLen);
     void deleteParts (std::set<int> idx);
@@ -294,7 +305,7 @@ private:
     DrummedProcessor& processor;
     juce::Image weaveTile;
     juce::ComponentBoundsConstrainer constrainer;
-    juce::TooltipWindow tooltips { this, 600 };
+    Drummed::InfoTips tooltips { this };                         // im Menue ausschaltbar (P69, Build 96)
 
     juce::OwnedArray<Drummed::DisplayButton> buttons;
     Drummed::DisplayButton *bFold {}, *bZiel {}, *bTipps {}, *bMenu {},
@@ -357,7 +368,7 @@ private:
     void showHumanizer();
 
     // Patterns (ersetzen den Metal-Pinsel, 05.12.2026): Knopf zeigt das gewaehlte Pattern, Tafel zum Waehlen,
-    // Auswahl im Grid als Pattern speichern, Fenster Patterns. Gewaehltes Pattern = Werkzeug Pattern im Grid.
+    // Auswahl im Grid als Pattern speichern, Fenster Patterns. Eingesetzt wird durch Ziehen aus der Liste (Build 96).
     Drummed::DisplayButton *bPattern {}, *bSavePattern {};
     juce::String patternKey;                                   // gewaehltes Pattern (leer = keins)
     int barOffset = 0, barOffsetTick = 0;                      // Takt-Versatz wie in Reaper (Build 75): angezeigter Takt = intern + barOffset
@@ -369,16 +380,38 @@ private:
     void drawPatternPreview (juce::Graphics&);
     int patternRowAt (juce::Point<float> d) const;              // Zeile der Liste (Index in projectPatternKeys) oder -1
     void patternListMouseDown (const juce::MouseEvent&, juce::Point<float> d);
-    void patternListMouseDrag (juce::Point<float> d);
+    void patternListMouseDrag (const juce::MouseEvent&, juce::Point<float> d);
     void patternListMouseUp();
     int pressedPatternRow = -1;                                  // gedrueckte Zeile (Klick-Rueckmeldung P21, Build 78)
-    bool pressedPatternPopup = false, pressedPatternOver = false;
+    bool pressedPatternPopup = false, pressedPatternOver = false, pressedPatternPlay = false;
+    static constexpr float patternPlayW = 18.0f;                 // Feld des Play-Symbols links in der Zeile
+
+    // Pattern aus der Liste ins Grid oder in die Song-Spur ziehen (Wunsch Housi 30.12.2026, Build 96).
+    // Einrasten auf Takte, mit Umschalt auf das Raster. Vorschau an der Zielstelle: gridState.ghost
+    struct PatternDrag
+    {
+        bool active = false, toSong = false, makesPart = false;
+        juce::String key;
+        juce::Point<float> last;                                 // letzte Mausposition (Entwurf)
+        std::vector<Drummed::Note> notes;
+        double length = 4.0;
+    } patternDrag;
+    void beginPatternDrag (const juce::String& key);
+    void updatePatternDrag (bool free);
+    void endPatternDrag (bool drop);
+    void dropOnGrid (const juce::String& key, double at);
+
+    // Pattern-Vorschau mit Ton (Build 96)
+    void togglePatternPreview (const juce::String& key);
+    void refreshPatternPreview();                                // Pattern bearbeitet oder geloescht
+    juce::String seenPreviewKey;
+    bool seenPlaying = false;
     float patternListScroll = 0.0f;
     juce::String hoverPatternKey;                              // Maus ueber einer Zeile: Vorschau zeigt dieses Pattern
     static constexpr float patternRowH = 24.0f;
     int seenPatternLibVersion = -1;
     void choosePattern (const juce::String& key);
-    void loadStamp();                                          // Noten des gewaehlten Patterns ins Werkzeug
+
     void updatePatternButton();
     void savePatternFromSelection();
     void openPatterns();

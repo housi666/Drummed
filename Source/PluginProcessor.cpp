@@ -1,4 +1,4 @@
-// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -24,6 +24,60 @@ void DrummedProcessor::previewNote (int note, int velocity)
     const juce::SpinLock::ScopedLockType l (previewLock);
     if (previewQueue.size() < 64)
         previewQueue.push_back ({ juce::jlimit (0, 127, note), juce::jlimit (1, 127, velocity) });
+}
+
+bool DrummedProcessor::startPatternPreview (const juce::String& key, std::vector<Drummed::Note> notes, double lengthPpq)
+{
+    if (transport.playing.load())
+        return false;
+    loopKey = key;
+    {
+        const juce::SpinLock::ScopedLockType l (previewLock);
+        loopNotes.swap (notes);                              // der alte Speicher wird erst nach dem Sperren freigegeben
+        loopLen = juce::jmax (0.25, lengthPpq);
+        loopPos = 0.0;
+    }
+    loopOn.store (true);
+    return true;
+}
+
+void DrummedProcessor::updatePatternPreview (std::vector<Drummed::Note> notes, double lengthPpq)
+{
+    const juce::SpinLock::ScopedLockType l (previewLock);
+    loopNotes.swap (notes);
+    loopLen = juce::jmax (0.25, lengthPpq);
+    loopPos = std::fmod (loopPos, loopLen);
+}
+
+// Ein Block der Pattern-Vorschau (Audio-Thread, previewLock ist gesperrt): Tempo vom Host, ohne Host 120 BPM
+void DrummedProcessor::renderPatternPreview (juce::MidiBuffer& midi, int numSamples)
+{
+    const double hostBpm = transport.bpm.load();
+    const double perSample = (hostBpm > 0.0 ? hostBpm : 120.0) / 60.0 / sampleRate;
+    const int noteLength = juce::jmax (1, (int) (0.06 * sampleRate));
+    double done = 0.0;                                       // schon ausgegebene Viertel dieses Blocks
+    const double total = (double) numSamples * perSample;
+    while (done < total - 1e-12)
+    {
+        const double step = juce::jmin (total - done, loopLen - loopPos);
+        for (const auto& n : loopNotes)
+        {
+            if (n.ppq < loopPos || n.ppq >= loopPos + step || n.lane < 0 || n.lane >= Drummed::numLanes())
+                continue;
+            const int note = noteForLane (n.lane);
+            if (note < 0)
+                continue;                                    // Schlag gibt es im Ziel-Plugin nicht
+            const int offset = juce::jlimit (0, numSamples - 1, (int) ((done + n.ppq - loopPos) / perSample));
+            midi.addEvent (juce::MidiMessage::noteOn (Drummed::outputChannel, note, (juce::uint8) juce::jlimit (1, 127, n.velocity)), offset);
+            transport.notesOut.fetch_add (1);
+            if (numPending < (int) pending.size())
+                pending[(size_t) numPending++] = { note, offset + noteLength };
+        }
+        done += step;
+        loopPos += step;
+        if (loopPos >= loopLen - 1e-9)
+            loopPos = 0.0;
+    }
 }
 
 void DrummedProcessor::flushNoteOffs (juce::MidiBuffer& midi, int sampleOffset)
@@ -136,9 +190,15 @@ void DrummedProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         expectedPpq = -1.0;
     }
 
+    // Der Host spielt: Pattern-Vorschau beenden, damit nicht beides zusammen klingt (Build 96)
+    if (playing)
+        loopOn.store (false);
+
     // Vorhoeren (Klick auf eine Lane): sofort ausgeben, Note-Off nach 60 ms
     {
         const juce::SpinLock::ScopedTryLockType l (previewLock);
+        if (l.isLocked() && loopOn.load() && numSamples > 0)
+            renderPatternPreview (midi, numSamples);
         if (l.isLocked() && ! previewQueue.empty())
         {
             const int noteLength = juce::jmax (1, (int) (0.06 * sampleRate));

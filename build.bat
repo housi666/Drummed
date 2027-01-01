@@ -1,5 +1,5 @@
 @echo off
-rem Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
+rem Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 rem Aufbau wie build.bat von RoutedMidi und Shuttered. Installer (Inno Setup) wird erstellt, wenn Inno Setup installiert ist.
 setlocal
 cd /d "%~dp0"
@@ -57,14 +57,16 @@ echo Baue Drummed %VER% Build %BLD% %PHASE%
 echo.
 echo Schritt 1/3: CMake konfigurieren...
 
-cmake -S . -B build > build_log.txt 2>&1
-if errorlevel 1 goto fehler
+rem Protokoll gesperrt (z. B. in einem anderen Programm offen)? Dann startet cmd den folgenden Befehl gar nicht, meldet aber
+rem keinen Fehler: das Setup enthielte alten Code mit neuer Versionsnummer (F26, Build 96). Darum vorher pruefen, danach mit ||
+(type nul > build_log.txt) 2>nul || goto logfehler
+
+cmake -S . -B build > build_log.txt 2>&1 || goto fehler
 
 echo.
 echo Schritt 2/3: Kompilieren... (kann einige Minuten dauern, Details in build_log.txt)
 
-cmake --build build --config Release >> build_log.txt 2>&1
-if errorlevel 1 goto fehler
+cmake --build build --config Release >> build_log.txt 2>&1 || goto fehler
 
 echo.
 echo Schritt 3/3: Dateien in "fertig" sammeln...
@@ -75,8 +77,9 @@ rem Alte Setups kommen erst nach dem fertigen Installer in den Papierkorb (P60, 
 if not exist fertig mkdir fertig
 if exist "fertig\Drummed.vst3" rmdir /s /q "fertig\Drummed.vst3"
 xcopy /e /i /y /q "%OUT%\VST3\Drummed.vst3" "fertig\Drummed.vst3" >nul
+if errorlevel 1 goto kopierfehler
 copy /y "%OUT%\Standalone\Drummed.exe" "fertig\" >nul
-if errorlevel 1 goto fehler
+if errorlevel 1 goto kopierfehler
 
 rem --- Installer (nur wenn Inno Setup installiert ist) ---
 rem     sucht Inno Setup 7 und 6 (64- und 32-Bit-Ordner)
@@ -119,6 +122,18 @@ echo Alles liegt im Ordner "fertig".
 echo.
 pause
 exit /b 0
+
+:logfehler
+echo.
+echo BUILD FEHLGESCHLAGEN!  build_log.txt ist gesperrt. Programm schliessen, das die Datei offen hat, und nochmals starten.
+pause
+exit /b 1
+
+:kopierfehler
+echo.
+echo BUILD FEHLGESCHLAGEN!  Dateien in "fertig" liessen sich nicht ersetzen. Laeuft Drummed.exe daraus noch?
+pause
+exit /b 1
 
 :fehler
 echo.

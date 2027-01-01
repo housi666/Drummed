@@ -1,4 +1,4 @@
-Drummed v0.0.13.16 · Build 95 · 2026-12-31 · Pre-Alpha
+Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 
 RoadMap
 =======
@@ -59,17 +59,6 @@ EIGENE EINTRÄGE
 Wichtig
 [ ]
 Mittel
-[ ] Pattern-Vorschau mit Ton (Housi 30.12.2026): ein Pattern abspielen, bevor man es einsetzt. Bau erst nach Freigabe
-    Offen  (C): wo der Knopf sitzt (Liste rechts, Pattern-Browser, Fenster Patterns), Tempo aus Reaper, einmal oder als Schleife,
-    was passiert, wenn Reaper gerade spielt
-[ ] Patterns aus der Liste ins Grid ziehen statt hineinklicken, mit Einrasten (Housi 30.12.2026). Bau erst nach Freigabe
-    Offen  (C): worauf es einrastet (Takt oder Raster), Vorschau der Noten beim Ziehen, was mit vorhandenen Noten geschieht,
-    ob Ziehen auch in die Song-Spur geht und ob das Aufziehen über mehrere Takte bleibt
-[ ] Infofenster beim Darüberschweben, in den Einstellungen ein- und ausschaltbar (Housi 30.12.2026, für alle Plugins, über den
-    zentralen Chat): kleines Fenster erklärt, was Knöpfe und Funktionen tun
-    Stand  (C): Die Infos selbst gibt es in Drummed schon (Knöpfe, Displays, Lane-Liste, Grid). Es fehlt der Schalter ein/aus.
-    Er gilt für alle Projekte (%APPDATA%\Drummed). Dabei prüfen: Texte vollständig und in allen Fenstern sichtbar (Update,
-    Mappings, Patterns). Drummed hat noch kein Einstellungsfenster, Ort festlegen, z. B. Menü
 [ ] Mitgelieferte Beats (Housi 25.12.2026): eigene Beats von Housi und Grooves von T.2.B als fertige Patterns in Drummed,
     für andere Benutzer zum Reinwerfen. Zuerst Konzept (Phase 0), siehe MITGELIEFERTE BEATS und F32
 [ ] Ausführliche Bedienungsanleitung als Fenster in Drummed (Housi 25.12.2026): alle Funktionen Schritt für Schritt, auf Deutsch,
@@ -275,17 +264,16 @@ F33 Setup v0.0.13.12 (Build 91) wird seit 30.12.2026 von Windows-Sicherheit gesp
 F14 Versionsnummer beim Phasenwechsel: Claude hat v0.0.1.0 gesetzt (dritte Zahl = Pre-Alpha-Start). Soll es stattdessen v0.1.0.0 sein? Die ersten beiden Zahlen bestimmt Housi  (C)
 F16 Rechtstexte.txt ist ein Entwurf von Claude (Nutzungsbedingungen, Datenschutz, Lizenzen), kein Rechtsrat. Vor der ersten öffentlichen Veröffentlichung prüfen, dazu die JUCE-Lizenzfrage (siehe RoutedMidi\Lizenzcheck.md)  (C)
 F20 Regelwerk-Vorschlag.txt: 9 Einträge (R1 bis R9) für die Regelwerk-Tabelle vorbereitet. Housi entscheidet und überträgt  (C)
+F34 Reaper maximiert das FX-Fenster auf dem linken Bildschirm auf volle Bildschirmhöhe, auch Reapers eigene Knöpfe liegen hinter der
+    Taskleiste (gemessen 01.01.2027, Reaper 7.86, Hauptfenster rechts ohne Taskleiste). Windows allein macht es richtig. Ursache in
+    Reaper vermutet, nicht bewiesen. Drummed gleicht seinen Teil aus (Build 96). Offen: Meldung im Reaper-Forum durch Housi  (C)
 F24 MT Power: Was spielen Snare Alt 1 (39) und Alt 2 (40)? Rimshot gibt mit Ziel MT Power weiter 40 aus (wie bisher). Housi prüft im MT Power, ob 40 nach Rimshot klingt  (C)
     Verschoben auf irgendwann (Housi 30.12.2026)
 F25 Ungeprüfte Ziel-Mappings (20 Stück aus DrumMaps.json, drumverter.com): vor dem Gebrauch im jeweiligen Drum-Plugin
     nachhören. Bezeichnungen sind normalisiert, nicht die Originalnamen. Becken-Slots in SD3 sind je Kit anders. Geprüfte
     Mappings als „geprüft“ melden, dann rutschen sie in der Tafel nach oben  (C)
-F26 build.bat meldet „BUILD ERFOLGREICH“ auch dann, wenn das Kompilieren gescheitert ist (05.12.2026: build_log.txt war
-    gesperrt, Setup enthielt alten Code mit neuer Versionsnummer). build.bat sollte den Fehlercode prüfen und abbrechen  (C)
 F27 Neue Lanes (Build 41) bei MT Power und den DrumMaps-Zielen: MT-Power-Note nur, wo dieselbe Note denselben Schlag spielt,
     sonst keine Ausgabe; DrumMaps-Ziele haben für neue Lanes keine Standardnote (Hauptnote von Hand wählbar). Bei Bedarf ergänzen  (C)
-F28 Fenster Instrumente, Vorlagen und Lane-Bildlauf (Build 41) noch nicht angeklickt getestet. Housi testet in Reaper  (C)
-F17 Fenster Tipps, Changelog, Support, Rechtstexte: Update-Fenster in Reaper geprüft (28.11.2026), die anderen noch nicht ausdrücklich bestätigt  (C)
 F32 Mitgelieferte Beats: Rechte von T.2.B am besten kurz schriftlich festhalten (Nachricht oder Mail: darf in Drummed kostenlos
     mitgeliefert werden, Nennung als Urheber). Offen ausserdem: Kategorien, Umfang zum Start, in welchem Mapping die MIDI-Dateien kommen  (C)
 
@@ -329,6 +317,8 @@ Mittel
 - 06.12.2026 Lag beim Editieren während Reaper spielt: gezielt neu zeichnen statt 30x pro Sekunde das ganze Fenster (Build 45)
 - 28.11.2026 Umbenannt in Drummed: Code, Plugin- und Programmname, Installer (Drummed.iss, AppId unverändert), %APPDATA%\Drummed, GitHub housi666/Drummed; .gitignore für GitHub Desktop
 Klein
+- 01.01.2027 Patterns aus der Liste ziehen, Pattern-Vorschau mit Ton, Infos abschaltbar (P69), Fenstergrösse passt auf den Bildschirm,
+  build.bat bricht bei gesperrten Dateien ab (Build 96). Test in Reaper durch Housi offen
 - 31.12.2026 Dateiversion von Exe und VST3 stimmt wieder (Build 95)
 - 30.12.2026 Rechtstexte: nur noch ein Reiter markiert (Build 94)
 - 30.12.2026 Test durch Housi mit Build 93, „alle gut“: Update und Installation, Standalone-App, Noten setzen, rückgängig, speichern und

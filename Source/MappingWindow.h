@@ -1,4 +1,4 @@
-// Drummed v0.0.11.3 · Build 56 · 2026-12-06 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Fenster "Mappings": mitgelieferte Mappings ansehen und exportieren, eigene neu erstellen, kopieren, umbenennen,
 // bearbeiten (Hauptnote je Lane), loeschen, importieren und exportieren (.drummedmap). Eigene gelten in allen Projekten
 // (%APPDATA%\Drummed\Mappings), Aenderungen werden sofort gespeichert.
@@ -256,6 +256,8 @@ namespace Drummed
                 row->field.onChange = [this, l] (int n) { setNote (l, n); };
                 row->field.onClick = [this, l] { showNoteList (l); };
                 row->name.onClick  = [this, l] { showNoteList (l); };
+                row->off.setTooltip (de ("Schaltet diese Lane im Mapping aus oder wieder ein. Die Note bleibt gespeichert."));
+                row->play.setTooltip (de ("Spielt die Note dieser Lane. Den Ton macht das Drum-Plugin nach Drummed."));
                 row->off.onClick   = [this, l]                        // Aus/An: Note bleibt hinterlegt (Wunsch Housi 06.12.2026)
                 {
                     if (! targetCustom (selected))

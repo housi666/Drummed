@@ -1,4 +1,4 @@
-// Drummed v0.0.12.13 · Build 74 · 2026-12-13 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // MIDI-Effekt: liest den Transport von Reaper, spielt die Noten des Grid-Editors im Takt aus
 // (Kanal 10, kurze Noten) und reicht eingehendes MIDI unveraendert weiter.
 #pragma once
@@ -89,6 +89,13 @@ public:
     // Vorhoeren: Note sofort ausgeben (Klick auf eine Lane links), auch ohne laufenden Transport
     void previewNote (int note, int velocity = 100);
 
+    // Pattern-Vorschau (Wunsch Housi 30.12.2026, Build 96): Pattern als Schleife ausgeben, solange der Host steht.
+    // Startet der Host, endet sie. Aufrufe nur vom Message-Thread; false = Host spielt gerade.
+    bool startPatternPreview (const juce::String& key, std::vector<Drummed::Note> notes, double lengthPpq);
+    void updatePatternPreview (std::vector<Drummed::Note> notes, double lengthPpq);   // Pattern bearbeitet: laeuft weiter
+    void stopPatternPreview() { loopOn.store (false); }
+    juce::String patternPreviewKey() const { return loopOn.load() ? loopKey : juce::String(); }   // leer = keine Vorschau
+
     // Eigene Namen fuer Lanes und Gruppen (leer = Standardname); nur Message-Thread, im Projekt gespeichert
     juce::String laneName (int lane) const
     {
@@ -121,6 +128,13 @@ private:
     void resetLaneNotes();
     juce::SpinLock previewLock;
     std::vector<std::pair<int, int>> previewQueue;   // Note, Velocity (unter previewLock)
+
+    // Pattern-Vorschau: Noten, Laenge und Position unter previewLock
+    void renderPatternPreview (juce::MidiBuffer& midi, int numSamples);
+    std::atomic<bool> loopOn { false };
+    std::vector<Drummed::Note> loopNotes;
+    double loopLen = 4.0, loopPos = 0.0;             // Viertel
+    juce::String loopKey;                            // nur Message-Thread
 
     double sampleRate = 44100.0;
     bool wasPlaying = false, wasOn = true;

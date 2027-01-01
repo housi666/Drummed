@@ -1,4 +1,4 @@
-// Drummed v0.0.13.15 · Build 94 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Fenster nach Regelwerk (Vorbild StageMate / RoutedMidi):
 //  - Tipps (Hinweis "Dieses Tool wurde mit Claude (KI) erstellt", Kategorien auf-/zuklappbar)
 //  - Changelog im Programm (Typen neu / besser / fix / intern)
@@ -206,6 +206,8 @@ namespace Drummed
             styleText (note, 12.0f);
             note.setText (noteText, juce::dontSendNotification);
 
+            expandAll.setTooltip (de ("Zeigt alle Eintr\xc3\xa4ge mit Text"));
+            collapseAll.setTooltip (de ("Zeigt nur die \xc3\x9c" "berschriften"));
             expandAll.onClick   = [this] { list.setAllOpen (true);  fitList(); };
             collapseAll.onClick = [this] { list.setAllOpen (false); fitList(); };
 
@@ -360,6 +362,7 @@ namespace Drummed
                 b->setRadioGroupId (7);
                 // JUCE loest beim Wechsel auch den Klick des Reiters aus, der gerade ausgeht: diesen ignorieren, sonst
                 // schaltet er sich wieder ein und zwei Reiter sind markiert (Build 94)
+                b->setTooltip ("Diesen Rechtstext anzeigen");
                 b->onClick = [this, i, b] { if (b->getToggleState()) show (i); };
                 addAndMakeVisible (b);
             }
@@ -430,6 +433,10 @@ namespace Drummed
 
             instagram.onClick = [] { juce::URL ("https://www.instagram.com/housi_666/").launchInDefaultBrowser(); };
             tiktok.onClick    = [] { juce::URL ("https://www.tiktok.com/@housi_666").launchInDefaultBrowser(); };
+            instagram.setTooltip (de ("\xc3\x96" "ffnet das Profil im Browser"));
+            tiktok.setTooltip (de ("\xc3\x96" "ffnet das Profil im Browser"));
+            terms.setTooltip (de ("\xc3\x96" "ffnet die Rechtstexte bei den Nutzungsbedingungen"));
+            privacy.setTooltip (de ("\xc3\x96" "ffnet die Rechtstexte beim Datenschutz"));
             terms.onClick     = [] { openLegalWindow (0); };
             privacy.onClick   = [] { openLegalWindow (1); };
 

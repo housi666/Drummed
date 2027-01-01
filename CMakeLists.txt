@@ -1,4 +1,4 @@
-# Drummed v0.0.13.16 · Build 95 · 2026-12-31 · Pre-Alpha
+# Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 # Aufbau wie RoutedMidi und Shuttered (JUCE 8.0.4, VST3 + Standalone, Windows).
 cmake_minimum_required(VERSION 3.22)
 
@@ -10,8 +10,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #    - die letzten beiden Zahlen erhoeht Claude automatisch, die ersten beiden bestimmt Housi
 #  BUILD: fortlaufend von Hand hochzaehlen (Regelwerk, keine Zeitstempel)
 # =====================================================================
-project(Drummed VERSION 0.0.13.16)
-set(DRUMMED_BUILD 95)
+project(Drummed VERSION 0.0.14.0)
+set(DRUMMED_BUILD 96)
 set(DRUMMED_PHASE PreAlpha)
 
 message(STATUS "Drummed v${PROJECT_VERSION} ${DRUMMED_PHASE} (Build ${DRUMMED_BUILD})")
@@ -76,6 +76,7 @@ juce_add_binary_data(DrummedFonts SOURCES
 target_sources(Drummed PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
+    Source/HostWindow.cpp             # Groesse und Lage des Fensters, in dem Drummed steckt (Taskleiste)
     Source/ReaperHost.cpp             # Reaper-Transport (Play, Pause) ueber IReaperHostApplication
 )
 

@@ -1,4 +1,4 @@
-// Drummed v0.0.13.13 · Build 92 · 2026-12-30 · Pre-Alpha
+// Drummed v0.0.14.0 · Build 96 · 2027-01-01 · Pre-Alpha
 // Update-Fenster (Einstellung "automatisch pruefen", Knopf "Update suchen") und Download-Fenster.
 // Aus RoutedMidi uebernommen. Regelwerk: neuestes GitHub-Release, nie automatisch laden oder installieren,
 // SHA-256-Pruefung, "Installieren" erst nach geprueftem Download. Benutzerdaten in %APPDATA% bleiben.
@@ -196,6 +196,7 @@ namespace Drummed
             chooseButton.onClick  = [this] { chooseFile(); };
             installButton.setEnabled (false);                          // erst klickbar, wenn eine Datei geprueft ist
 
+            closeButton.setTooltip (de ("Schliesst das Fenster. Ein laufender Download wird abgebrochen"));
             retryButton.setTooltip ("Startet den Download nochmals");
             browserButton.setTooltip (de ("L\xc3\xa4" "dt das Setup im Standard-Browser. Drummed sucht es danach im Download-Ordner und pr\xc3\xbc" "ft es"));
             chooseButton.setTooltip (de ("Setup von Hand w\xc3\xa4" "hlen, falls es nicht im Download-Ordner liegt"));
@@ -484,6 +485,9 @@ namespace Drummed
                 downloadButton.setVisible (false);
                 checker.start();
             };
+            autoToggle.setTooltip (de ("Beim \xc3\x96" "ffnen von Drummed auf neue Versionen pr\xc3\xbc" "fen. Gilt f\xc3\xbcr alle Projekte."));
+            checkButton.setTooltip (de ("Fragt GitHub nach der neuesten Version. Geladen wird dabei nichts."));
+            downloadButton.setTooltip (de ("\xc3\x96" "ffnet das Fenster zum Herunterladen und Installieren."));
             downloadButton.onClick = [this] { openDownloadWindow (lastInfo); };
             downloadButton.setVisible (false);
 
