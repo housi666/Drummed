@@ -68,11 +68,11 @@ Mittel
     Englisch später
 [ ] Tutorial (Housi 25.12.2026, „vielleicht“): geführter Einstieg in Drummed. Form noch offen, z. B. Schritte direkt im
     Programm mit Hinweisen an den Knöpfen oder Videos
-[ ] Unbenutzten Code entfernen (Housi 01.01.2027), erst nach dem Release von Build 97, also mit Build 98: altes Ausblenden von Lanes
+[ ] Unbenutzten Code entfernen (Housi 01.01.2027), mit Build 98: altes Ausblenden von Lanes
     aus dem Fenster Instrumente (shown, setAllShown, isShown, showLanesWithNotes, shownToString, shownFromString, Callback shownLanes,
     Attribute shownLanes und shownVer), dazu laneAt, setGlow, lastPlayheadPpq. Ausblenden im eigenen Mapping (mapOff) bleibt
 [ ] Comic-Drumset (Housi 30.12.2026, Phase 0): gezeichnetes Drumset zeigt nur die Instrumente, die im Mapping eine Note haben,
-    Klick auf ein Instrument gibt MIDI aus. Skizze: Drumset-Skizze.svg (30.12.2026). Bau erst nach Freigabe
+    Klick auf ein Instrument gibt MIDI aus. Vorschau: Grafik\Vorschau Drumset.html. Bau erst nach Freigabe
     - Housi erstellt ein Bild mit einem Bildgenerator, die Skizze dient als Vorlage (01.01.2027). Für den Einbau braucht es jedes
       Instrument einzeln (ein- und ausblenden, Klickzonen), nicht nur ein Gesamtbild  (C)
     - Vorgabe Housi 01.01.2027: Alle Instrumente zeigen ihre technisch wichtigen Teile (Stimmschrauben, Flügelmuttern, Filze, Gelenke,
@@ -101,8 +101,8 @@ Mittel
       Verschwindet beim ersten Schlag, dazu Auswahl „Aus“  (C)
     - Katzennummer (Housi): hereinlaufen, auf Snare und Toms springen, putzen, auf dem Floortom schlafen, wieder gehen. Löst dabei
       nie MIDI aus  (C). Aschenbecher unter der Snare und einzelne Stümmel rauchen, sobald die Katze da ist (Housi)
-    - Stümmel und Bierflaschen im Raum (Housi). Mikrofone perspektivisch, auf die Fellmitte gerichtet: Mikrofon-Ansichten.svg
-      (8 Winkel, Housi). Hi-Hat-Pedal grau wie die Bassdrum-Pedale (Housi)
+    - Stümmel und Bierflaschen im Raum (Housi). Mikrofone perspektivisch, auf die Fellmitte gerichtet: Grafik\HG57 und HG59
+      (Housi). Hi-Hat-Pedal grau wie die Bassdrum-Pedale (Housi)
     - Vorschlag: Klickzonen, Rechtsklick = Knopf-Tafel mit allen Schlägen, Aufleuchten beim Abspielen. Zierde löst nichts aus  (C)
 Optional
 [ ]

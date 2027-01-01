@@ -61,6 +61,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
   (Tag vX.Y.Z.R, nur das Setup, kein Pre-Release), vergleicht SHA-256 und löscht danach ohne Nachfrage ältere Releases:
   neuestes und vorletztes bleiben, alle Tags bleiben (P60). Ist das vorletzte gesperrt oder fehlerhaft: -OhneAufraeumen und Housi fragen. Bricht es ab: Ursache beheben, nie von Hand daran vorbei.
   Bei einem Defender-Treffer (z. B. Contebrew.A!ml, Fehlalarm seit 13.12.2026) nicht hochladen, mit nächster Build-Nummer neu bauen.
-  Immer direkt nach jedem fertigen Build committen, pushen und veröffentlichen, ohne Nachfrage (Housi, 05.12.2026).
+  Bis auf weiteres nicht mehr automatisch committen, pushen und veröffentlichen, nur wenn es nötig ist (Housi, 01.01.2027; ersetzt
+  die Regel vom 05.12.2026). Nötig heisst: Housi sagt es, oder Claude nennt den Grund und fragt zuerst (C).
 - Plugin-Gerüst übernimmt den Aufbau von RoutedMidi und Shuttered (CMake, build.bat, Installer, Update-Funktion).
 - Update-Funktion kommt immer in Pre-Alpha, nicht erst in Beta (Regel von Housi, 28.11.2026).
