@@ -83,7 +83,7 @@ Mittel
       Zugstange und Pedal links neben dem Nebenpedal. China nach echtem Profil: gewölbt, Rand flach hochgebogen (Grafik\China 1.png)  (C)
     - Samplepad statt One-Shot-Pad (Housi 01.01.2027): Gerät auf Ständer, Anzahl Pads je nach Ziel-Mapping und Zuweisung. Gehäuse als Bild
       ohne Pads, Pads aus dem Code. Dafür braucht es neue Lanes für Zusatzklänge (Cowbell, Clap, Bongos usw.): heute gibt es nur One Shot,
-      Shaker und Tambourine. Vorschlag: 1 bis 12 Pads, bei mehr Klängen wählt der Benutzer aus. Offen, Freigabe Housi nötig  (C)
+      Shaker und Tambourine. Höchstens 6 Pads (Housi 01.01.2027), bei mehr Klängen wählt der Benutzer aus (C). Neue Lanes: Freigabe offen
     - Crash: Grafik\Crash1.jfif für alle vier Crashes, Lila kräftiger. Anschlag per Code: Becken kippt und schwingt aus  (C)
     - Zwei Knöpfe oben, GRID und DRUM: es wird entweder das Grid oder das Drumset angezeigt (Housi), also kein eigenes Fenster
     - Jede Instrumentenart eine eigene Farbe (Housi): Kick rot, Snare gelb, Hi-Hat cyan, Toms grün, Crash lila, Ride orange,
