@@ -107,6 +107,9 @@ Mittel
 Optional
 [ ]
 Zukunft
+[x] Abklären, ob Unity Vorteile bringen würde (Housi 01.01.2027, für alle Programme, über den zentralen Chat): für Drummed nein (Housi
+    einverstanden 01.01.2027). Unity baut keine VST3, ist auf eine Instanz pro Programm ausgelegt, macht das Setup viel grösser und
+    hiesse Neuschreiben in C#. Das Comic-Drumset soll mit JUCE gehen, Tempo beim Einbau messen  (C: Einschätzung, nicht ausprobiert)
 [ ] Evtl. die gemeinsamen Mauszeiger einbauen (Housi 30.12.2026, über den zentralen Chat): Ordner ..\Cursors mit hand_open,
     hand_closed, hand_point, crosshair und hitmarker als SVG (eigene Zeichnungen, in JUCE noch nicht getestet).
     Heute nutzt Drummed die Windows-Zeiger. Möglich: Fadenkreuz beim Bearbeiten im Grid, Hand auf Knöpfen, offene und
